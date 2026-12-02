@@ -47,12 +47,19 @@ PROBE_CSP = "default-src 'self'; script-src 'self' https://www.googletagmanager.
 REVIEWED_CSP = subprocess.check_output(['node','-e',"const fs=require('fs'),c=require('./src/google-measurement-csp');console.log(c.headerPolicy(c.permitGoogle(c.removeGooglePermission(fs.readFileSync('dist/_headers','utf8'))).headers));"],cwd=ROOT,text=True).strip()
 GOOGLE_HOSTS = ('googletagmanager.com', 'google-analytics.com', 'google.com', 'googleadservices.com',
                 'googlesyndication.com', 'doubleclick.net', 'gstatic.com', 'googleapis.com', 'googleusercontent.com')
+CSP_PERMISSION_PROBES = {
+    'https://www.google.com/g/collect?mft_fixture_csp=fetch':
+        ('fetch', 'POST', 'fetch', 'Synthetic CSP permission probe only'),
+    'https://www.google.com/measurement/conversion?mft_fixture_csp=image':
+        ('image', 'GET', 'image', '')
+}
 spec = importlib.util.spec_from_file_location('google_probe_harness', ROOT / 'tests/scheduling-browser-harness.py')
 harness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harness)
 
 report = {'pass': False, 'scope': 'Synthetic approved main-page fixture only. Browser-level interception and DNS denial; no external event delivery, production approval, Ops receipt, appointment or Ads credit.',
-          'fixtureReview': REVIEW, 'checks': [], 'cases': [], 'blockers': [], 'googleRequests': []}
+          'fixtureReview': REVIEW, 'checks': [], 'cases': [], 'blockers': [], 'googleRequests': [],
+          'fixturePermissionRequests': []}
 requests = []
 ops_requests = []
 destinations = []
@@ -255,6 +262,21 @@ INERT_CASE_PATH = '/__measurement_probe_teardown__/'
 def guard(route):
     request = route.request
     url = urlsplit(request.url)
+    if case == 'reviewed-csp-permission-probes' and request.url in CSP_PERMISSION_PROBES:
+        # These exact fixture-only requests test CSP permission, not vendor
+        # behavior. Never mix them into native Google/event/host evidence.
+        kind, method, resource_type, body = CSP_PERMISSION_PROBES[request.url]
+        assert fixture_options.get('reviewed_csp') is True
+        assert fixture_options.get('_probe_phase') == 'exercise'
+        assert request.method == method and request.resource_type == resource_type
+        assert (request.post_data or '') == body
+        report['fixturePermissionRequests'].append({'case':case, 'kind':kind,
+            'host':url.hostname, 'path':url.path, 'method':method, 'resourceType':resource_type})
+        if kind == 'image':
+            route.fulfill(status=200, body='<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', content_type='image/svg+xml')
+        else:
+            route.fulfill(status=204, body='', headers={'Access-Control-Allow-Origin':BASE})
+        return
     if is_google(url.hostname or ''):
         item = parse_request(request)
         item['probePhase'] = fixture_options.get('_probe_phase', 'exercise')
@@ -774,8 +796,35 @@ try:
         ready(page)
         page.evaluate('window.MFTGoogleMeasurement.handoff()')
         page.wait_for_timeout(2200)
-        check('Actual proposed CSP permits the one GA4 handoff and native linked transports',len(current_handoffs())==1 and any(r['host']=='www.google.com' for r in current_requests()))
+        check('Actual proposed CSP permits exactly one native GA4 handoff',len(current_handoffs())==1)
         check('Proposed CSP creates no blocked vendor requests',not page.evaluate('window.__cspViolations'),page.evaluate('window.__cspViolations'))
+        close_case(context,pump)
+        check('Exactly one native handoff remains after real unload and request assessment',len(current_handoffs())==1)
+
+        # Native linked requests may be optional or occur only on unload. Prove
+        # the required permissions independently, with no consent/vendor load.
+        context,page=open_case(browser,'reviewed-csp-permission-probes',options={'reviewed_csp':True})
+        probe_urls = {value[0]:url for url,value in CSP_PERMISSION_PROBES.items()}
+        page.evaluate('''urls=>{
+          const probe={fetchDone:false,fetchAllowed:false,imageDone:false,imageAllowed:false};
+          window.__cspPermissionProbe=probe;
+          fetch(urls.fetch,{method:'POST',mode:'no-cors',body:'Synthetic CSP permission probe only'})
+            .then(()=>{probe.fetchAllowed=true;}).catch(()=>{}).finally(()=>{probe.fetchDone=true;});
+          const image=new Image();
+          window.__cspPermissionProbeImage=image;
+          image.onload=()=>{probe.imageAllowed=true;probe.imageDone=true;};
+          image.onerror=()=>{probe.imageDone=true;};
+          image.src=urls.image;
+        }''',probe_urls)
+        page.wait_for_function('()=>window.__cspPermissionProbe.fetchDone&&window.__cspPermissionProbe.imageDone',timeout=5000)
+        permission = page.evaluate('window.__cspPermissionProbe')
+        observed = [item for item in report['fixturePermissionRequests'] if item['case']==case]
+        check('Reviewed CSP permits both exact synthetic Google fetch and image transports',
+              permission['fetchAllowed'] and permission['imageAllowed'] and
+              sorted(item['kind'] for item in observed)==['fetch','image'],observed)
+        check('Positive permission probes cause no CSP violation',not page.evaluate('window.__cspViolations'),page.evaluate('window.__cspViolations'))
+        check('Permission probes are excluded from native vendor and event evidence',
+              not current_requests() and not current_events() and page.evaluate('window.MFTGoogleMeasurement.status()')=='unset')
         close_case(context,pump)
 
         context,page=open_case(browser,'active-reviewed-csp-context-isolation',options={'reviewed_csp':True})

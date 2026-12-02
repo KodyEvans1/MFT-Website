@@ -18,7 +18,7 @@ function measurementReport(env = process.env, policy = googlePolicy()) {
       controlsConsentControlledGa4: false
     },
     firstPartyController: {
-      buildEnabled: controllerEnabled(env),
+      buildEnabled: controllerEnabled(env, policy),
       runtimeEntryPoint: 'MFTSchedulingMeasurement.track',
       browserConsentVersion: 'mft.analytics.consent.v5',
       runtimeConsentRequired: true,

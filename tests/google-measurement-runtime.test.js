@@ -129,6 +129,28 @@ test('handoffs are not queued before consent or before vendor readiness',()=>{
  assert.equal(events(x).length,1);assert.equal(events(x)[0][1],'simplepractice_exit');
  assert.deepEqual(Object.keys(events(x)[0][2]).sort(),['send_to','page_location','page_title','page_referrer'].sort());
 });
+
+test('Google-only controller offers only the installed purpose and never collects Ops source or receipts',()=>{
+ const x=fixture({search:'?gclid=synthetic-click&utm_source=google&utm_medium=cpc&utm_campaign_id=24444626634'});
+ x.addOps({endpoint:false});
+ const banner=x.elements.find(element=>element.id==='mft-analytics-consent');
+ assert.ok(banner);assert.match(banner.innerHTML,/data-choice="grant-ad"/);assert.match(banner.innerHTML,/data-choice="deny-ad"/);
+ assert.doesNotMatch(banner.innerHTML,/data-choice="grant"|data-choice="deny"|coded scheduling-link clicks|keeps these click records/);
+ assert.equal(x.c.MFTAnalyticsConsent.status(),'unavailable');
+ assert.equal(x.c.MFTAnalyticsConsent.grant(),false);
+ assert.equal(x.c.localStorage.getItem(OPS_CONSENT),null);
+ let callbacks=0;
+ assert.equal(x.c.MFTSchedulingMeasurement.track(['simplepractice_exit'],'body',()=>callbacks++,{googleGenericHandoff:true}),false);
+ assert.equal(callbacks,1);assert.equal(x.queryReads(),0);assert.equal(x.ops.length,0);
+ assert.equal(x.c.MFTGoogleMeasurement.grant(),true);x.load();
+ assert.equal(x.c.MFTSchedulingMeasurement.track(['simplepractice_exit'],'body',()=>callbacks++,{googleGenericHandoff:true}),true);
+ assert.equal(events(x).length,1);assert.equal(callbacks,2);assert.equal(x.ops.length,0);
+ assert.equal(x.c.sessionStorage.getItem(OPS_SOURCE),null);
+ assert.equal(x.c.localStorage.getItem(OPS_CONSENT),null);
+ x.c.MFTGoogleMeasurement.deny();
+ assert.equal(x.c.MFTSchedulingMeasurement.track(['simplepractice_exit'],'body',()=>callbacks++,{googleGenericHandoff:true}),false);
+ assert.equal(events(x).length,0,'withdrawal clears the local queue and no later handoff is added');assert.equal(callbacks,3);assert.equal(x.ops.length,0);
+});
 test('private, malformed, duplicate and unsupported query or fragment context blocks the loader',()=>{
  for(const options of [{search:'?email=synthetic%40example.invalid'},{search:'?gclid=one&gclid=two'},
   {search:'?gclid=patient%20name'},{search:'?utm_campaign=therapy-client'},

@@ -47,12 +47,19 @@ PROBE_CSP = "default-src 'self'; script-src 'self' https://www.googletagmanager.
 REVIEWED_CSP = subprocess.check_output(['node','-e',"const fs=require('fs'),c=require('./src/google-measurement-csp');console.log(c.headerPolicy(c.permitGoogle(c.removeGooglePermission(fs.readFileSync('dist/_headers','utf8'))).headers));"],cwd=ROOT,text=True).strip()
 GOOGLE_HOSTS = ('googletagmanager.com', 'google-analytics.com', 'google.com', 'googleadservices.com',
                 'googlesyndication.com', 'doubleclick.net', 'gstatic.com', 'googleapis.com', 'googleusercontent.com')
+CSP_PERMISSION_PROBES = {
+    'https://www.google.com/g/collect?mft_fixture_csp=xhr':
+        ('xhr', 'POST', 'xhr', 'Synthetic CSP permission probe only'),
+    'https://www.google.com/measurement/conversion?mft_fixture_csp=image':
+        ('image', 'GET', 'image', '')
+}
 spec = importlib.util.spec_from_file_location('google_probe_harness', ROOT / 'tests/scheduling-browser-harness.py')
 harness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harness)
 
 report = {'pass': False, 'scope': 'Synthetic approved main-page fixture only. Browser-level interception and DNS denial; no external event delivery, production approval, Ops receipt, appointment or Ads credit.',
-          'fixtureReview': REVIEW, 'checks': [], 'cases': [], 'blockers': [], 'googleRequests': []}
+          'fixtureReview': REVIEW, 'checks': [], 'cases': [], 'blockers': [], 'googleRequests': [],
+          'fixturePermissionRequests': []}
 requests = []
 ops_requests = []
 destinations = []
@@ -240,7 +247,8 @@ def fixture_html(path):
     controller = ''
     if fixture_options.get('controller'):
         key = hashlib.sha256(path.encode()).hexdigest()[:16]
-        controller = '<script src="/assets/mft-analytics.js" defer data-mft-measurement-controller="first-party" data-mft-page-key="'+key+'" data-mft-handoff-endpoint="'+OPS+'"></script>'
+        endpoint = ' data-mft-handoff-endpoint="'+OPS+'"' if fixture_options.get('ops_enabled',True) else ''
+        controller = '<script src="/assets/mft-analytics.js" defer data-mft-measurement-controller="first-party" data-mft-page-key="'+key+'"'+endpoint+'></script>'
     stale = '<script src="/assets/mft-ga4-bootstrap.js" defer></script>' if fixture_options.get('legacy_helper') else ''
     booking = ''.join('<script defer src="/assets/'+name+'"></script>' for name in ('mft-booking-core.js','mft-booking-config.js','mft-booking.js')) if fixture_options.get('booking') else ''
     clinician = json.loads((ROOT/'content/simplepractice-booking.json').read_text())['clinicians'][0]['key']
@@ -254,6 +262,21 @@ INERT_CASE_PATH = '/__measurement_probe_teardown__/'
 def guard(route):
     request = route.request
     url = urlsplit(request.url)
+    if case == 'reviewed-csp-permission-probes' and request.url in CSP_PERMISSION_PROBES:
+        # These exact fixture-only requests test CSP permission, not vendor
+        # behavior. Never mix them into native Google/event/host evidence.
+        kind, method, resource_type, body = CSP_PERMISSION_PROBES[request.url]
+        assert fixture_options.get('reviewed_csp') is True
+        assert fixture_options.get('_probe_phase') == 'exercise'
+        assert request.method == method and request.resource_type == resource_type
+        assert (request.post_data or '') == body
+        report['fixturePermissionRequests'].append({'case':case, 'kind':kind,
+            'host':url.hostname, 'path':url.path, 'method':method, 'resourceType':resource_type})
+        if kind == 'image':
+            route.fulfill(status=200, body='<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', content_type='image/svg+xml')
+        else:
+            route.fulfill(status=204, body='', headers={'Access-Control-Allow-Origin':BASE})
+        return
     if is_google(url.hostname or ''):
         item = parse_request(request)
         item['probePhase'] = fixture_options.get('_probe_phase', 'exercise')
@@ -773,8 +796,38 @@ try:
         ready(page)
         page.evaluate('window.MFTGoogleMeasurement.handoff()')
         page.wait_for_timeout(2200)
-        check('Actual proposed CSP permits the one GA4 handoff and native linked transports',len(current_handoffs())==1 and any(r['host']=='www.google.com' for r in current_requests()))
+        check('Actual proposed CSP permits exactly one native GA4 handoff',len(current_handoffs())==1)
         check('Proposed CSP creates no blocked vendor requests',not page.evaluate('window.__cspViolations'),page.evaluate('window.__cspViolations'))
+        close_case(context,pump)
+        check('Exactly one native handoff remains after real unload and request assessment',len(current_handoffs())==1)
+
+        # Native linked requests may be optional or occur only on unload. Prove
+        # the required permissions independently, with no consent/vendor load.
+        context,page=open_case(browser,'reviewed-csp-permission-probes',options={'reviewed_csp':True})
+        probe_urls = {value[0]:url for url,value in CSP_PERMISSION_PROBES.items()}
+        page.evaluate('''urls=>{
+          const probe={xhrDone:false,xhrAllowed:false,imageDone:false,imageAllowed:false};
+          window.__cspPermissionProbe=probe;
+          const xhr=new XMLHttpRequest();
+          xhr.open('POST',urls.xhr);
+          xhr.onload=()=>{probe.xhrAllowed=xhr.status===204;probe.xhrDone=true;};
+          xhr.onerror=()=>{probe.xhrDone=true;};
+          xhr.send('Synthetic CSP permission probe only');
+          const image=new Image();
+          window.__cspPermissionProbeImage=image;
+          image.onload=()=>{probe.imageAllowed=true;probe.imageDone=true;};
+          image.onerror=()=>{probe.imageDone=true;};
+          image.src=urls.image;
+        }''',probe_urls)
+        page.wait_for_function('()=>window.__cspPermissionProbe.xhrDone&&window.__cspPermissionProbe.imageDone',timeout=5000)
+        permission = page.evaluate('window.__cspPermissionProbe')
+        observed = [item for item in report['fixturePermissionRequests'] if item['case']==case]
+        check('Reviewed CSP permits both exact synthetic Google XHR and image transports',
+              permission['xhrAllowed'] and permission['imageAllowed'] and
+              sorted(item['kind'] for item in observed)==['image','xhr'],observed)
+        check('Positive permission probes cause no CSP violation',not page.evaluate('window.__cspViolations'),page.evaluate('window.__cspViolations'))
+        check('Permission probes are excluded from native vendor and event evidence',
+              not current_requests() and not current_events() and page.evaluate('window.MFTGoogleMeasurement.status()')=='unset')
         close_case(context,pump)
 
         context,page=open_case(browser,'active-reviewed-csp-context-isolation',options={'reviewed_csp':True})
@@ -940,8 +993,9 @@ try:
 
         # Native production booking/controller code, isolated response fixtures.
         options={'controller':True,'booking':True}
-        for mode in ('native-continue','repeat-same-dialog','remembered-ack','repeat-remembered-ack','clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout'):
+        for mode in ('native-continue','google-only-native-continue','repeat-same-dialog','remembered-ack','repeat-remembered-ack','clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout'):
             selected_options=options|({'vendor_blocked':True} if mode=='vendor-blocked' else {'vendor_timeout':True} if mode=='vendor-timeout' else {})
+            if mode=='google-only-native-continue': selected_options=selected_options|{'ops_enabled':False}
             seed={'mft.newClientAccountAcknowledgment.v1':'acknowledged'} if mode in ('remembered-ack','repeat-remembered-ack') else None
             context,page=open_case(browser,mode,seed=seed,options=selected_options)
             page.get_by_role('button',name='Allow Google advertising measurement',exact=True).click()
@@ -950,6 +1004,8 @@ try:
             else:
                 page.wait_for_function('() => window.__vendorLoaded===true',timeout=10000)
             page.evaluate('window.MFTAnalyticsConsent.grant()')
+            if mode=='google-only-native-continue':
+                check('The Google-only controller exposes no Ops purpose or endpoint',page.evaluate('()=>MFTAnalyticsConsent.status()==="unavailable"&&!document.querySelector("script[data-mft-handoff-endpoint]")'))
             check('Independent consent choices alone create no handoff',not current_handoffs() and not [r for r in ops_requests if r['case']==case])
             if mode=='existing-client-excluded':
                 page.locator('#existing').click()
@@ -965,7 +1021,7 @@ try:
                 page.evaluate('document.addEventListener("click",event=>{if(event.target.closest("#scheduler"))event.preventDefault()})')
                 page.locator('#scheduler').dblclick()
             else:
-                if mode=='native-continue':
+                if mode in ('native-continue','google-only-native-continue'):
                     page.locator('#scheduler').click()
                     dialog=page.locator('dialog.mft-consultation-gate[open]')
                     check('Opening the actual scheduling dialog creates no handoff',not current_events() and not [r for r in ops_requests if r['case']==case])
@@ -979,7 +1035,7 @@ try:
             observed=[r for r in ops_requests if r['case']==case]
             expected=0 if mode in ('clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout') else 1
             check('Only an eligible generic Continue sends one Google handoff',len(current_handoffs())==expected)
-            check('Existing-client sign-in stays outside Ops; new-client actions remain usable',len(observed)==(0 if mode=='existing-client-excluded' else 1))
+            check('Existing-client sign-in and Ops-disabled builds send no Ops handoff; new-client actions remain usable',len(observed)==(0 if mode in ('existing-client-excluded','google-only-native-continue') else 1))
             if mode not in ('repeat-same-dialog','repeat-remembered-ack'):
                 check('Native scheduling navigation is preserved',urlsplit(page.url).hostname in ('marriagefamilytherapy.clientsecure.me','clientsecure.me'))
             if mode=='repeat-same-dialog':

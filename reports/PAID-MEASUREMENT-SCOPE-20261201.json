@@ -1,0 +1,195 @@
+{
+  "observedAtUtc": "2026-12-02T06:45:03.783749+00:00",
+  "scope": "Read-only public HTTP. No scripts executed, ad clicked, handoff or appointment created.",
+  "productionSource": {
+    "commit": "956f06878651e58ccc6118012388b069e5f6fe78",
+    "commitSource": "COMMIT_REF",
+    "providerDeclaredCommit": "956f06878651e58ccc6118012388b069e5f6fe78",
+    "localGit": {
+      "head": "956f06878651e58ccc6118012388b069e5f6fe78",
+      "state": "clean"
+    },
+    "providerCommitMatchesLocalHead": true
+  },
+  "googleMeasurement": {
+    "mode": "disabled",
+    "policyFile": "content/google-measurement-policy.json",
+    "policySha256": "90a334f4ead8f143ea668713494f08c1d0650d11437017ecddda24d4828e1983",
+    "proposedFlowFile": "content/google-measurement-flow.json",
+    "proposedFlowSha256": "4ccb098a48b0fa44b3b191ef004c45d2a470e63fd75bdf93aace2bb5cc0ae8e5",
+    "conditionalRuntimeSha256": "790bacb66118088109c8ee7284f2bd155a19f6129c930d3b93a488a173d24ecc",
+    "reviewedNetworkEvidenceSha256": null,
+    "policyVersion": 2,
+    "status": "blocked-sensitive-context",
+    "approvedRoutes": 0,
+    "approvedEvents": 0
+  },
+  "routes": [
+    {
+      "route": "/new-page/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/new-page/",
+      "redirects": [],
+      "title": "Individual Therapy in Woodinville, WA | M.F.T.",
+      "canonical": [
+        "https://www.mft.care/new-page/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "28cf2c591186f0852d6ee5896926af3728ac976d7dc72c7ac285b72bc85a6bda"
+    },
+    {
+      "route": "/marriage-and-couples-therapy-counseling/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/marriage-and-couples-therapy-counseling/",
+      "redirects": [],
+      "title": "Marriage & Couples Therapy | M.F.T.",
+      "canonical": [
+        "https://www.mft.care/marriage-and-couples-therapy-counseling/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "2f874765a2aa27dfb45610dd26a5a25eba52c3ff36942a1d6596eb66a43320f3"
+    },
+    {
+      "route": "/online-therapy-tri-cities-wa/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/online-therapy-tri-cities-wa/",
+      "redirects": [],
+      "title": "Online Individual Therapy for Adults in the Tri-Cities | M.F.T.",
+      "canonical": [
+        "https://www.mft.care/online-therapy-tri-cities-wa/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "f0bd6d74f6f5dbc98758dd5d24280d6641e3d20f08fd70966483c386fb3fcbbc"
+    },
+    {
+      "route": "/gary-ashley/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/gary-ashley/",
+      "redirects": [],
+      "title": "Gary Ashley | Marriage.Family.Therapy",
+      "canonical": [
+        "https://www.mft.care/gary-ashley/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "3dc3b4c052b99c8632a0bb8fe28e537464372475c5ff1ef6979094b9b47d9587"
+    },
+    {
+      "route": "/sonia-hassan-bio/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/sonia-hassan-bio/",
+      "redirects": [],
+      "title": "Sonia Hassan | Marriage.Family.Therapy",
+      "canonical": [
+        "https://www.mft.care/sonia-hassan-bio/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "50ad560052889cff15381d60a4a12d7af363e997cc8c4108237bee3c8b1a9b6e"
+    },
+    {
+      "route": "/emily-johnsrud-bio/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/emily-johnsrud-bio/",
+      "redirects": [],
+      "title": "Emily Johnsrud | Marriage.Family.Therapy",
+      "canonical": [
+        "https://www.mft.care/emily-johnsrud-bio/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "9710d5fa46f929e22c1b86845e5763be3c0d78228f29e14b42f7220c2c5b74be"
+    },
+    {
+      "route": "/autumn-alexander/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/autumn-alexander/",
+      "redirects": [],
+      "title": "Autumn Alexander | Marriage.Family.Therapy",
+      "canonical": [
+        "https://www.mft.care/autumn-alexander/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "3a112e967975bd9ae7d806ffadbac5325e2c831651d34b0c5c817f265ce71a05"
+    },
+    {
+      "route": "/online-therapy-washington/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/online-therapy-washington/",
+      "redirects": [],
+      "title": "Online Therapy in Washington State | M.F.T.",
+      "canonical": [
+        "https://www.mft.care/online-therapy-washington/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "656b927b9dc7c929fb14b4bbb3c109c91cbf9c68c00dbcb49e8f1c80967a966a"
+    },
+    {
+      "route": "/team/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/team/",
+      "redirects": [],
+      "title": "Therapists in Woodinville & Washington | M.F.T. Team",
+      "canonical": [
+        "https://www.mft.care/team/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "73bade9c315e7cb6472a13bfdb354c054847eae871433acdccf7460ba08cc09b"
+    },
+    {
+      "route": "/check-my-coverage/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/check-my-coverage/",
+      "redirects": [],
+      "title": "Verify Insurance for Therapy | Marriage.Family.Therapy",
+      "canonical": [
+        "https://www.mft.care/check-my-coverage/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": false,
+      "htmlSha256": "b0dbb230eb73ddb098436237c0991905616c319fbcb9460a9fcdcef325db9dc1"
+    },
+    {
+      "route": "/how-to-start-therapy/",
+      "status": 200,
+      "finalUrl": "https://www.mft.care/how-to-start-therapy/",
+      "redirects": [],
+      "title": "How to Start Therapy | Marriage.Family.Therapy",
+      "canonical": [
+        "https://www.mft.care/how-to-start-therapy/"
+      ],
+      "formControlCount": 0,
+      "googleRuntimePresent": false,
+      "controllerModeDisabled": true,
+      "htmlSha256": "12b6698e1efdaa9894a9224817b0e3a09b0da048c6fb083bdbf2e11603dad592"
+    }
+  ],
+  "noTrailingSlashProbe": {
+    "url": "https://www.mft.care/new-page",
+    "status": 200,
+    "finalUrl": "https://www.mft.care/new-page/",
+    "redirects": [
+      {
+        "status": 301,
+        "url": "https://www.mft.care/new-page",
+        "location": "https://www.mft.care/new-page/"
+      }
+    ]
+  }
+}

@@ -29,7 +29,7 @@ const campaigns=new Set(['24274542446','24362234053','24435101888','24444626634'
 let choice='unset',returnFocus=null,source=null,consentGeneration=0,googleContextExpiry=0;
 const handoffRequests=new Set();
 function privacySignal(){return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';}
-function status(){return privacySignal()?'denied':choice;}
+function status(){return privacySignal()?'denied':handoffEndpoint?choice:'unavailable';}
 function save(value){choice=value;try{localStorage.setItem(consentKey,value);}catch{}}
 try{
  const saved=localStorage.getItem(consentKey);
@@ -219,7 +219,7 @@ function track(names,placement,done,eligibility){
  if(typeof done==='function')done();
  return Boolean(permitted||googleHandled);
 }
-function grant(){if(privacySignal()){deny();return;}save('granted');disableAdvertising();removeBanner();start();}
+function grant(){if(!handoffEndpoint)return false;if(privacySignal()){deny();return;}save('granted');disableAdvertising();removeBanner();start();}
 function deny(){
  save('denied');
  // Only withdrawals flow backward. An Ops-only grant must never reactivate
@@ -234,8 +234,10 @@ function banner(force=false){
  const el=document.createElement('aside');el.id='mft-analytics-consent';el.className='mft-analytics-consent';
  el.setAttribute('role','dialog');el.setAttribute('aria-label','Analytics privacy choice');
  const advertising=google?'<span data-mft-advertising-status="'+google.status()+'">Google advertising measurement is a separate choice. If allowed, Google receives the public page address and title, visit activity, and a scheduling-link click, linked to ad-click and browser identifiers. Google also receives ordinary connection information, including your IP address, and may use existing Google cookies for measurement. A scheduling click does not confirm an appointment. Website-controlled source context is usable for 30 minutes; Google has separate retention rules. Personalized advertising remains off. '+(googleReload?'Allowing Google again reloads this page to start a new measurement session. ':'')+'<span class="mft-analytics-consent-actions"><button type="button" data-choice="grant-ad" aria-label="Allow Google advertising measurement'+(googleReload?' and reload this page':'')+'">'+(googleReload?'Allow Google and reload':'Allow Google')+'</button><button type="button" data-choice="deny-ad" aria-label="Decline Google advertising measurement">Decline Google</button></span></span>':window.MFTGoogleMeasurement?'<span data-mft-advertising-status="'+advertisingStatus()+'">Google measurement is off for this page. You can manage this choice on a page where the option is available.</span>':'<span data-mft-advertising-status="unavailable">Google Analytics and advertising measurement are disabled because scheduling activity can reveal an interest in care.</span>';
- el.innerHTML='<div class="mft-analytics-consent-heading"><strong>Optional website analytics</strong><button type="button" data-choice="dismiss" aria-label="Close analytics notice">Close</button></div><p tabindex="0" role="region" aria-label="How optional analytics work">Allow M.F.T. to record coded scheduling-link clicks with limited traffic-source information. M.F.T. keeps these click records for 30 days, with removal during daily cleanup. A random event ID prevents duplicate counting and is not sent to Google or SimplePractice. Opening scheduling is not an appointment request or booking. This measurement does not include names, contact details, page text, clinician selections, form entries, appointment details, or client records. '+advertising+' You can change these choices using Analytics choices in the footer. Allow analytics changes only the M.F.T. choice.</p><div class="mft-analytics-consent-actions"><button type="button" data-choice="deny">Decline</button><button type="button" data-choice="grant">Allow analytics</button></div>';
- if(privacySignal()){el.querySelector('p').textContent='Your browser privacy signal is on. Optional analytics are disabled. Google Analytics and advertising measurement remain unavailable.';el.querySelector('[data-choice="grant"]').remove();}
+ const firstParty=handoffEndpoint?'Allow M.F.T. to record coded scheduling-link clicks with limited traffic-source information. M.F.T. keeps these click records for 30 days, with removal during daily cleanup. A random event ID prevents duplicate counting and is not sent to Google or SimplePractice. Opening scheduling is not an appointment request or booking. This measurement does not include names, contact details, page text, clinician selections, form entries, appointment details, or client records. ':'';
+ const firstPartyActions=handoffEndpoint?'<div class="mft-analytics-consent-actions"><button type="button" data-choice="deny">Decline</button><button type="button" data-choice="grant">Allow analytics</button></div>':'';
+ el.innerHTML='<div class="mft-analytics-consent-heading"><strong>Optional website analytics</strong><button type="button" data-choice="dismiss" aria-label="Close analytics notice">Close</button></div><p tabindex="0" role="region" aria-label="How optional analytics work">'+firstParty+advertising+' You can change these choices using Analytics choices in the footer.'+(handoffEndpoint?' Allow analytics changes only the M.F.T. choice.':' Scheduling is available whether you allow or decline measurement.')+'</p>'+firstPartyActions;
+ if(privacySignal()){el.querySelector('p').textContent='Your browser privacy signal is on. Optional analytics are disabled. Google Analytics and advertising measurement remain unavailable.';el.querySelector('[data-choice="grant"]')?.remove();}
  el.addEventListener('click',e=>{
   const action=e.target?.dataset?.choice;
   if(action==='grant')grant();

@@ -67,7 +67,7 @@ function approvedValidationFixture({ops = true} = {}) {
   const headers = permittedHeaders+'  Referrer-Policy: no-referrer\n';
   const report = {...f.report, enabled:true, controllerEnabled:true, measurement:measurementReport(env, policy),
     allowedRoutes:[...policy.approvedRoutes], allowedEvents:[...policy.approvedEvents],
-    controllerAllowedRoutes:routes, injected:routes};
+    controllerAllowedRoutes:routes, injected:ops ? routes : [...policy.approvedRoutes]};
   f.write('_headers', headers);
   f.write('sitemap.xml', '<urlset>'+routes.map(route => '<url><loc>https://www.mft.care'+route+'</loc></url>').join('')+'</urlset>');
   f.write('reports/analytics-integration.json', report);
@@ -170,12 +170,25 @@ test('Google-only reviewed artifacts have a controller, no Ops endpoint, and ind
     require('../scripts/validate-analytics').apply(f.dist, f.policy);
     const report = JSON.parse(fs.readFileSync(path.join(f.dist, 'reports/analytics-integration.json'), 'utf8'));
     assert.deepEqual(report.googlePages, ['/', '/about/']);
-    assert.deepEqual(report.controllerPages, ['/', '/about/', '/services/']);
+    assert.deepEqual(report.controllerPages, ['/', '/about/']);
     assert.deepEqual(report.opsHandoffPages, []);
     const home = fs.readFileSync(path.join(f.dist, 'index.html'), 'utf8');
     f.write('index.html', home.replace('data-mft-measurement-controller="first-party"',
       'data-mft-measurement-controller="first-party" data-mft-handoff-endpoint="'+analytics.HANDOFF_ENDPOINT+'"'));
     assert.throws(() => require('../scripts/validate-analytics').apply(f.dist, f.policy), /Wrong first-party handoff installation/);
+  } finally { f.remove(); }
+});
+
+test('Google-only validation rejects an unreviewed controller even if the injected inventory claims it', () => {
+  const f = approvedValidationFixture({ops:false});
+  try {
+    const unexpected = analytics.inject('<html><head><title>Services</title></head><body>Public information</body></html>',
+      '/services/', new Set(['/services/']), production).html
+      .replace(' data-mft-handoff-endpoint="'+analytics.HANDOFF_ENDPOINT+'"', '');
+    f.write('services/index.html', unexpected);
+    f.report.injected.push('/services/');
+    f.write('reports/analytics-integration.json', f.report);
+    assert.throws(() => require('../scripts/validate-analytics').apply(f.dist, f.policy), /Unapproved first-party measurement page: \/services\//);
   } finally { f.remove(); }
 });
 

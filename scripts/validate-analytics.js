@@ -91,7 +91,7 @@ function apply(dist, policy = analytics.googlePolicy()) {
     if (controllers.length !== 1 || !/data-mft-measurement-controller="first-party"/.test(controllers[0][0]) ||
         !controllers[0][0].includes('data-mft-google-mode="'+(googleEligible ? mode : 'disabled')+'"'))
       throw Error('Wrong first-party controller installation: '+route);
-    if (!report.controllerEnabled || !allowed.has(route) || !sitemap.has(route) || analytics.isSensitive(route) || /<(?:form|input|textarea)\b/i.test(html)) throw Error('Unapproved first-party measurement page: '+route);
+    if (!report.controllerEnabled || (!opsEnabled && !googleEligible) || !allowed.has(route) || !sitemap.has(route) || analytics.isSensitive(route) || /<(?:form|input|textarea)\b/i.test(html)) throw Error('Unapproved first-party measurement page: '+route);
     const keys = [...html.matchAll(/data-mft-page-key="([^"]+)"/g)].map(m => m[1]);
     if (keys.length !== 1 || keys[0] !== analytics.pageKey(route)) throw Error('Wrong first-party page identity: '+route);
     const endpoints = [...html.matchAll(/data-mft-handoff-endpoint="([^"]+)"/g)].map(m => m[1]);

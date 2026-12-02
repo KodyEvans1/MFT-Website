@@ -143,9 +143,10 @@ function strip(html) {
 }
 function inject(html, route, allowedRoutes, env = process.env, policy = GOOGLE_POLICY) {
   const p = normalizeRoute(route);
-  if (!controllerEnabled(env, policy) || !allowedRoutes.has(p) || isSensitive(p) || /<(?:form|input|textarea)\b/i.test(html)) return { html, injected: false, reason: 'first-party-disabled-or-not-approved' };
-  if (/G-BTK39BBNRE|mft-(?:analytics|google-measurement|ga4-bootstrap|ga4-frame|ga4-page)\.js|googletagmanager\.com|google-analytics\.com/.test(html)) throw new Error('Existing measurement integration detected; refusing duplicate installation');
+  const ops = handoffEnabled(env);
   const google = enabled(env, policy) && isGoogleEligible(p, GOOGLE_EVENT, policy);
+  if (!(ops || google) || !allowedRoutes.has(p) || isSensitive(p) || /<(?:form|input|textarea)\b/i.test(html)) return { html, injected: false, reason: 'first-party-disabled-or-not-approved' };
+  if (/G-BTK39BBNRE|mft-(?:analytics|google-measurement|ga4-bootstrap|ga4-frame|ga4-page)\.js|googletagmanager\.com|google-analytics\.com/.test(html)) throw new Error('Existing measurement integration detected; refusing duplicate installation');
   if (google) assertReviewedDocumentTitle(html, p);
   const googleTag = google ? '<script src="/assets/' + GOOGLE_RUNTIME_ASSET + '?v=' + assetVersion(GOOGLE_RUNTIME_ASSET) +
     '" defer data-mft-google-mode="' + GOOGLE_RUNTIME_MODE + '" data-mft-google-measurement-id="' + MEASUREMENT_ID +
@@ -154,7 +155,7 @@ function inject(html, route, allowedRoutes, env = process.env, policy = GOOGLE_P
   const tag = '<script src="/assets/mft-analytics.js?v=' + assetVersion('mft-analytics.js') +
     '" defer data-mft-measurement-controller="first-party" data-mft-google-mode="' + (google ? GOOGLE_RUNTIME_MODE : 'disabled') +
     '" data-mft-page-key="' + pageKey(p) + '"' +
-    (handoffEnabled(env) ? ' data-mft-handoff-endpoint="' + HANDOFF_ENDPOINT + '"' : '') + '></script>';
+    (ops ? ' data-mft-handoff-endpoint="' + HANDOFF_ENDPOINT + '"' : '') + '></script>';
   if (!html.includes('</body>')) throw new Error('Missing closing body tag for first-party controller injection: ' + p);
   return { html: html.replace('</body>', googleTag + tag + '</body>'), injected: true, googleInjected:google, reason: google ? 'reviewed-google-and-first-party-page' : 'approved-public-first-party-page' };
 }

@@ -128,7 +128,7 @@ test('each recipient flag controls its own installation across blocked and synth
     assert.equal(a.controllerEnabled(env, policy), ops || google, label);
     for (const route of ['/', '/about/', '/services/']) {
       const result = a.inject(htmlForRoute(route), route, allowed, env, policy);
-      assert.equal(result.injected, ops || google, label+' '+route);
+      assert.equal(result.injected, ops || (google && route !== '/services/'), label+' '+route);
       assert.equal(result.html.includes('data-mft-handoff-endpoint='), ops, label+' '+route);
       assert.equal(result.html.includes('mft-google-measurement.js'), google && route !== '/services/', label+' '+route);
     }

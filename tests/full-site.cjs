@@ -63,6 +63,7 @@ for (const [name, flag, context, googleFlag, opsFlag, syntheticReview = false] o
       assert.equal(analytics.injected.length > 0, opsActive || googleActive);
       assert.equal(analytics.controllerEnabled, opsActive || googleActive);
       assert.deepEqual(analytics.opsHandoffPages, opsActive ? analytics.controllerPages : []);
+      if (!opsActive) assert.deepEqual(analytics.controllerPages, analytics.googlePages);
       assert.equal(analytics.measurement.consentControlledGa4.requestedByEnvironment, googleFlag === 'true');
       assert.equal(analytics.injected.includes('/marriage-reset-assessment/'), false);
       const normalize = p => p === '/' ? '/' : (p.endsWith('/') ? p : p + '/');
@@ -72,6 +73,12 @@ for (const [name, flag, context, googleFlag, opsFlag, syntheticReview = false] o
         const relative = route === '/' ? 'index.html' : route.slice(1)+'index.html';
         const html = fs.readFileSync(path.join(work, 'dist', relative), 'utf8');
         assert.equal(html.includes('data-mft-handoff-endpoint='), opsActive, relative);
+      }
+      if (!opsActive) {
+        const walk = dir => fs.readdirSync(dir, {withFileTypes:true}).flatMap(entry => entry.isDirectory()
+          ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+        for (const file of walk(path.join(work, 'dist')).filter(file => file.endsWith('.html')))
+          assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /data-mft-handoff-endpoint=/, file);
       }
     }
     results.push({ name, status: 'pass', environment: 'isolated CI build only',

@@ -100,11 +100,10 @@ test('incomplete evidence and expanded routes or events cannot activate a review
   }
 });
 
-test('reviewed evidence still requires production indexing and both independent build flags', () => {
+test('reviewed evidence still requires production indexing and the Google build flag', () => {
   const policy = syntheticReviewedPolicy();
   for (const env of [
     production,
-    {...requestedProduction, OPS_HANDOFF_COLLECTION_ENABLED:'false'},
     {...requestedProduction, CONTEXT:'deploy-preview'},
     {...requestedProduction, CONTEXT:'branch-deploy'},
     {...requestedProduction, SITE_INDEXING_ENABLED:'false'},
@@ -114,6 +113,30 @@ test('reviewed evidence still requires production indexing and both independent 
     const result = a.inject(publicHtml, '/', new Set(['/']), env, policy);
     assert.notEqual(result.googleInjected, true);
     assert.doesNotMatch(result.html, /mft-google-measurement\.js|data-mft-google-measurement-id/);
+  }
+});
+
+test('each recipient flag controls its own installation across blocked and synthetic reviewed policy', () => {
+  const allowed = new Set(['/', '/about/', '/services/', '/assessment/', '/draft/']);
+  for (const ops of [false, true]) for (const requested of [false, true]) for (const reviewed of [false, true]) {
+    const env = {...production, OPS_HANDOFF_COLLECTION_ENABLED:String(ops), GA4_BASIC_MEASUREMENT_ENABLED:String(requested)};
+    const policy = reviewed ? syntheticReviewedPolicy() : a.googlePolicy();
+    const google = requested && reviewed;
+    const label = JSON.stringify({ops, requested, reviewed});
+    assert.equal(a.handoffEnabled(env), ops, label);
+    assert.equal(a.enabled(env, policy), google, label);
+    assert.equal(a.controllerEnabled(env, policy), ops || google, label);
+    for (const route of ['/', '/about/', '/services/']) {
+      const result = a.inject(htmlForRoute(route), route, allowed, env, policy);
+      assert.equal(result.injected, ops || google, label+' '+route);
+      assert.equal(result.html.includes('data-mft-handoff-endpoint='), ops, label+' '+route);
+      assert.equal(result.html.includes('mft-google-measurement.js'), google && route !== '/services/', label+' '+route);
+    }
+    for (const [route, routes, html] of [
+      ['/assessment/', allowed, publicHtml],
+      ['/draft/', new Set(['/']), publicHtml],
+      ['/', allowed, publicHtml.replace('Book', '<input>')]
+    ]) assert.equal(a.inject(html, route, routes, env, policy).injected, false, label+' excluded '+route);
   }
 });
 

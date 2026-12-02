@@ -83,4 +83,9 @@ fs.mkdirSync(path.join(dist,'reports'),{recursive:true});
 report.controllerPages=[...report.injected];
 report.opsHandoffPages=handoffEnabled()?[...report.injected]:[];
 fs.writeFileSync(path.join(dist,'reports','analytics-integration.json'),JSON.stringify(report,null,2)+'\n');
+// Install the exact excluded-page CSP before SEO records protected core-page
+// fingerprints. Final validation after expansion still strips inherited tags
+// and checks every generated page. Late-only CSP insertion would otherwise
+// make an approved Google build appear to have modified those protected pages.
+if(enabled())require('./validate-analytics').apply(dist);
 console.log(JSON.stringify({ga4BasicMeasurementEnabled:report.enabled,googlePolicyStatus:policy.status,googleApprovedRoutes:report.allowedRoutes.length,firstPartyControllerEnabled:report.controllerEnabled,firstPartyControllerPages:report.injected.length}));

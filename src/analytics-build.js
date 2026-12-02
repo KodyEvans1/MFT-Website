@@ -108,13 +108,18 @@ const SENSITIVE_PATHS = [
 // Build flags cannot supply a missing data-use decision. The checked-in policy
 // remains blocked. Synthetic approved policies are used only in isolated tests.
 function enabled(env = process.env, policy = GOOGLE_POLICY) {
-  return indexingEnabled(env) && handoffEnabled(env) && googleRequested(env) &&
+  return indexingEnabled(env) && googleRequested(env) &&
     validateGooglePolicy(policy).status === 'approved-reviewed-scope';
 }
 function handoffEnabled(env = process.env) {
   return indexingEnabled(env) && /^true$/i.test(String(env[HANDOFF_ENABLE_FLAG] || ''));
 }
-function controllerEnabled(env = process.env) { return handoffEnabled(env); }
+// The shared consent/handoff controller can serve either independently enabled
+// recipient. Google still needs its own reviewed policy; enabling it must never
+// silently enable the Ops endpoint or require an Ops connection.
+function controllerEnabled(env = process.env, policy = GOOGLE_POLICY) {
+  return handoffEnabled(env) || enabled(env, policy);
+}
 function normalizeRoute(route) {
   let p = String(route || '/').split(/[?#]/)[0] || '/';
   if (!p.startsWith('/')) p = '/' + p;
@@ -138,7 +143,7 @@ function strip(html) {
 }
 function inject(html, route, allowedRoutes, env = process.env, policy = GOOGLE_POLICY) {
   const p = normalizeRoute(route);
-  if (!controllerEnabled(env) || !allowedRoutes.has(p) || isSensitive(p) || /<(?:form|input|textarea)\b/i.test(html)) return { html, injected: false, reason: 'first-party-disabled-or-not-approved' };
+  if (!controllerEnabled(env, policy) || !allowedRoutes.has(p) || isSensitive(p) || /<(?:form|input|textarea)\b/i.test(html)) return { html, injected: false, reason: 'first-party-disabled-or-not-approved' };
   if (/G-BTK39BBNRE|mft-(?:analytics|google-measurement|ga4-bootstrap|ga4-frame|ga4-page)\.js|googletagmanager\.com|google-analytics\.com/.test(html)) throw new Error('Existing measurement integration detected; refusing duplicate installation');
   const google = enabled(env, policy) && isGoogleEligible(p, GOOGLE_EVENT, policy);
   if (google) assertReviewedDocumentTitle(html, p);
@@ -149,7 +154,7 @@ function inject(html, route, allowedRoutes, env = process.env, policy = GOOGLE_P
   const tag = '<script src="/assets/mft-analytics.js?v=' + assetVersion('mft-analytics.js') +
     '" defer data-mft-measurement-controller="first-party" data-mft-google-mode="' + (google ? GOOGLE_RUNTIME_MODE : 'disabled') +
     '" data-mft-page-key="' + pageKey(p) + '"' +
-    ' data-mft-handoff-endpoint="' + HANDOFF_ENDPOINT + '"></script>';
+    (handoffEnabled(env) ? ' data-mft-handoff-endpoint="' + HANDOFF_ENDPOINT + '"' : '') + '></script>';
   if (!html.includes('</body>')) throw new Error('Missing closing body tag for first-party controller injection: ' + p);
   return { html: html.replace('</body>', googleTag + tag + '</body>'), injected: true, googleInjected:google, reason: google ? 'reviewed-google-and-first-party-page' : 'approved-public-first-party-page' };
 }

@@ -43,10 +43,10 @@ function validationFixture(env = production) {
   return {dist, report, html, headers, write, remove:() => fs.rmSync(dist, {recursive:true, force:true})};
 }
 
-function approvedValidationFixture() {
-  const f = validationFixture();
+function approvedValidationFixture({ops = true} = {}) {
+  const f = validationFixture({...production, OPS_HANDOFF_COLLECTION_ENABLED:String(ops)});
   const policy = syntheticReviewedPolicy();
-  const env = {...production, GA4_BASIC_MEASUREMENT_ENABLED:'true'};
+  const env = {...production, GA4_BASIC_MEASUREMENT_ENABLED:'true', OPS_HANDOFF_COLLECTION_ENABLED:String(ops)};
   const routes = ['/', '/about/', '/services/'];
   const document = '<html><head><title>Synthetic public page</title></head><body>Public information</body></html>';
   const pages = {};
@@ -65,7 +65,7 @@ function approvedValidationFixture() {
     f.write(relative, pages[relative]);
   const permittedHeaders = csp.permitGoogle(f.headers).headers;
   const headers = permittedHeaders+'  Referrer-Policy: no-referrer\n';
-  const report = {...f.report, enabled:true, measurement:measurementReport(env, policy),
+  const report = {...f.report, enabled:true, controllerEnabled:true, measurement:measurementReport(env, policy),
     allowedRoutes:[...policy.approvedRoutes], allowedEvents:[...policy.approvedEvents],
     controllerAllowedRoutes:routes, injected:routes};
   f.write('_headers', headers);
@@ -139,10 +139,10 @@ test('a synthetic reviewed report exposes only the selected runtime and a fresh 
   assert.equal(report.consentControlledOps.consentVersion, 'mft.analytics.consent.v4');
 });
 
-test('reporting does not activate reviewed evidence in previews or when either production flag is off', () => {
+test('reporting does not activate reviewed evidence in previews or when the Google flag is off', () => {
   const policy = syntheticReviewedPolicy();
   const requested = {...production, GA4_BASIC_MEASUREMENT_ENABLED:'true'};
-  for (const env of [production, {...requested, OPS_HANDOFF_COLLECTION_ENABLED:'false'},
+  for (const env of [production,
     {...requested, CONTEXT:'deploy-preview'}, {...requested, CONTEXT:'branch-deploy'},
     {...requested, SITE_INDEXING_ENABLED:'false'}, {...requested, NETLIFY_PREVIEW_SERVER:'true'}]) {
     const ga4 = measurementReport(env, policy).consentControlledGa4;
@@ -155,6 +155,28 @@ test('reporting does not activate reviewed evidence in previews or when either p
   }
   const stale = {...policy, review:{...policy.review, flowSha256:'0'.repeat(64)}};
   assert.throws(() => measurementReport(requested, stale), /matching flow, runtime/);
+});
+
+test('Google-only reviewed artifacts have a controller, no Ops endpoint, and independently validated inventories', () => {
+  const f = approvedValidationFixture({ops:false});
+  try {
+    assert.equal(f.report.measurement.firstPartyController.buildEnabled, true);
+    assert.equal(f.report.measurement.consentControlledGa4.buildEnabled, true);
+    assert.equal(f.report.measurement.consentControlledOps.buildEnabled, false);
+    assert.equal(f.report.measurement.consentControlledOps.endpoint, null);
+    assert.doesNotMatch(f.headers, /connect-src[^;]*https:\/\/ops\.mft\.care/);
+    for (const relative of ['index.html','about/index.html','services/index.html'])
+      assert.doesNotMatch(f.pages[relative], /data-mft-handoff-endpoint=/);
+    require('../scripts/validate-analytics').apply(f.dist, f.policy);
+    const report = JSON.parse(fs.readFileSync(path.join(f.dist, 'reports/analytics-integration.json'), 'utf8'));
+    assert.deepEqual(report.googlePages, ['/', '/about/']);
+    assert.deepEqual(report.controllerPages, ['/', '/about/', '/services/']);
+    assert.deepEqual(report.opsHandoffPages, []);
+    const home = fs.readFileSync(path.join(f.dist, 'index.html'), 'utf8');
+    f.write('index.html', home.replace('data-mft-measurement-controller="first-party"',
+      'data-mft-measurement-controller="first-party" data-mft-handoff-endpoint="'+analytics.HANDOFF_ENDPOINT+'"'));
+    assert.throws(() => require('../scripts/validate-analytics').apply(f.dist, f.policy), /Wrong first-party handoff installation/);
+  } finally { f.remove(); }
 });
 
 test('the reported scheduling metric has one source event and excludes diagnostics and dialog-only actions', () => {

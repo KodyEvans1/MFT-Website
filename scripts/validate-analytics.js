@@ -9,6 +9,7 @@ function apply(dist, policy = analytics.googlePolicy()) {
   const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
   const google = policy.status === 'approved-reviewed-scope' && report.controllerEnabled === true &&
     report.measurement?.consentControlledGa4?.requestedByEnvironment === true;
+  const opsEnabled = report.measurement?.consentControlledOps?.buildEnabled;
   const mode = google ? analytics.GOOGLE_RUNTIME_MODE : 'disabled';
   if (report.version !== 2 || report.enabled !== google ||
       report.measurement?.consentControlledGa4?.buildEnabled !== google ||
@@ -20,11 +21,11 @@ function apply(dist, policy = analytics.googlePolicy()) {
       !Array.isArray(report.injected) || new Set(report.injected).size !== report.injected.length ||
       typeof report.controllerEnabled !== 'boolean' ||
       report.measurement?.firstPartyController?.buildEnabled !== report.controllerEnabled ||
-      report.measurement?.consentControlledOps?.buildEnabled !== report.controllerEnabled ||
+      typeof opsEnabled !== 'boolean' ||
+      report.controllerEnabled !== (opsEnabled || google) ||
       (!report.controllerEnabled && report.injected.length))
     throw Error('Measurement report does not match the explicit Google and independent first-party policy');
   const allowed = new Set(report.injected);
-  const opsEnabled = report.measurement.consentControlledOps.buildEnabled;
   const sitemap = new Set([...fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => analytics.normalizeRoute(new URL(m[1]).pathname)));
   const headers = fs.readFileSync(path.join(dist, '_headers'), 'utf8');
   const googleHost = /\b(?:googletagmanager\.com|google-analytics\.com|googleadservices\.com|googlesyndication\.com|doubleclick\.net|google\.com|googleapis\.com|gstatic\.com)\b/i;
@@ -90,11 +91,11 @@ function apply(dist, policy = analytics.googlePolicy()) {
     if (controllers.length !== 1 || !/data-mft-measurement-controller="first-party"/.test(controllers[0][0]) ||
         !controllers[0][0].includes('data-mft-google-mode="'+(googleEligible ? mode : 'disabled')+'"'))
       throw Error('Wrong first-party controller installation: '+route);
-    if (!opsEnabled || !allowed.has(route) || !sitemap.has(route) || analytics.isSensitive(route) || /<(?:form|input|textarea)\b/i.test(html)) throw Error('Unapproved first-party measurement page: '+route);
+    if (!report.controllerEnabled || !allowed.has(route) || !sitemap.has(route) || analytics.isSensitive(route) || /<(?:form|input|textarea)\b/i.test(html)) throw Error('Unapproved first-party measurement page: '+route);
     const keys = [...html.matchAll(/data-mft-page-key="([^"]+)"/g)].map(m => m[1]);
     if (keys.length !== 1 || keys[0] !== analytics.pageKey(route)) throw Error('Wrong first-party page identity: '+route);
     const endpoints = [...html.matchAll(/data-mft-handoff-endpoint="([^"]+)"/g)].map(m => m[1]);
-    if(endpoints.length!==1 || endpoints[0]!==analytics.HANDOFF_ENDPOINT)
+    if(opsEnabled ? endpoints.length!==1 || endpoints[0]!==analytics.HANDOFF_ENDPOINT : endpoints.length!==0)
       throw Error('Wrong first-party handoff installation: '+route);
     actual.push(route);
   }

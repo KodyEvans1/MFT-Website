@@ -240,7 +240,8 @@ def fixture_html(path):
     controller = ''
     if fixture_options.get('controller'):
         key = hashlib.sha256(path.encode()).hexdigest()[:16]
-        controller = '<script src="/assets/mft-analytics.js" defer data-mft-measurement-controller="first-party" data-mft-page-key="'+key+'" data-mft-handoff-endpoint="'+OPS+'"></script>'
+        endpoint = ' data-mft-handoff-endpoint="'+OPS+'"' if fixture_options.get('ops_enabled',True) else ''
+        controller = '<script src="/assets/mft-analytics.js" defer data-mft-measurement-controller="first-party" data-mft-page-key="'+key+'"'+endpoint+'></script>'
     stale = '<script src="/assets/mft-ga4-bootstrap.js" defer></script>' if fixture_options.get('legacy_helper') else ''
     booking = ''.join('<script defer src="/assets/'+name+'"></script>' for name in ('mft-booking-core.js','mft-booking-config.js','mft-booking.js')) if fixture_options.get('booking') else ''
     clinician = json.loads((ROOT/'content/simplepractice-booking.json').read_text())['clinicians'][0]['key']
@@ -940,8 +941,9 @@ try:
 
         # Native production booking/controller code, isolated response fixtures.
         options={'controller':True,'booking':True}
-        for mode in ('native-continue','repeat-same-dialog','remembered-ack','repeat-remembered-ack','clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout'):
+        for mode in ('native-continue','google-only-native-continue','repeat-same-dialog','remembered-ack','repeat-remembered-ack','clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout'):
             selected_options=options|({'vendor_blocked':True} if mode=='vendor-blocked' else {'vendor_timeout':True} if mode=='vendor-timeout' else {})
+            if mode=='google-only-native-continue': selected_options=selected_options|{'ops_enabled':False}
             seed={'mft.newClientAccountAcknowledgment.v1':'acknowledged'} if mode in ('remembered-ack','repeat-remembered-ack') else None
             context,page=open_case(browser,mode,seed=seed,options=selected_options)
             page.get_by_role('button',name='Allow Google advertising measurement',exact=True).click()
@@ -950,6 +952,8 @@ try:
             else:
                 page.wait_for_function('() => window.__vendorLoaded===true',timeout=10000)
             page.evaluate('window.MFTAnalyticsConsent.grant()')
+            if mode=='google-only-native-continue':
+                check('The Google-only controller exposes no Ops purpose or endpoint',page.evaluate('()=>MFTAnalyticsConsent.status()==="unavailable"&&!document.querySelector("script[data-mft-handoff-endpoint]")'))
             check('Independent consent choices alone create no handoff',not current_handoffs() and not [r for r in ops_requests if r['case']==case])
             if mode=='existing-client-excluded':
                 page.locator('#existing').click()
@@ -965,7 +969,7 @@ try:
                 page.evaluate('document.addEventListener("click",event=>{if(event.target.closest("#scheduler"))event.preventDefault()})')
                 page.locator('#scheduler').dblclick()
             else:
-                if mode=='native-continue':
+                if mode in ('native-continue','google-only-native-continue'):
                     page.locator('#scheduler').click()
                     dialog=page.locator('dialog.mft-consultation-gate[open]')
                     check('Opening the actual scheduling dialog creates no handoff',not current_events() and not [r for r in ops_requests if r['case']==case])
@@ -979,7 +983,7 @@ try:
             observed=[r for r in ops_requests if r['case']==case]
             expected=0 if mode in ('clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout') else 1
             check('Only an eligible generic Continue sends one Google handoff',len(current_handoffs())==expected)
-            check('Existing-client sign-in stays outside Ops; new-client actions remain usable',len(observed)==(0 if mode=='existing-client-excluded' else 1))
+            check('Existing-client sign-in and Ops-disabled builds send no Ops handoff; new-client actions remain usable',len(observed)==(0 if mode in ('existing-client-excluded','google-only-native-continue') else 1))
             if mode not in ('repeat-same-dialog','repeat-remembered-ack'):
                 check('Native scheduling navigation is preserved',urlsplit(page.url).hostname in ('marriagefamilytherapy.clientsecure.me','clientsecure.me'))
             if mode=='repeat-same-dialog':

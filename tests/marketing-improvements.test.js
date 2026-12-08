@@ -36,9 +36,23 @@ test('Tri-Cities begins with supplied adult-individual copy and keeps couples an
  const h=read(routes[0]),p=marketing.copy.routes[routes[0]],main=h.match(/<main\b[\s\S]*?<\/main>/)[0];
  for(const text of [p.title,p.eyebrow,p.summary,p.note,p.location])assert.ok(plain(h).includes(text),text);
  const hero=main.match(/<section\b[\s\S]*?<\/section>/)[0];
- assert.match(hero,/Request an Online Individual Appointment/);
+ assert.match(hero,/Request an Individual Evaluation/);
  assert.match(hero,/Explore an Optional Consultation/);
- assert.match(hero,/Check Insurance Benefits/);
+ assert.match(hero,/Start a benefits inquiry/);
+ const payment=main.match(/<section[^>]*id="payment"[\s\S]*?<\/section>/)[0];
+ for(const section of [hero,payment]){
+  const text=plain(section);
+  assert.match(text,/initial individual evaluation/i);
+  assert.match(text,/\$155 private pay/i);
+  for(const qualifier of ['plan','clinician','service','benefits'])assert.match(text,new RegExp(qualifier,'i'));
+ }
+ assert.match(plain(payment),/not[^.]*ongoing/i);
+ assert.match(plain(payment),/(?:not|does not)[^.]*instant/i);
+ assert.match(plain(payment),/secure next step/i);
+ assert.match(plain(payment),/(?:insurance|member) numbers/i);
+ assert.match(plain(payment),/clinical details/i);
+ assert.match(plain(payment),/ordinary email/i);
+ assert.match(payment,/href="\/check-my-coverage\/"[^>]*>Start a benefits inquiry/);
  assert.doesNotMatch(hero,/couples consultation|email.*code|opening[s]? (?:today|now)/i);
  const order=['id="clinicians"','id="payment"','id="getting-started"','id="questions"','class="section marketing-repeat'];
  let last=-1;for(const marker of order){const at=main.indexOf(marker);assert.ok(at>last,marker);last=at;}
@@ -47,13 +61,23 @@ test('Tri-Cities begins with supplied adult-individual copy and keeps couples an
  assert.match(h,/data-mft-existing-client="true"[^>]*href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/sign-in"/);
 });
 test('Tri-Cities practical FAQ and getting-started text use the supplied brief',()=>{
- const text=plain(read(routes[0]));
+ const html=read(routes[0]),text=plain(html);
  for(const item of marketing.copy.questions)for(const value of Object.values(item))assert.ok(text.includes(value),value);
  for(const item of marketing.copy.gettingStarted)for(const value of Object.values(item))assert.ok(text.includes(value),value);
- assert.ok(text.includes('Free 10-minute phone consultation'));
- assert.ok(text.includes('Paid 30-minute individual consultation'));
- const paid=anchors(read(routes[0]),'data-mft-booking-intent').find(a=>plain(a[2])==='Request a Paid 30-minute Individual Consultation');
- assert.ok(paid);assert.match(paid[1],/data-mft-booking-intent="consultation"/);
+ assert.ok(text.includes('Complimentary 10-minute introduction'));
+ assert.ok(text.includes('26-minute individual consultation'));
+ const options=html.match(/<section[^>]*id="optional-consultations"[\s\S]*?<\/section>/)[0];
+ const cards=[...options.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)].map(m=>plain(m[1]));
+ const free=cards.find(card=>card.includes('Complimentary 10-minute introduction'));
+ const paid=cards.find(card=>card.includes('26-minute individual consultation'));
+ assert.ok(free);assert.match(free,/optional/i);assert.match(free,/phone/i);
+ assert.ok(paid);assert.match(paid,/optional/i);assert.match(paid,/\$75/);assert.match(paid,/30-minute (?:booking )?block/);
+ for(const label of ['Request a Complimentary 10-minute Introduction','Request a 26-minute Individual Consultation']){
+  const action=anchors(options,'data-mft-booking-intent').find(a=>plain(a[2])===label);
+  assert.ok(action,label);assert.match(action[1],/data-mft-booking-intent="consultation"/);
+  assert.match(action[1],/href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/request"/);
+ }
+ assert.doesNotMatch(plain(options),/Paid 30-minute individual consultation|Confirm the applicable fee/i);
 });
 test('Gary and Sonia preserve selected clinician for primary, repeated, header and both footer native actions',()=>{
  for(const [slug,key,id] of [['gary-ashley','gary','2154633'],['sonia-hassan-bio','sonia','2065412']]){

@@ -1,29 +1,29 @@
 {
   "version": 1,
-  "contentRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8",
+  "contentRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688",
   "brief": "MFT_Website_Marketing_Improvements_2026-11-17.md",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "The practice owner explicitly authorized the focused November 25 acquisition UX changes. Existing clinical biographies, treatment descriptions and care sequencing are carried forward from the previously approved revision. Ages use clinician-specific approved profiles. In-person and telehealth wording for Emily and Autumn is supported by the live public SimplePractice clinician and service-location menus inspected November 25. This records no new independent credential, clinical-outcome, or availability review.",
-      "reviewedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8"
+      "evidence": "The practice owner authorized the focused December 8 Tri-Cities content update. Existing approved clinical descriptions, adult individual telehealth focus, Gary and Sonia profiles, clinician-selection guidance and appointment-request confirmation language are carried forward. The update clarifies the named starting services and does not claim a new clinical, credential, insurer-participation or availability review.",
+      "reviewedRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688"
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "The owner supplied and authorized the November 25 starting-fee baseline recorded in content/appointment-starting-costs.json: complimentary 10-minute introduction; 26-minute consultation in a 30-minute calendar block at $75; distinct one-hour couples consultation at $150; initial individual evaluation at $150 private pay or applicable insurance; separate $150 reduced-cost couples/family program. Current clinician destinations are reused. Public service menus confirm labels, booking blocks and format choices but do not display clinician-specific fees; no appointment-type IDs, fee-menu mapping or openings are invented. Benefits begin with support email, followed by the existing secure workflow.",
-      "reviewedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8"
+      "evidence": "The December 8 owner request explicitly sets the initial individual evaluation at $155 private pay, superseding only that service's November 25 $150 baseline. The complimentary 10-minute introduction and $75 26-minute individual consultation in a 30-minute block remain optional. The separate one-hour couples consultation and reduced-cost couples/family program remain $150. Existing SimplePractice destinations, secure benefits workflow, PHI boundary and scheduling behavior are preserved; no service, format, time or opening is preselected or invented.",
+      "reviewedRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688"
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "Current owner request: implement, verify, merge and deploy the focused website acquisition improvements without another general approval. Preserve the newly saved individual/couples Ads destinations, individual-journey anchor, clinician destinations, scheduling and measurement boundaries. This authorization applies to the exact source revision recorded here.",
-      "reviewedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8"
+      "evidence": "The current owner request explicitly authorizes implementing, verifying and publishing this focused Tri-Cities content update through the established release workflow, including correcting the linked getting-started individual evaluation price. The shared named-service price is kept consistent wherever already rendered. Existing routes, indexing, measurement settings, newer completed work and separate draft PRs remain preserved. This authorization applies to the exact source revision recorded here.",
+      "reviewedRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688"
     }
   },
-  "clinicalScope": "Preserve approved clinical content and couples care sequence; clarify individual entry, verified age/format information and separate paths on the seven named acquisition pages.",
-  "operationalScope": "Publish the named owner-provided starting costs with service/calendar distinctions and payer qualifications. Keep exact clinician links and native appointment-request behavior. Do not assert openings, appointment confirmation, unspecified ongoing fees or a service preselection; disclose the limits of public menu verification.",
+  "clinicalScope": "Preserve approved clinical content and care sequencing; clarify the adult individual telehealth starting path for Kennewick, Pasco, Richland and West Richland with existing Gary and Sonia profiles.",
+  "operationalScope": "Publish the owner-provided $155 initial individual evaluation price from the shared named-service record, distinguish the optional complimentary introduction and $75 26-minute consultation in a 30-minute block, and explain the secure benefits inquiry. Preserve exact scheduling destinations and appointment-request behavior without new availability or insurer claims.",
   "publicationScope": "Owner authorizes this exact scoped acquisition UX revision and production release. Existing canonical routes, indexing and newer work remain intact. Measurement has a separate policy and authorization.",
   "measurement": "Scheduling measurement has its separate existing privacy and release gate. This review record grants no new analytics or advertising permission.",
   "preserved": [
@@ -44,9 +44,10 @@
     "PR #14 Tri-Cities draft",
     "content/appointment-starting-costs.json",
     "reports/ACQUISITION-UX-FACTS-20261125.md",
-    "Practice owner acquisition UX request, November 25, 2026"
+    "Practice owner acquisition UX request, November 25, 2026",
+    "Practice owner Tri-Cities landing-page content and publication request, December 8, 2026"
   ],
-  "recordedOn": "2026-11-25",
+  "recordedOn": "2026-12-08",
   "technicalContinuation": {
     "fromRevision": "a0384330504791dd1d536059871befc45672776d2a24df8acee4ef4c231a1c36",
     "baseCommit": "13cf8b2e694f382f5fe41d770367caa1765749e2",
@@ -87,5 +88,25 @@
       "Campaign budgets, $10 maximum CPC, goals and negatives"
     ],
     "feeVerification": "Owner-provided baseline; public clinician service/location menus did not display fees; no synthetic appointment request was submitted."
+  },
+  "triCitiesContentAuthorization": {
+    "fromRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8",
+    "baseCommit": "d2dd43396368d389f9eb0535b6f16f27a21e80d7",
+    "authorizedBy": "Practice owner",
+    "authorizedOn": "2026-12-08",
+    "routes": [
+      "/online-therapy-tri-cities-wa/",
+      "/how-to-start-therapy/"
+    ],
+    "sharedPriceScope": "Update only services.individualEvaluation.feeUsd to 155; existing renders of that named service receive the same correction. Other $150 services retain their distinct prices.",
+    "preserved": [
+      "Existing SimplePractice practice and clinician destinations",
+      "Scheduling popup, acknowledgment, deduplication and existing-client sign-in",
+      "PHI in SimplePractice and Ops",
+      "Current Google measurement settings and Ops receiver contract",
+      "Adult individual telehealth focus, Gary and Sonia profiles and qualified availability/insurance wording",
+      "Existing production routes, canonical URLs and indexing"
+    ],
+    "evidence": "Publish through the established release workflow and verify the actual production page. Measurement is a separate next phase; preserve current measurement settings."
   }
 }

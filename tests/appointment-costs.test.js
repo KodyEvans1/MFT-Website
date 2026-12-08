@@ -13,13 +13,13 @@ test('owner-supplied costs distinguish consultation length, calendar block and s
  assert.equal(costs.services.shortConsultation.durationMinutes,26);assert.equal(costs.services.shortConsultation.bookingBlockMinutes,30);assert.equal(costs.services.shortConsultation.feeUsd,75);
  assert.equal(costs.services.couplesHourConsultation.durationMinutes,60);assert.equal(costs.services.couplesHourConsultation.feeUsd,150);
  assert.equal(costs.services.couplesHourConsultation.replacementForRequiredShortConsultationConfirmed,false);
- assert.equal(costs.services.individualEvaluation.feeUsd,150);assert.equal(costs.services.individualEvaluation.insuranceMayApply,true);assert.equal(costs.services.individualEvaluation.consultationRequired,false);
+ assert.equal(costs.services.individualEvaluation.feeUsd,155);assert.equal(costs.services.individualEvaluation.insuranceMayApply,true);assert.equal(costs.services.individualEvaluation.consultationRequired,false);
  assert.equal(costs.services.reducedCostCouplesFamily.feeUsd,150);assert.equal(costs.services.reducedCostCouplesFamily.generalOngoingSessionFee,false);
 });
 test('individual costs lead with direct evaluation and keep both consultations optional',()=>{
  const html=renderStartingCosts({context:'individual',idPrefix:'individual-starting-costs'}),text=plain(html);
  assert.deepEqual(keys(html),['individual-evaluation','complimentary-introduction','short-consultation']);
- assert.equal(inlineEvaluationPrice(),'$150 private pay, or applicable insurance benefits');
+ assert.equal(inlineEvaluationPrice(),'$155 private pay, or applicable insurance benefits');
  for(const phrase of ['Neither optional consultation is required','Phone or virtual','26-minute consultation','Scheduled in a 30-minute block','$75','Coverage depends'])assert.ok(text.includes(phrase),phrase);
  assert.doesNotMatch(text,/One-hour couples consultation|Reduced-cost couples\/family program/);
 });

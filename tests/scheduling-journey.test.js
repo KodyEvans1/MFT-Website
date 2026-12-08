@@ -6,7 +6,7 @@ const text=h=>h.replace(/<[^>]+>/g,' ').replace(/&rsquo;|&#39;/g,"'").replace(/\
 const guide=startMain();
 test('Individual consultations are optional and the direct evaluation is named',()=>{
  const section=text(guide.match(/<section[^>]*id="individual-journey"[\s\S]*?<\/section>/)[0]);
- for(const phrase of ['Neither consultation is required','90791','free 10-minute','paid 26-minute individual consultation','30-minute block for $75','$150 private pay, or applicable insurance benefits','measurable treatment plan','evidence-based'])assert.ok(section.includes(phrase),phrase);
+ for(const phrase of ['Neither consultation is required','90791','free 10-minute','paid 26-minute individual consultation','30-minute block for $75','$155 private pay, or applicable insurance benefits','measurable treatment plan','evidence-based'])assert.ok(section.includes(phrase),phrase);
 });
 test('Couples sequence is required consultation, separate partner evaluations, then joint sessions',()=>{
  const section=text(guide.match(/<section[^>]*id="couples-journey"[\s\S]*?<\/section>/)[0]);

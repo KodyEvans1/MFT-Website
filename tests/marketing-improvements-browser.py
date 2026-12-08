@@ -172,6 +172,34 @@ def main():
             for key in COPY["routes"][slug]["profileKeys"]:
                 a = page.locator(f'a[data-marketing-appointment="clinician"][data-mft-clinician="{key}"]')
                 assert a.count() == 1 and same_destination(a.get_attribute("href"), expected_destination(PEOPLE[key]))
+            hero, payment = page.locator('main .home-hero').first, page.locator('#payment')
+            for section in (hero, payment):
+                text = section.inner_text()
+                assert re.search(r'initial individual evaluation', text, re.I) and '$155 private pay' in text, 'The initial evaluation price must appear beside the main action and in payment information'
+                assert all(re.search(term, text, re.I) for term in ('plan', 'clinician', 'service', 'benefits')), 'Insurance qualifications are incomplete'
+            payment_text = payment.inner_text()
+            assert re.search(r'not[^.]*ongoing', payment_text, re.I), 'Initial evaluation price became a general ongoing-appointment quote'
+            assert re.search(r'(?:not|does not)[^.]*instant', payment_text, re.I), 'Benefits inquiry implies instant verification'
+            assert re.search(r'secure next step', payment_text, re.I), 'Secure benefits follow-up is unclear'
+            assert all(re.search(term, payment_text, re.I) for term in (r'(?:insurance|member) numbers', r'clinical details', r'ordinary email')), 'Ordinary email privacy instruction is incomplete'
+            benefits = payment.get_by_role('link', name='Start a benefits inquiry', exact=True)
+            assert benefits.count() == 1 and benefits.get_attribute('href') == '/check-my-coverage/', 'Benefits inquiry must use the existing internal workflow'
+            options = page.locator('#optional-consultations')
+            for heading, label, price in (
+                ('Complimentary 10-minute introduction', 'Request a Complimentary 10-minute Introduction', None),
+                ('26-minute individual consultation', 'Request a 26-minute Individual Consultation', '$75'),
+            ):
+                card = options.locator('article').filter(has=page.get_by_role('heading', name=heading, exact=True))
+                assert card.count() == 1, 'Missing distinct optional appointment choice: '+heading
+                text = card.inner_text()
+                assert re.search(r'optional', text, re.I), 'Consultation must remain optional'
+                if price:
+                    assert price in text and re.search(r'30-minute (?:booking )?block', text), 'Paid consultation must distinguish 26 minutes from its 30-minute booking block'
+                else:
+                    assert re.search(r'phone', text, re.I), 'Introduction format is unclear'
+                action = card.get_by_role('link', name=label, exact=True)
+                assert action.count() == 1 and same_destination(action.get_attribute('href'), REQUEST)
+                assert action.get_attribute('data-mft-booking-intent') == 'consultation'
         if slug == "new-page":
             evaluation = page.locator('#starting-options a[data-mft-booking-intent="appointment"]')
             assert evaluation.count() == 1 and evaluation.get_attribute("href") == REQUEST, "Diagnostic evaluation card still routes to the portal homepage"
@@ -280,7 +308,7 @@ def main():
 
                 def consultation():
                     visit(page, TRICITIES)
-                    a = page.get_by_role("link", name="Request a Free 10-minute Phone Consultation", exact=True)
+                    a = page.get_by_role("link", name="Request a Complimentary 10-minute Introduction", exact=True)
                     count = len(report["interceptedHandoffs"])
                     a.click()
                     dialog = page.locator("dialog.mft-consultation-gate")

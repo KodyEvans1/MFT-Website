@@ -244,7 +244,7 @@ def main():
             expected['couples-hour-consultation'] = ('150', r'(?:one.hour|1.hour)', r'couples')
             expected['reduced-cost-program'] = ('150', r'couples', r'family')
         if slug != 'marriage-and-couples-therapy-counseling':
-            expected['individual-evaluation'] = ('150', r'individual evaluation', r'insurance')
+            expected['individual-evaluation'] = ('155', r'individual evaluation', r'insurance')
         for option, (price, *terms) in expected.items():
             card = block.locator('[data-care-option="'+option+'"]')
             assert card.count() == 1, 'Missing distinct care option: '+option
@@ -274,7 +274,7 @@ def main():
                 if slug == 'marriage-and-couples-therapy-counseling':
                     assert all(re.search(term, price_text, re.I) for term in (r'\$75', r'26.minute', r'30.minute', r'one.hour', r'\$150')), 'Nearby couples pricing conflates the two consultation options'
                 else:
-                    assert '$150' in price_text and re.search(r'individual evaluation.*insurance', price_text, re.I | re.S), 'Evaluation cost and conditional insurance are absent beside the action'
+                    assert '$155' in price_text and re.search(r'individual evaluation.*insurance', price_text, re.I | re.S), 'Evaluation cost and conditional insurance are absent beside the action'
             if slug in CLINICIANS:
                 key = CLINICIANS[slug]
                 hero = page.locator('[data-clinician-hero="'+slug+'"]')

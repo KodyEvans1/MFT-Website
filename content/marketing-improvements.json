@@ -7,10 +7,10 @@
       "title": "Online Individual Therapy for Adults in the Tri-Cities",
       "eyebrow": "Serving Kennewick, Pasco, Richland, and West Richland online",
       "summary": "Meet with an M.F.T. clinician by secure video from a private location in Washington. Explore clinician fit, payment options, and appointment availability without traveling to our Woodinville office.",
-      "primary": "Request an Online Individual Appointment",
+      "primary": "Request an Individual Evaluation",
       "secondary": "Explore an Optional Consultation",
       "secondaryHref": "#optional-consultations",
-      "note": "A consultation is optional for individual care. You may request an initial clinical evaluation directly. Consultations are not therapy sessions or diagnostic evaluations. Appointment requests are subject to confirmation.",
+      "note": "You may request your initial individual evaluation directly. Both consultations are optional and are not therapy sessions or diagnostic evaluations. Appointment requests are subject to confirmation.",
       "location": "We serve eligible Tri-Cities clients online. Our physical office is in Woodinville, Washington; we do not have a Tri-Cities branch office. Telehealth depends on clinician availability, clinical fit, and your physical location at the time of the appointment.",
       "profileKeys": ["gary", "sonia"]
     },
@@ -50,7 +50,7 @@
     },
     {
       "title": "Choose how to begin",
-      "text": "Request an initial clinical evaluation, or choose an optional consultation to discuss fit and the care process. Any applicable consultation fee should be clear before requesting it."
+      "text": "Request your initial individual evaluation directly, or choose an optional introduction or individual consultation first. Neither is required before your evaluation. Select the clinician, service, and Telehealth format in SimplePractice when offered; your request must be confirmed."
     },
     {
       "title": "Meet online when appropriate",
@@ -64,7 +64,7 @@
     },
     {
       "question": "Do I need a consultation first?",
-      "answer": "For individual care, consultations are optional. You can request an initial clinical evaluation directly. A consultation is not a therapy session or diagnostic evaluation."
+      "answer": "No. You may request your initial individual evaluation directly. The complimentary 10-minute introduction and the paid 26-minute individual consultation are both optional. Neither is a therapy session or diagnostic evaluation."
     },
     {
       "question": "Can I use insurance?",

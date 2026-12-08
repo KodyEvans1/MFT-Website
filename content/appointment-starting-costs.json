@@ -4,6 +4,14 @@
   "provenance": {
     "source": "Practice owner pricing and starting-care baseline supplied for the authorized website UX clarification",
     "ownerProvidedOn": "2026-11-25",
+    "amendments": [
+      {
+        "ownerProvidedOn": "2026-12-08",
+        "service": "individualEvaluation",
+        "feeUsd": 155,
+        "evidence": "The practice owner explicitly supplied $155 private pay for the initial individual evaluation in the authorized Tri-Cities content update and requested correcting the linked getting-started page. This supersedes only that service's $150 baseline, not the one-hour couples consultation or reduced-cost couples/family program."
+      }
+    ],
     "baseline": "Complimentary 10-minute phone or virtual consultation; 26-minute consultation scheduled in a 30-minute block for $75; a separate one-hour couples consultation for $150; an initial individual evaluation for $150 private pay or applicable insurance; a separate $150 reduced-cost couples/family program, not a general fee for all ongoing sessions.",
     "repositoryEvidence": [
       "content/simplepractice-booking.json",
@@ -37,7 +45,7 @@
       "replacementForRequiredShortConsultationConfirmed": false
     },
     "individualEvaluation": {
-      "feeUsd": 150,
+      "feeUsd": 155,
       "insuranceMayApply": true,
       "scope": "initial-individual-evaluation",
       "consultationRequired": false

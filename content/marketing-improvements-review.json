@@ -1,112 +1,24 @@
 {
   "version": 1,
-  "contentRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688",
-  "brief": "MFT_Website_Marketing_Improvements_2026-11-17.md",
+  "contentRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "The practice owner authorized the focused December 8 Tri-Cities content update. Existing approved clinical descriptions, adult individual telehealth focus, Gary and Sonia profiles, clinician-selection guidance and appointment-request confirmation language are carried forward. The update clarifies the named starting services and does not claim a new clinical, credential, insurer-participation or availability review.",
-      "reviewedRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688"
+      "evidence": "Clinical approval is carried forward: existing clinical text and source citations retained. No new clinical review, service or availability claims.",
+      "reviewedRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a"
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "The December 8 owner request explicitly sets the initial individual evaluation at $155 private pay, superseding only that service's November 25 $150 baseline. The complimentary 10-minute introduction and $75 26-minute individual consultation in a 30-minute block remain optional. The separate one-hour couples consultation and reduced-cost couples/family program remain $150. Existing SimplePractice destinations, secure benefits workflow, PHI boundary and scheduling behavior are preserved; no service, format, time or opening is preselected or invented.",
-      "reviewedRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688"
+      "evidence": "Clinician links reuse public registry identities and existing scheduling destinations; published fees are retained.",
+      "reviewedRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a"
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "The current owner request explicitly authorizes implementing, verifying and publishing this focused Tri-Cities content update through the established release workflow, including correcting the linked getting-started individual evaluation price. The shared named-service price is kept consistent wherever already rendered. Existing routes, indexing, measurement settings, newer completed work and separate draft PRs remain preserved. This authorization applies to the exact source revision recorded here.",
-      "reviewedRevision": "d5ccbd9fedeee490011a00538ffa396b7508d9a6e3821f3dc99b0247d1e2e688"
+      "evidence": "Approved public-page scope: individual-care navigation, clinician cards and editorial copy correction.",
+      "reviewedRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a"
     }
-  },
-  "clinicalScope": "Preserve approved clinical content and care sequencing; clarify the adult individual telehealth starting path for Kennewick, Pasco, Richland and West Richland with existing Gary and Sonia profiles.",
-  "operationalScope": "Publish the owner-provided $155 initial individual evaluation price from the shared named-service record, distinguish the optional complimentary introduction and $75 26-minute consultation in a 30-minute block, and explain the secure benefits inquiry. Preserve exact scheduling destinations and appointment-request behavior without new availability or insurer claims.",
-  "publicationScope": "Owner authorizes this exact scoped acquisition UX revision and production release. Existing canonical routes, indexing and newer work remain intact. Measurement has a separate policy and authorization.",
-  "measurement": "Scheduling measurement has its separate existing privacy and release gate. This review record grants no new analytics or advertising permission.",
-  "preserved": [
-    "/online-therapy-tri-cities-wa/",
-    "/gary-ashley/",
-    "/sonia-hassan-bio/",
-    "/new-page/",
-    "/marriage-and-couples-therapy-counseling/",
-    "separate teen-page PR #15",
-    "merged Autumn and Taylor fixes"
-  ],
-  "sourceEvidence": [
-    "content/clinician-registry.json",
-    "content/clinician-evidence.json",
-    "content/sonia-profile.json",
-    "content/simplepractice-booking.json",
-    "content/launch-release.json",
-    "PR #14 Tri-Cities draft",
-    "content/appointment-starting-costs.json",
-    "reports/ACQUISITION-UX-FACTS-20261125.md",
-    "Practice owner acquisition UX request, November 25, 2026",
-    "Practice owner Tri-Cities landing-page content and publication request, December 8, 2026"
-  ],
-  "recordedOn": "2026-12-08",
-  "technicalContinuation": {
-    "fromRevision": "a0384330504791dd1d536059871befc45672776d2a24df8acee4ef4c231a1c36",
-    "baseCommit": "13cf8b2e694f382f5fe41d770367caa1765749e2",
-    "authorizedBy": "Practice owner",
-    "authorizedOn": "2026-11-20",
-    "scope": [
-      "Use final trailing-slash URLs consistently through the shared generator",
-      "Include the new URL helper in the existing revision safeguard",
-      "Reuse the existing consent and booking flow for the separately gated Ops handoff contract"
-    ],
-    "unchanged": [
-      "Marketing introductions and clinical statements",
-      "Clinician roster and SimplePractice destinations",
-      "Scheduling popup wording and remembered account acknowledgment",
-      "Approved public routes and draft exclusions"
-    ],
-    "evidence": "Current owner request: Update mft.care; reuse the existing Ops verification workflow; preserve the scheduling popup; correct shared canonical URL generation; return the deployed version and verification results."
-  },
-  "acquisitionUxAuthorization": {
-    "fromRevision": "9d8304a94d1685af1a4eb4905182f6b8767de5fbbb92031aac4b7db7922f3786",
-    "authorizedBy": "Practice owner",
-    "authorizedOn": "2026-11-25",
-    "routes": [
-      "/emily-johnsrud-bio/",
-      "/autumn-alexander/",
-      "/new-page/",
-      "/marriage-and-couples-therapy-counseling/",
-      "/check-my-coverage/",
-      "/how-to-start-therapy/",
-      "/online-therapy-washington/"
-    ],
-    "preserved": [
-      "Existing Ads final URLs and individual-journey anchor",
-      "Clinician IDs, scheduling popup and acknowledgment",
-      "First-party Ops receiver contract",
-      "Google measurement policy and disabled production flag",
-      "Approved public routes and draft exclusions",
-      "Campaign budgets, $10 maximum CPC, goals and negatives"
-    ],
-    "feeVerification": "Owner-provided baseline; public clinician service/location menus did not display fees; no synthetic appointment request was submitted."
-  },
-  "triCitiesContentAuthorization": {
-    "fromRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8",
-    "baseCommit": "d2dd43396368d389f9eb0535b6f16f27a21e80d7",
-    "authorizedBy": "Practice owner",
-    "authorizedOn": "2026-12-08",
-    "routes": [
-      "/online-therapy-tri-cities-wa/",
-      "/how-to-start-therapy/"
-    ],
-    "sharedPriceScope": "Update only services.individualEvaluation.feeUsd to 155; existing renders of that named service receive the same correction. Other $150 services retain their distinct prices.",
-    "preserved": [
-      "Existing SimplePractice practice and clinician destinations",
-      "Scheduling popup, acknowledgment, deduplication and existing-client sign-in",
-      "PHI in SimplePractice and Ops",
-      "Current Google measurement settings and Ops receiver contract",
-      "Adult individual telehealth focus, Gary and Sonia profiles and qualified availability/insurance wording",
-      "Existing production routes, canonical URLs and indexing"
-    ],
-    "evidence": "Publish through the established release workflow and verify the actual production page. Measurement is a separate next phase; preserve current measurement settings."
   }
 }

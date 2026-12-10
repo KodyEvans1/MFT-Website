@@ -154,6 +154,37 @@ test('Washington online page connects costs and the individual journey without s
   assert.match(html, /id="online-starting-costs" data-starting-costs="individual"/);
 });
 
+test('Washington individual entry offers the verified clinicians and keeps other care paths secondary', () => {
+  const html = output('online-therapy-washington'), h = hero(html);
+  assert.match(plain(h), /Online individual therapy throughout Washington/);
+  assert.equal(plain(anchors(h, 'data-acquisition-appointment="primary"')[0][2]), 'Request an Individual Evaluation');
+  assert.match(h, /href="#online-clinicians"/);
+  const cards = [...html.matchAll(/<article class="mft-clinician-card" data-acquisition-clinician="([^"]+)"[\s\S]*?<\/article>/g)];
+  assert.deepEqual(cards.map(m => m[1]), ['gary', 'sonia', 'emily', 'autumn']);
+  assert.ok(html.indexOf('id="online-clinicians"') < html.indexOf('id="online-starting-costs"'));
+  for (const [card, key] of cards) {
+    const person = booking.clinicians.find(c => c.key === key);
+    const action = anchors(card, 'data-acquisition-appointment="clinician"')[0];
+    const url = new URL(href(action));
+    assert.equal(url.origin + url.pathname, 'https://clientsecure.me/widget-redirect');
+    assert.equal(url.searchParams.get('clinicianId'), person.id);
+    assert.equal(url.searchParams.get('channel'), person.channel || 'professional_website');
+    assert.match(action[1], new RegExp(`data-spwidget-clinician-id="${person.id}"`));
+    assert.match(action[1], /data-mft-booking-intent="appointment"/);
+    for (const field of ['serviceId', 'locationId', 'startTime']) assert.equal(url.searchParams.has(field), false);
+    assert.ok(card.includes(`href="/${person.slug}/"`));
+  }
+  const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
+  assert.match(header, /Request an Individual Evaluation/);
+  assert.doesNotMatch(header, /Free consultation|data-mft-couples-consultation/);
+  assert.doesNotMatch(html, /class="mft-schedule-shortcuts"|data-mft-couples-consultation/);
+  assert.match(html, /data-acquisition-secondary[\s\S]*?href="\/marriage-and-couples-therapy-counseling\/"/);
+  for (const a of anchors(html, 'data-mft-existing-client="true"')) {
+    assert.equal(href(a), 'https://marriagefamilytherapy.clientsecure.me/sign-in');
+    assert.doesNotMatch(a[1], /data-mft-booking=|data-spwidget-/);
+  }
+});
+
 test('clinical prose, portraits, page metadata and accessible link targets survive composition', () => {
   for (const slug of acquisition.routes) {
     const base = read(slug), html = output(slug);

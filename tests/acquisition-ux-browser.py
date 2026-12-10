@@ -300,6 +300,25 @@ def main():
                     assert page.locator('.acquisition-entry-details [data-acquisition-secondary] a[href="/marriage-and-couples-therapy-counseling/"]').count() == 1, 'Emily couples care must remain a separate path'
                 for link in page.locator('a[data-mft-existing-client]').all():
                     assert link.get_attribute('href') == PORTAL and link.get_attribute('data-mft-booking') is None, 'Existing-client portal became an acquisition action'
+            if slug == 'online-therapy-washington':
+                action = primary(page, slug)
+                assert action.inner_text() == 'Request an Individual Evaluation'
+                assert same_destination(action.get_attribute('href'), REQUEST)
+                assert page.locator('.site-header a[data-acquisition-appointment="header"]').count() == 1
+                assert page.locator('.mft-schedule-shortcuts,[data-mft-couples-consultation]').count() == 0, 'Couples scheduling displaced the individual entry'
+                cards = page.locator('[data-acquisition-clinician]')
+                assert cards.evaluate_all('(els)=>els.map(el=>el.dataset.acquisitionClinician)') == ['gary', 'sonia', 'emily', 'autumn']
+                for card in cards.all():
+                    key = card.get_attribute('data-acquisition-clinician')
+                    link = card.locator('a[data-acquisition-appointment="clinician"]')
+                    assert same_destination(link.get_attribute('href'), clinician_destination(key)), 'Clinician card lost its verified destination'
+                    assert link.get_attribute('data-spwidget-clinician-id') == PEOPLE[key]['id']
+                    link.scroll_into_view_if_needed();expect(link).to_be_visible()
+                    bounds = link.bounding_box()
+                    assert bounds['x'] >= 0 and bounds['x'] + bounds['width'] <= width + 2 and bounds['height'] >= 44, 'Clinician action clipped or too small'
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+2'), 'Clinician cards cause horizontal overflow'
+                for link in page.locator('a[data-mft-existing-client]').all():
+                    assert link.get_attribute('href') == PORTAL and link.get_attribute('data-mft-booking') is None
             if slug == 'check-my-coverage':
                 details = page.locator('.mft-insurance-detail')
                 text = details.inner_text()
@@ -321,8 +340,8 @@ def main():
             filename = ('live-' if args.live else 'built-')+slug+'-'+str(width)+'.png'
             page.screenshot(path=str(OUT / filename), full_page=False)
             report['screenshots'].append(filename)
-            if width == 390 and slug in ('new-page', 'marriage-and-couples-therapy-counseling', 'how-to-start-therapy', 'check-my-coverage'):
-                panel = page.locator('.mft-insurance-detail' if slug == 'check-my-coverage' else '[data-starting-costs]').first
+            if width == 390 and slug in ('new-page', 'marriage-and-couples-therapy-counseling', 'how-to-start-therapy', 'check-my-coverage', 'online-therapy-washington'):
+                panel = page.locator('.mft-insurance-detail' if slug == 'check-my-coverage' else '#online-clinicians' if slug == 'online-therapy-washington' else '[data-starting-costs]').first
                 panel_filename = ('live-' if args.live else 'built-')+slug+'-390-details.png'
                 # A tall element capture changes its virtual viewport; omit
                 # fixed page chrome from this panel-only review artifact so it

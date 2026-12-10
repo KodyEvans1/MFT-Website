@@ -120,7 +120,11 @@ test('Couples entry preserves the complete sequence, private-pay and safety cont
  assert.match(h,/data-marketing-appointment="primary"[^>]*>[\s\S]*?Request a Couples Consultation/);
  for(const textPart of ['Couples consultations and couples therapy sessions are private pay.','30-minute couples consultation','One diagnostic evaluation per partner','53-minute couples sessions','When fear, threats, coercion, or abuse are present'])assert.ok(text.includes(textPart),textPart);
  assert.match(h,/href="https:\/\/www.thehotline.org\//);
- for(const slug of ['new-page','marriage-and-couples-therapy-counseling'])assert.match(read(slug),/This review version has not received clinical publication approval\./);
+ assert.match(h,/This review version has not received clinical publication approval\./);
+ const individual=read('new-page');
+ assert.doesNotMatch(individual,/This review version has not received clinical publication approval\./);
+ assert.match(individual,/Sources &amp; further reading/);
+ assert.match(individual,/Examples are original and fictional; practice details are separate from general education\./);
 });
 test('all reviewed appointment links are native, with visible missing-service guidance and valid help targets',()=>{
  for(const slug of routes){

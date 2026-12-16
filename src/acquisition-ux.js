@@ -10,7 +10,7 @@ const presentation = require('./ui/clinician-presentation');
 const booking = require('./booking-build');
 const core = require('./booking-core');
 const scheduling = require('./scheduling-actions');
-const {costs, inlineEvaluationPrice, renderStartingCosts} = require('./appointment-costs');
+const {costs, renderStartingCosts} = require('./appointment-costs');
 
 const CSS = 'acquisition-ux.css';
 const GUIDE = '/how-to-start-therapy/#starting-costs';
@@ -57,8 +57,8 @@ function evaluationButton(p, placement = 'primary', variant = 'primary') {
   return `<a class="button ${variant}" data-ui="button" data-acquisition-appointment="${placement}" data-mft-booking-intent="appointment" data-mft-clinician="${esc(person.key)}" href="${esc(core.destination(booking.config, person))}" rel="noopener noreferrer" aria-describedby="${p.key}-evaluation-price ${p.key}-scheduling-help">${esc(label)}</a>`;
 }
 
-function evaluationPrice(id) {
-  return `<div class="acquisition-payment" data-acquisition-payment id="${id}"><p><strong>Initial individual evaluation: ${esc(inlineEvaluationPrice())}.</strong></p><p>Coverage and your cost depend on the clinician, service, plan, and benefits. <a href="/check-my-coverage/">Check insurance benefits</a> before relying on coverage.</p></div>`;
+function evaluationInsurance(id) {
+  return `<div class="acquisition-payment" data-acquisition-payment id="${id}"><p>Insurance benefits may apply to the initial individual evaluation.</p><p>Coverage depends on the clinician, service, plan, and benefits. <a href="/check-my-coverage/">Check insurance benefits</a> before relying on coverage.</p></div>`;
 }
 
 function bookingHelp(p) {
@@ -81,11 +81,11 @@ function clinicianPage(html, slug, p) {
     .replace(/<p class="hero-summary">[\s\S]*?<\/p>/,
       `<p class="hero-summary">${esc(p.summary)} <span data-acquisition-age-range>${esc(p.ages)}</span>.</p><p class="acquisition-format" data-acquisition-format>${esc(p.format)}</p>`)
     .replace(/<div class="actions">[\s\S]*?<\/div>/,
-      `${evaluationPrice(p.key + '-evaluation-price')}<div class="actions">${evaluationButton(p)}</div><p class="acquisition-optional">You can request an individual evaluation directly. Prefer a conversation first? <a href="#${costId}">Compare optional consultations</a>.</p>`);
+      `${evaluationInsurance(p.key + '-evaluation-price')}<div class="actions">${evaluationButton(p)}</div><p class="acquisition-optional">You can request an individual evaluation directly. Prefer a conversation first? <a href="#${costId}">Compare optional consultations</a>.</p>`);
   let out = html.replace(original, hero + `<div class="acquisition-entry-details">${bookingHelp(p)}${secondaryPaths(p)}</div>` +
     renderStartingCosts({context:'individual', idPrefix:costId}));
 
-  const repeated = `<h2>Request your individual evaluation with ${esc(p.firstName)}.</h2><p>${esc(p.format)}</p><p>Initial individual evaluation: ${esc(inlineEvaluationPrice())}. Confirm benefits for the clinician and service before relying on coverage.</p>${evaluationButton(p, 'repeated', 'dark')}<p><a href="/check-my-coverage/">Check insurance benefits</a> or <a href="/how-to-start-therapy/#individual-journey">read the individual care journey</a>. A consultation is optional; an appointment request is subject to confirmation.</p>`;
+  const repeated = `<h2>Request your individual evaluation with ${esc(p.firstName)}.</h2><p>${esc(p.format)}</p><p>Insurance benefits may apply; confirm coverage for the clinician and service.</p>${evaluationButton(p, 'repeated', 'dark')}<p><a href="/check-my-coverage/">Check insurance benefits</a> or <a href="/how-to-start-therapy/#individual-journey">read the individual care journey</a>. A consultation is optional; an appointment request is subject to confirmation.</p>`;
   if (p.key === 'autumn') {
     // Only the existing scheduling subsection changes. The owner-authored
     // biography, education, focus areas and treatment descriptions are retained.
@@ -109,10 +109,9 @@ function clinicianPage(html, slug, p) {
   return out;
 }
 
-function couplesPrice() {
+function couplesOptions() {
   const short = costs.services.shortConsultation;
-  const hour = costs.services.couplesHourConsultation;
-  return `<div class="acquisition-payment" data-acquisition-payment id="couples-starting-price"><p><strong>Required short couples consultation: $${short.feeUsd} private pay.</strong> A ${short.durationMinutes}-minute conversation in a ${short.bookingBlockMinutes}-minute appointment block.</p><p>The separate one-hour couples consultation is $${hour.feeUsd} private pay. <a href="#couples-starting-costs">Compare the distinct options</a> before choosing a service.</p></div>`;
+  return `<div class="acquisition-payment" data-acquisition-payment id="couples-starting-price"><p><strong>Required short couples consultation (private pay).</strong> A ${short.durationMinutes}-minute conversation in a ${short.bookingBlockMinutes}-minute appointment block.</p><p>The separate one-hour couples consultation is also private pay. <a href="#couples-starting-costs">Compare the distinct options</a> before choosing a service.</p></div>`;
 }
 
 function servicePage(html, slug) {
@@ -125,10 +124,10 @@ function servicePage(html, slug) {
     throw new Error('Acquisition UX requires the reviewed service appointment action: ' + slug);
   }
   const costId = individual ? 'individual-starting-costs' : 'couples-starting-costs';
-  const price = individual ? evaluationPrice('individual-evaluation-price') : couplesPrice();
+  const notice = individual ? evaluationInsurance('individual-evaluation-price') : couplesOptions();
   // Retain the complete approved hero, its primary CTA label/native attributes,
-  // the clinical body and the care sequence. Add price information before action.
-  const hero = original.replace('<div class="actions">', price + '<div class="actions">');
+  // the clinical body and the care sequence. Add concise insurance or pathway information before action.
+  const hero = original.replace('<div class="actions">', notice + '<div class="actions">');
   let out = html.replace(original, hero + renderStartingCosts({context:individual ? 'individual' : 'couples', idPrefix:costId}));
   if (individual) {
     // Keep source and educational boundaries on the published individual page,
@@ -174,8 +173,8 @@ function onlinePage(html) {
   const hero = original.replace(/<h1>[\s\S]*?<\/h1>/, '<h1>Online individual therapy throughout Washington.</h1>')
     .replace(/<p class="hero-summary">[\s\S]*?<\/p>/, '<p class="hero-summary">Choose a clinician and request your initial evaluation. Meet online while you are physically located in Washington, when telehealth is appropriate for your care.</p>')
     .replace(/<div class="actions">[\s\S]*?<\/div>/,
-      `${evaluationPrice('online-evaluation-price')}<div class="actions">${onlineEvaluationButton()}<a class="button ghost" href="#online-clinicians">Meet your clinician</a></div><p class="acquisition-optional">You can begin with the evaluation. Prefer a conversation first? <a href="#online-starting-costs">Compare optional consultations</a>.</p>`)
-    .replace('</div></section>', `<p class="acquisition-online-path"><a href="/how-to-start-therapy/#individual-journey">Read the individual care journey</a> and <a href="${GUIDE}">compare starting costs</a>. Confirm telehealth eligibility, clinician, service, and appointment options before booking.</p></div></section>`);
+      `${evaluationInsurance('online-evaluation-price')}<div class="actions">${onlineEvaluationButton()}<a class="button ghost" href="#online-clinicians">Meet your clinician</a></div><p class="acquisition-optional">You can begin with the evaluation. Prefer a conversation first? <a href="#online-starting-costs">Compare optional consultations</a>.</p>`)
+    .replace('</div></section>', `<p class="acquisition-online-path"><a href="/how-to-start-therapy/#individual-journey">Read the individual care journey</a> and <a href="${GUIDE}">compare appointment options</a>. Confirm telehealth eligibility, clinician, service, and appointment options before booking.</p></div></section>`);
   const help = `<div class="acquisition-entry-details"><details class="acquisition-booking-help" id="online-scheduling-help"><summary>What to choose in SimplePractice</summary><p>Choose your clinician and the initial individual evaluation, then choose Telehealth when offered. Clinician cards open the selected clinician's scheduling page; the main evaluation button lets you choose from the practice.</p><p>The service, format, and time are not preselected. If the evaluation or appropriate format is not shown, <a href="mailto:support@mft.care">contact the practice</a> for the next step. Do not choose another service just to reserve a time. Keep private clinical information out of ordinary email.</p><p>An appointment request is not a confirmed appointment.</p></details>${secondaryPaths({couples:true})}</div>`;
   let out = html.replace(original, hero + onlineClinicianCards() + help + renderStartingCosts({context:'individual', idPrefix:'online-starting-costs'}));
   // The clinician cards now serve the former generic decision panel's purpose.

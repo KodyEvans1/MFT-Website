@@ -6,7 +6,6 @@ const path = require('node:path');
 const acquisition = require('../src/acquisition-ux');
 const booking = require('../content/simplepractice-booking.json');
 const autumn = require('../content/autumn-profile.json');
-const {inlineEvaluationPrice} = require('../src/appointment-costs');
 const root = path.resolve(__dirname, '..');
 const read = slug => fs.readFileSync(path.join(root, 'dist', slug, 'index.html'), 'utf8');
 // Compose against the actual generated page shells. This also runs before the
@@ -66,7 +65,7 @@ test('Emily and Autumn primary, repeated and navigation actions retain their ver
     const h = hero(html);
     assert.match(anchors(h, 'data-acquisition-appointment=')[0][1], /data-acquisition-appointment="primary"/);
     assert.ok(h.indexOf('data-acquisition-payment') < h.indexOf('data-acquisition-appointment="primary"'));
-    assert.ok(plain(h).includes(inlineEvaluationPrice()));
+    assert.match(plain(h), /Insurance benefits may apply/);assert.doesNotMatch(h,/\$\d/);
     assert.match(h, /href="\/check-my-coverage\/"/);
     assert.match(plain(h), /clinician, service, plan, and benefits/);
     assert.match(plain(h), /request an individual evaluation directly/);
@@ -133,9 +132,9 @@ test('service-page starting costs precede the existing primary action without ch
     assert.match(html, /id="marketing-scheduling-help"/);
   }
   const couples = output('marriage-and-couples-therapy-counseling');
-  assert.match(plain(hero(couples)), /Required short couples consultation: \$75 private pay/);
+  assert.match(plain(hero(couples)), /Required short couples consultation \(private pay\)/);
   assert.match(plain(hero(couples)), /26-minute conversation in a 30-minute appointment block/);
-  assert.match(plain(hero(couples)), /separate one-hour couples consultation is \$150 private pay/);
+  assert.match(plain(hero(couples)), /separate one-hour couples consultation is also private pay/);
   assert.match(couples, /One diagnostic evaluation per partner/);
   assert.match(couples, /53-minute couples sessions/);
   assert.match(couples, /When fear, threats, coercion, or abuse are present/);

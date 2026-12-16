@@ -1,3 +1,4 @@
+<stdin>:6: SyntaxWarning: invalid escape sequence '\s'
 """Read-only booking checks. Never select services, slots, submit, or sign in."""
 import argparse, functools, hashlib, http.server, json, os, re, shutil, threading, time
 from pathlib import Path
@@ -98,7 +99,12 @@ try:
                 page.screenshot(path=str(OUT/('scheduler-inspection-'+str(width)+'.png')))
                 (OUT/('scheduler-visible-'+str(width)+'.txt')).write_text(page.locator('body').inner_text())
                 text=page.locator('body').inner_text()
-                assert re.search(r'Individual Therapy Session',text,re.I), 'Individual service not visible'
+                # The live catalog was inspected read-only on 2026-12-15.
+                # New individual clients now begin with the initial evaluation,
+                # rather than the retired 'Individual Therapy Session' label.
+                assert re.search(r'Individual\s*-\s*Initial Diagnostic Evaluation\s*\(53 min\)\s*-\s*No consult needed',text,re.I), 'Current initial individual evaluation not visible'
+                assert re.search(r'Individual\s*-\s*Optional Phone Consultation',text,re.I), 'Current optional individual introduction not visible'
+                assert re.search(r'Individual\s*-\s*Optional Consultation',text,re.I), 'Current optional individual consultation not visible'
                 assert re.search(r'Consultation',text,re.I), 'Consultation choices not visible'
                 if width>=760:assert re.search(r'request an appointment',text,re.I)
                 assert parse_qs(urlsplit(page.url).query).get('clinicianId')==['2183370']

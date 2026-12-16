@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "contentRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a",
+  "contentRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner",
       "evidence": "Clinical approval is carried forward: existing clinical text and source citations retained. No new clinical review, service or availability claims.",
-      "reviewedRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a"
+      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "Clinician links reuse public registry identities and existing scheduling destinations; published fees are retained.",
-      "reviewedRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a"
+      "evidence": "Owner direction 2026-12-15: remove public dollar figures and optional individual consultation cost messaging. Existing scheduler destinations, appointment types, actual fee records, and measurement behavior retained.",
+      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "Approved public-page scope: individual-care navigation, clinician cards and editorial copy correction.",
-      "reviewedRevision": "cdc628600109f2c67866395f34e1ac910b965f8cf33bbf11a590b4ca386b787a"
+      "evidence": "Owner direction 2026-12-15: simplify cost-heavy acquisition and appointment copy, retain qualified insurance wording, and remove public dollar figures; no clinician-specific ongoing rates published without verified evidence.",
+      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
     }
   }
 }

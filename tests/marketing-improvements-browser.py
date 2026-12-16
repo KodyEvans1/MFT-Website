@@ -175,10 +175,10 @@ def main():
             hero, payment = page.locator('main .home-hero').first, page.locator('#payment')
             for section in (hero, payment):
                 text = section.inner_text()
-                assert re.search(r'initial individual evaluation', text, re.I) and '$155 private pay' in text, 'The initial evaluation price must appear beside the main action and in payment information'
+                assert re.search(r'initial individual evaluation', text, re.I) and re.search(r'insurance benefits may apply', text, re.I) and not re.search(r'\$\d',text), 'Evaluation and qualified insurance only'
                 assert all(re.search(term, text, re.I) for term in ('plan', 'clinician', 'service', 'benefits')), 'Insurance qualifications are incomplete'
             payment_text = payment.inner_text()
-            assert re.search(r'not[^.]*ongoing', payment_text, re.I), 'Initial evaluation price became a general ongoing-appointment quote'
+            assert not re.search(r'\$\d',payment_text), 'Unexpected public price'
             assert re.search(r'(?:not|does not)[^.]*instant', payment_text, re.I), 'Benefits inquiry implies instant verification'
             assert re.search(r'secure next step', payment_text, re.I), 'Secure benefits follow-up is unclear'
             assert all(re.search(term, payment_text, re.I) for term in (r'(?:insurance|member) numbers', r'clinical details', r'ordinary email')), 'Ordinary email privacy instruction is incomplete'
@@ -194,7 +194,7 @@ def main():
                 text = card.inner_text()
                 assert re.search(r'optional', text, re.I), 'Consultation must remain optional'
                 if price:
-                    assert price in text and re.search(r'30-minute (?:booking )?block', text), 'Paid consultation must distinguish 26 minutes from its 30-minute booking block'
+                    assert not re.search(r'\$\d|private.pay',text,re.I) and re.search(r'30-minute (?:booking )?block', text), 'Paid consultation must distinguish 26 minutes from its 30-minute booking block'
                 else:
                     assert re.search(r'phone', text, re.I), 'Introduction format is unclear'
                 action = card.get_by_role('link', name=label, exact=True)

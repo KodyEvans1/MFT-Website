@@ -248,13 +248,13 @@ def main():
         for option, (price, *terms) in expected.items():
             card = block.locator('[data-care-option="'+option+'"]')
             assert card.count() == 1, 'Missing distinct care option: '+option
-            assert card.locator('[data-care-price="'+price+'"]').count() == 1 or card.get_attribute('data-care-price') == price, 'Price mismatches option: '+option
+            assert card.locator('[data-care-price]').count() == 0 and not re.search(r'\$\d',card.inner_text()), 'Unexpected public price: '+option
             text = card.inner_text()
             assert all(re.search(term, text, re.I) for term in terms), (option, text)
             if option == 'couples-hour-consultation':
                 assert re.search(r'not assume.*replace.*required short', text, re.I | re.S), 'The one-hour option must not replace required couples preparation by implication'
             if option == 'reduced-cost-program':
-                assert re.search(r'not.*(?:every|general).*ongoing', text, re.I | re.S), 'Program price became a general ongoing-session fee'
+                assert re.search(r'program eligibility and availability', text, re.I), 'Program access is unclear'
         assert not block.locator('form,input,textarea').count(), 'Costs must not collect patient information'
 
     def page_acceptance(browser, slug, width):
@@ -272,9 +272,9 @@ def main():
                 expect(price).to_be_visible()
                 price_text = price.inner_text()
                 if slug == 'marriage-and-couples-therapy-counseling':
-                    assert all(re.search(term, price_text, re.I) for term in (r'\$75', r'26.minute', r'30.minute', r'one.hour', r'\$150')), 'Nearby couples pricing conflates the two consultation options'
+                    assert all(re.search(term, price_text, re.I) for term in (r'private pay', r'26.minute', r'30.minute', r'one.hour')), 'Nearby couples pricing conflates the two consultation options'
                 else:
-                    assert '$155' in price_text and re.search(r'individual evaluation.*insurance', price_text, re.I | re.S), 'Evaluation cost and conditional insurance are absent beside the action'
+                    assert not re.search(r'\$\d',price_text) and re.search(r'insurance benefits may apply.*individual evaluation', price_text, re.I | re.S), 'Evaluation cost and conditional insurance are absent beside the action'
             if slug in CLINICIANS:
                 key = CLINICIANS[slug]
                 hero = page.locator('[data-clinician-hero="'+slug+'"]')

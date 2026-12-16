@@ -8,7 +8,7 @@ const destinations=[
  ['family-therapy-group-counseling','Family therapy','Look at roles, communication, transitions, and the space between family members.'],
  ['new-page-1','Premarital counseling','Discuss expectations and decisions behind the plans you are making together.'],
  ['marriagereset','Marriage.Reset','Explore a clinician-guided process of assessment, priorities, practice, and review.'],
- ['new-page-2','Couples retreats','Compare a proposed extended format, provisional pricing, and current-information inquiries.']
+ ['new-page-2','Couples retreats','Compare proposed retreat formats and request current information.']
 ];
 function render(){
  const hero={kicker:'Marriage.Family.Therapy | Services',title:'Different starting points. One place to explore them.',summary:'Choose the kind of support you are looking for, then go deeper into how that care can work. You do not need to know the name of a therapy approach before beginning.',actions:[{label:'Compare care options',href:'#care-options'},{label:'Meet the team',href:'/team/'}],panel:{kicker:'Start with your question',title:'Who is the support for?',text:'Explore a full guide, compare the people who provide care, or ask a practical question before requesting an appointment.',items:[{title:'A question about benefits',text:'Contact support rather than assuming coverage.',href:'mailto:support@mft.care?subject=Benefits%20question'},{title:'A first appointment',text:'Understand the difference between an introduction and clinical care.',href:'/how-to-start-therapy/'}]}};

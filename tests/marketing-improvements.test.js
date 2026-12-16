@@ -43,10 +43,10 @@ test('Tri-Cities begins with supplied adult-individual copy and keeps couples an
  for(const section of [hero,payment]){
   const text=plain(section);
   assert.match(text,/initial individual evaluation/i);
-  assert.match(text,/\$155 private pay/i);
+  assert.match(text,/insurance benefits may apply/i);assert.doesNotMatch(text,/\$\d/);
   for(const qualifier of ['plan','clinician','service','benefits'])assert.match(text,new RegExp(qualifier,'i'));
  }
- assert.match(plain(payment),/not[^.]*ongoing/i);
+ assert.match(plain(payment),/does not instantly verify coverage/i);
  assert.match(plain(payment),/(?:not|does not)[^.]*instant/i);
  assert.match(plain(payment),/secure next step/i);
  assert.match(plain(payment),/(?:insurance|member) numbers/i);
@@ -71,7 +71,7 @@ test('Tri-Cities practical FAQ and getting-started text use the supplied brief',
  const free=cards.find(card=>card.includes('Complimentary 10-minute introduction'));
  const paid=cards.find(card=>card.includes('26-minute individual consultation'));
  assert.ok(free);assert.match(free,/optional/i);assert.match(free,/phone/i);
- assert.ok(paid);assert.match(paid,/optional/i);assert.match(paid,/\$75/);assert.match(paid,/30-minute (?:booking )?block/);
+ assert.ok(paid);assert.match(paid,/optional/i);assert.doesNotMatch(paid,/\$\d|private.pay/i);assert.match(paid,/30-minute (?:booking )?block/);
  for(const label of ['Request a Complimentary 10-minute Introduction','Request a 26-minute Individual Consultation']){
   const action=anchors(options,'data-mft-booking-intent').find(a=>plain(a[2])===label);
   assert.ok(action,label);assert.match(action[1],/data-mft-booking-intent="consultation"/);

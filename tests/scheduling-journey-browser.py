@@ -96,7 +96,7 @@ try:
             for section in ['individual-journey','couples-journey','consultation-call']:
                 assert page.locator('#'+section).count()==1
             text=page.locator('main').inner_text()
-            for phrase in ['Neither consultation is required','paid 26-minute individual consultation','30-minute block for $75','90791','All couples begin','One diagnostic evaluation per partner','53-minute couples sessions','do not establish ongoing individual therapy','does not work immediately','hidden, private, or unknown']:
+            for phrase in ['Neither consultation is required','optional 26-minute individual consultation','30-minute booking block','90791','All couples begin','One diagnostic evaluation per partner','53-minute couples sessions','do not establish ongoing individual therapy','does not work immediately','hidden, private, or unknown']:
                 assert phrase in text,phrase
             ids=page.locator('[id]').evaluate_all('(els)=>els.map(e=>e.id)');assert len(ids)==len(set(ids))
             nav=page.locator('header .primary-nav')

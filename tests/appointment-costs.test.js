@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {costs,inlineEvaluationPrice,renderStartingCosts}=require('../src/appointment-costs');
+const {costs,renderStartingCosts}=require('../src/appointment-costs');
 const {startMain}=require('../src/start-page');
 const launch=require('../src/launch-content');
 const plain=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -19,15 +19,15 @@ test('owner-supplied costs distinguish consultation length, calendar block and s
 test('individual costs lead with direct evaluation and keep both consultations optional',()=>{
  const html=renderStartingCosts({context:'individual',idPrefix:'individual-starting-costs'}),text=plain(html);
  assert.deepEqual(keys(html),['individual-evaluation','complimentary-introduction','short-consultation']);
- assert.equal(inlineEvaluationPrice(),'$155 private pay, or applicable insurance benefits');
- for(const phrase of ['Neither optional consultation is required','Phone or virtual','26-minute consultation','Scheduled in a 30-minute block','$75','Coverage depends'])assert.ok(text.includes(phrase),phrase);
+ assert.doesNotMatch(html,/\$\d|data-care-price=/);
+ for(const phrase of ['Neither optional consultation is required','Phone or virtual','26-minute consultation','Scheduled in a 30-minute booking block','Coverage depends'])assert.ok(text.includes(phrase),phrase);
  assert.doesNotMatch(text,/One-hour couples consultation|Reduced-cost couples\/family program/);
 });
 test('couples prices keep the required short consultation separate from the hour and reduced-cost program',()=>{
  const html=renderStartingCosts({context:'couples',idPrefix:'couples-starting-costs'}),text=plain(html);
  assert.deepEqual(keys(html),['short-consultation','complimentary-introduction','couples-hour-consultation','reduced-cost-program']);
- assert.equal((html.match(/data-care-price="150"/g)||[]).length,2);
- for(const phrase of ['required short consultation','One-hour couples consultation','Do not assume this replaces','Reduced-cost couples/family program','not the fee for every ongoing couples or family session','partner evaluations are confirmed separately'])assert.ok(text.includes(phrase),phrase);
+ assert.doesNotMatch(html,/\$\d|data-care-price=/);
+ for(const phrase of ['required short consultation','One-hour couples consultation','Do not assume this replaces','Reduced-cost couples/family program','program eligibility and availability','coverage for separate partner evaluations'])assert.ok(text.includes(phrase),phrase);
  assert.doesNotMatch(html,/data-care-option="individual-evaluation"/);
 });
 test('cost blocks contain no public intake, scheduler service preselection or tracking behavior',()=>{
@@ -45,7 +45,7 @@ test('starting guide publishes the costs anchor and preserves the required coupl
  for(const phrase of ['26-minute conversation in a 30-minute booking block','all three preparation appointments','separate individual therapist','does not automatically replace this required preparation'])assert.ok(couples.includes(phrase),phrase);
  assert.ok(couples.indexOf('Short couples consultation')<couples.indexOf('One diagnostic evaluation per partner'));
  assert.ok(couples.indexOf('One diagnostic evaluation per partner')<couples.indexOf('53-minute couples sessions'));
- assert.ok(text.includes(inlineEvaluationPrice()));assert.doesNotMatch(html,/<(?:form|input|textarea)\b/);
+ assert.match(text,/Insurance benefits may apply/);assert.doesNotMatch(html,/\$\d|data-care-price=/);assert.doesNotMatch(html,/<(?:form|input|textarea)\b/);
 });
 test('benefits inquiry asks for the secure next step without soliciting private details in the email template',()=>{
  const fixture='<html><body><main></main></body></html>',html=launch.apply(fixture,'check-my-coverage');

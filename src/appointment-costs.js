@@ -18,7 +18,7 @@ function renderStartingCosts({context='all',idPrefix='starting-costs'}={}){
   {key:'short-consultation',title:s.shortConsultation.durationMinutes+'-minute consultation',detail:'Scheduled in a '+s.shortConsultation.bookingBlockMinutes+'-minute booking block.',text:shortRole+' This is a consultation, not a therapy session or diagnostic evaluation.'}
  ];
  if(context!=='couples'){
-  const evaluation={key:'individual-evaluation',title:'Initial individual evaluation',detail:'Your first clinical appointment (90791).',text:'Neither optional consultation is required. Coverage depends on the clinician, service, plan and benefits; verify benefits before care.'};
+  const evaluation={key:'individual-evaluation',title:'Initial individual evaluation',detail:'Your first clinical appointment (90791).',text:'Neither optional consultation is required. Insurance benefits may apply. Coverage depends on the clinician, service, plan and benefits; verify benefits before care.'};
   if(context==='individual')cards.unshift(evaluation);else cards.push(evaluation);
  }else cards.unshift(cards.pop());
  if(context!=='individual'){

@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "contentRevision": "41ed718aea232a7553cb457ef43b89682314c9854e0abb748ab63bc8d897928f",
+  "contentRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner",
       "evidence": "Clinical approval is carried forward: existing clinical text and source citations retained. No new clinical review, service or availability claims.",
-      "reviewedRevision": "41ed718aea232a7553cb457ef43b89682314c9854e0abb748ab63bc8d897928f"
+      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner",
       "evidence": "Owner direction 2026-12-15: remove public dollar figures and optional individual consultation cost messaging. Existing scheduler destinations, appointment types, actual fee records, and measurement behavior retained.",
-      "reviewedRevision": "41ed718aea232a7553cb457ef43b89682314c9854e0abb748ab63bc8d897928f"
+      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner",
       "evidence": "Owner direction 2026-12-15: simplify cost-heavy acquisition and appointment copy, retain qualified insurance wording, and remove public dollar figures; no clinician-specific ongoing rates published without verified evidence.",
-      "reviewedRevision": "41ed718aea232a7553cb457ef43b89682314c9854e0abb748ab63bc8d897928f"
+      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
     }
   }
 }

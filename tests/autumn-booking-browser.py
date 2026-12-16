@@ -61,7 +61,11 @@ try:
                     assert a.get_attribute('data-spwidget-clinician-id')=='2183370'
                     assert a.get_attribute('target') in (None,'','_self')
                     assert a.locator('xpath=ancestor::a').count()==0,'Nested anchor'
-                a=links.first;a.scroll_into_view_if_needed();a.focus()
+                # The clinician-specific header is hidden until the mobile menu opens.
+                # Validate every link above, but exercise a visible native action.
+                a=page.locator('a[data-mft-clinician="autumn"]:visible').first
+                assert a.count(), (route,width,'No visible calendar action')
+                a.scroll_into_view_if_needed();a.focus()
                 if js:assert a.evaluate('(el)=>el===document.activeElement')
                 assert 'Ask about appointments with Autumn' not in page.locator('body').inner_text()
                 report['checks'].append({'route':route,'width':width,'javascript':js,'analytics':'declined and blocked','calendarLinks':links.count(),'pass':True})
@@ -80,7 +84,7 @@ try:
                 context.add_init_script("try { localStorage.setItem('mft.analytics.consent.v2','denied'); } catch {}")
                 page=context.new_page();page.set_default_timeout(25000)
                 page.goto(base+route,wait_until='domcontentloaded')
-                a=page.locator('a[data-mft-clinician="autumn"]').first;assert valid(a.get_attribute('href'))
+                a=page.locator('a[data-mft-clinician="autumn"]:visible').first;assert valid(a.get_attribute('href'))
                 assert page.locator('dialog.mft-consultation-gate').count()==0
                 a.focus();page.keyboard.press('Enter')
                 page.wait_for_url(re.compile(r'^https://(?:spwidget-)?marriagefamilytherapy\.clientsecure\.me/'))

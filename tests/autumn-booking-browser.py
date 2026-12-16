@@ -1,4 +1,3 @@
-<stdin>:6: SyntaxWarning: invalid escape sequence '\s'
 """Read-only booking checks. Never select services, slots, submit, or sign in."""
 import argparse, functools, hashlib, http.server, json, os, re, shutil, threading, time
 from pathlib import Path

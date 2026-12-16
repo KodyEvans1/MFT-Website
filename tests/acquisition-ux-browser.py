@@ -21,7 +21,6 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from playwright.sync_api import expect, sync_playwright
 from measurement_privacy_fixture import CONSENT, is_google_url, request_summary
 from ops_handoff_fixture import is_handoff_request, validate_handoff, accept_handoff
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -352,48 +351,36 @@ def main():
         finally:
             context.close()
 
-    def popup_actions(browser, slug):
+    def direct_link_focus(browser, slug):
         context = context_for(browser, 390)
         try:
             page = visit(context, slug)
             action = primary(page, slug)
-            action.focus();page.keyboard.press('Enter')
-            gate = page.locator('dialog.mft-consultation-gate[open]')
-            expect(gate).to_be_visible()
-            for checkbox in gate.locator('input[type="checkbox"]').all():
-                if checkbox.is_visible():
-                    checkbox.check()
-            assert not state['deliveries'] and not state['destinations'], 'Opening or acknowledging the popup counted a handoff'
-            gate.get_by_role('button', name='Cancel', exact=True).click()
-            expect(gate).to_have_count(0);expect(action).to_be_focused()
-            action.press('Enter')
-            page.locator('dialog.mft-consultation-gate[open]').get_by_role('button', name='Close', exact=True).click()
-            expect(action).to_be_focused()
-            action.press('Enter');page.keyboard.press('Escape')
-            expect(page.locator('dialog.mft-consultation-gate[open]')).to_have_count(0)
-            expect(action).to_be_focused()
-            assert not state['deliveries'] and not state['destinations'], 'Cancel, Close or Escape counted a handoff'
-            return {'qualifyingHandoffs': 0, 'schedulerNavigations': 0, 'keyboardFocusRestored': True}
+            action.focus();expect(action).to_be_focused()
+            expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
+            assert same_destination(action.get_attribute('href'), clinician_destination(CLINICIANS[slug]))
+            assert not state['deliveries'] and not state['destinations'], 'Focus-only inspection must not count a handoff'
+            return {'qualifyingHandoffs': 0, 'schedulerNavigations': 0, 'keyboardFocusable': True}
         finally:
             context.close()
 
-    def local_declined_continue(browser, slug):
+    def local_declined_direct(browser, slug):
         context = context_for(browser, 390)
         try:
             page = visit(context, slug)
-            primary(page, slug).click()
-            go = acknowledge_scheduling_dialog(page)
+            action = primary(page, slug)
             expected = clinician_destination(CLINICIANS[slug])
-            assert go is not None and same_destination(go.get_attribute('href'), expected)
-            go.click();page.wait_for_url(lambda value: same_destination(str(value), expected))
+            assert same_destination(action.get_attribute('href'), expected)
+            expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
+            action.click();page.wait_for_url(lambda value: same_destination(str(value), expected))
             assert len(state['destinations']) == 1 and same_destination(state['destinations'][0], expected)
             assert not state['deliveries'], 'Consent-declined navigation collected a handoff'
             return {'schedulerNavigations': 1, 'opsHandoffs': 0, 'clinician': CLINICIANS[slug]}
         finally:
             context.close()
 
-    def local_remembered_dedup(browser, slug):
-        context = context_for(browser, consent='granted', remembered=True)
+    def local_native_dedup(browser, slug):
+        context = context_for(browser, consent='granted')
         try:
             page = visit(context, slug)
             # Window bubbling is after the unchanged production document handler.
@@ -405,7 +392,7 @@ def main():
             action = primary(page, slug)
             action.dblclick();action.click(button='middle')
             page.wait_for_timeout(350)
-            assert len(state['deliveries']) == 1, 'Repeated trusted activation of one remembered link must yield one Ops handoff'
+            assert len(state['deliveries']) == 1, 'Repeated trusted activation of one direct link must yield one Ops handoff'
             assert page.locator('dialog.mft-consultation-gate[open]').count() == 0
             assert same_destination(action.get_attribute('href'), clinician_destination(CLINICIANS[slug]))
             assert not state['destinations'], 'Local navigation hold did not preserve the test document'
@@ -427,10 +414,10 @@ def main():
                 for slug in ROUTES:
                     checked(slug+'-'+str(width), lambda slug=slug, width=width: page_acceptance(browser, slug, width))
             for slug in CLINICIANS:
-                checked(slug+'-nonconverting-keyboard-popup', lambda slug=slug: popup_actions(browser, slug))
+                checked(slug+'-nonconverting-keyboard-focus', lambda slug=slug: direct_link_focus(browser, slug))
                 if not args.live:
-                    checked(slug+'-declined-native-continue', lambda slug=slug: local_declined_continue(browser, slug))
-                    checked(slug+'-remembered-handoff-dedup', lambda slug=slug: local_remembered_dedup(browser, slug))
+                    checked(slug+'-declined-native-direct', lambda slug=slug: local_declined_direct(browser, slug))
+                    checked(slug+'-direct-handoff-dedup', lambda slug=slug: local_native_dedup(browser, slug))
             interceptor.assert_ok()
         interceptor.assert_ok()
         report['pass'] = all(item['pass'] for item in report['checks']) and not report['googleRequests'] and not report['blockedWrites']

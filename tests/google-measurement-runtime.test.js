@@ -540,45 +540,43 @@ function bookingFixture({clinician=null,consultation=false,remembered=false,exis
  function acknowledge(){account.checked=true;notice.checked=true;for(const fn of account.handlers.change||[])fn();for(const fn of notice.handlers.change||[])fn();}
  return {anchor,dialog,account,notice,go,cancel,close,calls,storage,click,acknowledge,finish:()=>{for(const fn of timers.splice(0))fn();}};
 }
-test('actual booking popup emits zero before Continue and one generic eligibility assertion per dialog',()=>{
+test('actual booking is native without a prior preference; one generic eligibility assertion per visit',()=>{
  for(const consultation of [false,true]){
-  const x=bookingFixture({consultation});assert.equal(x.click(x.anchor).defaultPrevented,true);assert.equal(x.dialog.open,true);
-  assert.equal(x.calls.filter(call=>call[0].includes('simplepractice_exit')).length,0);x.acknowledge();
-  assert.equal(x.calls.filter(call=>call[0].includes('simplepractice_exit')).length,0);
-  assert.equal(x.go.href,'https://marriagefamilytherapy.clientsecure.me/request');assert.equal(x.click(x.go).defaultPrevented,false);x.click(x.go);
+  const x=bookingFixture({consultation});assert.equal(x.click(x.anchor).defaultPrevented,false);assert.equal(x.dialog.open,false);
+  assert.equal(x.anchor.href,'https://marriagefamilytherapy.clientsecure.me/request');x.click(x.anchor);
   const handoffs=x.calls.filter(call=>call[0].includes('simplepractice_exit'));assert.equal(handoffs.length,1);
+  assert.deepEqual(copy(handoffs[0][0]),[consultation?'consultation_click':'appointment_request_click','simplepractice_exit']);
   assert.equal(handoffs[0][2],undefined);assert.deepEqual(copy(handoffs[0][3]),{googleGenericHandoff:true});
-  x.finish();assert.equal(x.dialog.open,false);assert.equal(x.storage.getItem('mft.newClientAccountAcknowledgment.v1'),'acknowledged');
+  assert.equal(x.storage.getItem('mft.newClientAccountAcknowledgment.v1'),null);
  }
 });
 test('actual booking never labels clinician-specific consultation or appointment destinations as Google generic',()=>{
  const clinician=require('../content/simplepractice-booking.json').clinicians[0];
  for(const consultation of [false,true]){
-  const x=bookingFixture({clinician:clinician.key,consultation});x.click(x.anchor);x.acknowledge();
-  assert.equal(new URL(x.go.href).searchParams.get('clinicianId'),clinician.id);x.click(x.go);
+  const x=bookingFixture({clinician:clinician.key,consultation});
+  assert.equal(new URL(x.anchor.href).searchParams.get('clinicianId'),clinician.id);x.click(x.anchor);
   const handoffs=x.calls.filter(call=>call[0].includes('simplepractice_exit'));assert.equal(handoffs.length,1);assert.deepEqual(copy(handoffs[0][3]),{googleGenericHandoff:false});
-  if(consultation)assert.deepEqual(copy(handoffs[0][0]),['simplepractice_exit'],'the decision survives consultation diagnostic omission');
+  if(consultation)assert.deepEqual(copy(handoffs[0][0]),['consultation_click','simplepractice_exit']);
  }
 });
-test('cancel, dismissal and existing-client sign-in have no handoff; remembered generic acknowledgment still does',()=>{
- for(const exit of ['cancel','close']){
-  const x=bookingFixture();x.click(x.anchor);x.acknowledge();x.click(x[exit]);assert.equal(x.dialog.open,false);assert.equal(x.calls.length,0);
+test('untrusted, prevented and existing-client sign-in have no handoff; legacy preference does not change native scheduling',()=>{
+ for(const extra of [{isTrusted:false},{defaultPrevented:true},{button:2}]){
+  const x=bookingFixture();x.click(x.anchor,extra);assert.equal(x.calls.length,0);
  }
- const dismissed=bookingFixture();dismissed.click(dismissed.anchor);dismissed.dialog.close();assert.equal(dismissed.calls.length,0);
- const existing=bookingFixture({existing:true});assert.equal(existing.click(existing.anchor).defaultPrevented,false);assert.equal(existing.dialog.open,false);assert.equal(existing.calls.length,0);
+ const existing=bookingFixture({existing:true});assert.equal(existing.click(existing.anchor).defaultPrevented,false);assert.equal(existing.calls.length,0);
  const remembered=bookingFixture({remembered:true});assert.equal(remembered.click(remembered.anchor).defaultPrevented,false);assert.equal(remembered.dialog.open,false);
  assert.equal(remembered.calls.length,1);assert.deepEqual(copy(remembered.calls[0][3]),{googleGenericHandoff:true});
+ assert.equal(remembered.storage.getItem('mft.newClientAccountAcknowledgment.v1'),'acknowledged');
 });
-test('Google expiry, withdrawal and loader failure preserve an open acknowledged dialog and native Continue',()=>{
+test('Google expiry, withdrawal and loader failure preserve native scheduling',()=>{
  for(const failure of ['expiry','late-expiry','withdrawal','loader-error']){
   const x=fixture({local:{[OPS_CONSENT]:'granted'}});x.addOps();x.c.MFTGoogleMeasurement.grant();x.load();
   const booking=bookingFixture({track:(...args)=>x.c.MFTSchedulingMeasurement.track(...args)});
-  booking.click(booking.anchor);booking.acknowledge();assert.equal(booking.dialog.open,true);
   if(failure==='expiry')x.advance(LIFETIME);
   if(failure==='late-expiry')x.clock.now+=LIFETIME;
   if(failure==='withdrawal')x.c.MFTGoogleMeasurement.deny();
   if(failure==='loader-error')x.fail();
-  assert.equal(booking.dialog.open,true);assert.equal(booking.account.checked,true);assert.equal(booking.go.href,'https://marriagefamilytherapy.clientsecure.me/request');
-  assert.equal(booking.click(booking.go).defaultPrevented,false);assert.equal(x.ops.length,1);assert.equal(events(x).length,0);assert.equal(x.reloads(),0);
+  assert.equal(booking.anchor.href,'https://marriagefamilytherapy.clientsecure.me/request');
+  assert.equal(booking.click(booking.anchor).defaultPrevented,false);assert.equal(x.ops.length,1);assert.equal(events(x).length,0);assert.equal(x.reloads(),0);
  }
 });

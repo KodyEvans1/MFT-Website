@@ -1,35 +1,17 @@
 'use strict';
 // Local UI verification intercepts native scheduler navigation. A supplied live
-// origin is read-only: inspect the popup acknowledgments, then Escape without
-// activating Continue or attempting scheduler navigation. Neither mode establishes
+// origin is read-only: inspect native destinations without
+// activating the links or attempting scheduler navigation. Neither mode establishes
 // provider availability, an appointment request, or Google attribution.
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const live=Boolean(process.env.SONIA_BASE_URL);
 const dist=path.resolve(__dirname,'../dist'),out=path.resolve(__dirname,'../tmp/'+(live?'sonia-profile-live':'sonia-profile'));
 fs.mkdirSync(out,{recursive:true});
-async function completeSchedulingDialog(page,expected){
- const gate=page.locator('dialog.mft-consultation-gate[open]');
- if(!await gate.count()||!await gate.isVisible())return false;
- assert.equal(await gate.count(),1,'Only one scheduling dialog may be open');
- const go=gate.locator('[data-consultation-continue]');
- assert.equal(await go.getAttribute('href'),null,'Confirmation must begin without an enabled handoff');
- let visible=0;
- for(const selector of ['[data-mft-account-ack]','[data-mft-consultation-ack]']){
-  const checkbox=gate.locator(selector);
-  if(await checkbox.count()&&await checkbox.isVisible()){visible++;await checkbox.check();}
- }
- assert.ok(visible,'The scheduling dialog must expose its required acknowledgment');
- assert.equal(await go.getAttribute('href'),expected,'Confirmation must preserve the native scheduling destination');
- assert.equal(await go.getAttribute('aria-disabled'),'false');
- if(live){
-  const before=page.url();
-  await page.keyboard.press('Escape');await gate.waitFor({state:'hidden'});
-  assert.equal(page.url(),before,'Popup-only live inspection must remain on the profile');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('mft.newClientAccountAcknowledgment.v1')),null,'Acknowledgment alone must not commit the remembered handoff choice');
-  return true;
- }
- await go.click();return true;
+async function verifyDirectScheduling(page,link,expected){
+ assert.equal(await page.locator('dialog.mft-consultation-gate').count(),0);
+ assert.equal(await link.getAttribute('href'),expected);
+ if(!live){await link.click();await page.waitForURL(expected);}
 }
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://local');
@@ -72,9 +54,9 @@ const server=http.createServer((req,res)=>{
   await page.screenshot({path:path.join(out,'sonia-'+width+'.png'),fullPage:true});
   const heroLink=page.locator('[data-clinician-hero] a[data-mft-booking]'),heroDestination=await heroLink.getAttribute('href');
   assert.equal(new URL(heroDestination).hostname,'clientsecure.me');assert.equal(new URL(heroDestination).searchParams.get('clinicianId'),'2065412');
-  await heroLink.click();const heroPopup=await completeSchedulingDialog(page,heroDestination);
-  if(live){assert.equal(heroPopup,true,'Live profile action must open the confirmation popup');assert.equal(schedulerAttempts.length,0,'Live popup inspection must not attempt scheduler navigation');}
-  else{await page.waitForURL('https://clientsecure.me/**');assert.equal(new URL(page.url()).searchParams.get('clinicianId'),'2065412');}
+  await verifyDirectScheduling(page,heroLink,heroDestination);
+  if(live)assert.equal(schedulerAttempts.length,0,'Live link inspection must not attempt scheduler navigation');
+  else assert.equal(new URL(page.url()).searchParams.get('clinicianId'),'2065412');
   assert.equal(context.pages().length,1);
   for(const legacy of ['/new-page-47','/new-page-47/']){
    const response=await context.request.get(base+legacy,{maxRedirects:0});assert.equal(response.status(),301);assert.equal(new URL(response.headers().location,base).pathname,'/sonia-hassan-bio/');
@@ -91,23 +73,18 @@ const server=http.createServer((req,res)=>{
    assert.equal(await header.getAttribute('data-spwidget-clinician-id'),'2065412');
    const destination=await header.getAttribute('href');
    assert.equal(new URL(destination).hostname,'clientsecure.me');assert.equal(new URL(destination).searchParams.get('clinicianId'),'2065412');
-   await header.click();const headerPopup=await completeSchedulingDialog(page,destination);
-   if(live)assert.equal(headerPopup,true,'Live header action must open the confirmation popup');
-   else{await page.waitForURL('https://clientsecure.me/**');assert.equal(new URL(page.url()).searchParams.get('clinicianId'),'2065412');}
+   await verifyDirectScheduling(page,header,destination);
+   if(!live)assert.equal(new URL(page.url()).searchParams.get('clinicianId'),'2065412');
   }else{
    assert.equal(await header.getAttribute('href'),'https://marriagefamilytherapy.clientsecure.me/request');
-   await header.click();await page.locator('dialog[open]').waitFor();
-   const go=page.locator('[data-consultation-continue]');assert.equal(await go.getAttribute('href'),null);
-   assert.ok(await page.locator('dialog[open] [data-mft-consultation-ack]').isVisible());
-   await completeSchedulingDialog(page,'https://marriagefamilytherapy.clientsecure.me/request');
-   if(!live)await page.waitForURL('https://marriagefamilytherapy.clientsecure.me/request');
+   await verifyDirectScheduling(page,header,'https://marriagefamilytherapy.clientsecure.me/request');
   }
   if(live){assert.equal(schedulerAttempts.length,0,'No live scheduler request may be attempted');assert.equal(blockedWrites.length,0,'Live verification must not attempt any write');assert.equal(new URL(page.url()).pathname,'/sonia-hassan-bio/');}
   else assert.equal(schedulerAttempts.length,2,'Both local native handoffs must remain covered');
   assert.equal(context.pages().length,1);
-  cases.push({width,pass:true,geometry,legacyRedirects:2,soniaId:'2065412',schedulerAttempts:schedulerAttempts.length,blockedWrites:blockedWrites.length,scheduler:live?'popup acknowledgment and Escape only; Continue never activated; no scheduler attempt':'two intercepted native navigations; no provider submission'});await context.close();
+  cases.push({width,pass:true,geometry,legacyRedirects:2,soniaId:'2065412',schedulerAttempts:schedulerAttempts.length,blockedWrites:blockedWrites.length,scheduler:live?'direct-link inspection only; no scheduler attempt':'two intercepted native navigations; no provider submission'});await context.close();
  }
- fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({pass:true,cases,scope:live ? 'Read-only live public profile content and HTTP 301 verification; popup acknowledgment then Escape, no Continue or scheduler navigation; all attempted writes and scheduler requests blocked.' : 'Local candidate with repository redirect rules emulated; both native handoffs exercised with external scheduler responses intercepted.'},null,2)+'\n');
+ fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({pass:true,cases,scope:live ? 'Read-only live public profile content and HTTP 301 verification; direct-link inspection, no scheduler navigation; all attempted writes and scheduler requests blocked.' : 'Local candidate with repository redirect rules emulated; both native handoffs exercised with external scheduler responses intercepted.'},null,2)+'\n');
  console.log(JSON.stringify({pass:true,cases}));
  }finally{await browser.close();await new Promise(r=>server.close(r));}
 })().catch(e=>{console.error(e);server.close();process.exitCode=1;});

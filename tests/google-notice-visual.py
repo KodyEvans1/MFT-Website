@@ -72,14 +72,10 @@ try:
             assert choice_box and choice_box['x']>=0 and choice_box['y']>=0 and choice_box['x']+choice_box['width']<=width+1 and choice_box['y']+choice_box['height']<=height+1,choice_box
             banner.screenshot(path=str(OUT/f'notice-google-choice-{mode}-{width}.png'))
             banner.locator('[data-choice="dismiss"]').click()
-            page.locator('main a[data-mft-ten-minute-consultation="true"]').first.click()
-            expect(page.locator('dialog.mft-consultation-gate')).to_be_visible()
+            free=page.locator('main a[data-mft-ten-minute-consultation="true"]').first
+            assert free.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
+            expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
             page.evaluate('MFTAnalyticsConsent.show()')
-            expect(page.locator('#mft-analytics-consent')).to_be_hidden()
-            page.locator('dialog [data-mft-account-ack]').check()
-            page.locator('dialog [data-mft-consultation-ack]').check()
-            assert page.evaluate('MFTGoogleMeasurement.status()')=='unset'
-            page.locator('dialog button[value="cancel"]').last.click()
             expect(page.locator('#mft-analytics-consent')).to_be_visible()
             assert page.evaluate('MFTGoogleMeasurement.status()')=='unset'
             # This production-denied fixture rejects the explicitly requested

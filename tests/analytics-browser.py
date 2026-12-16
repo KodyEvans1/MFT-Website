@@ -19,7 +19,6 @@ from measurement_privacy_fixture import (
     assert_advertising_unavailable, assert_no_google_cookies, assert_no_google_dom,
     assert_no_raw_identifier_storage,
 )
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'tmp/analytics-browser'
@@ -204,14 +203,12 @@ try:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.screenshot(path=str(OUT / f'consent-{width}x{height}.png'))
             notice.get_by_role('button', name='Decline', exact=True).click()
-            page.locator('.mh-hero a[data-mft-ten-minute-consultation="true"]').click()
-            gate = page.locator('dialog.mft-consultation-gate[open]')
-            expect(gate).to_be_visible()
-            go = acknowledge_scheduling_dialog(page)
-            assert go is not None and go.get_attribute('href') == 'https://marriagefamilytherapy.clientsecure.me/request'
-            gate.get_by_role('button', name='Cancel', exact=True).click()
-            expect(gate).to_have_count(0)
-            record(f'{width}x{height}: visible notice, popup and acknowledgment/cancel remain nonconverting', page, context)
+            link = page.locator('.mh-hero a[data-mft-ten-minute-consultation="true"]')
+            assert link.get_attribute('href') == 'https://marriagefamilytherapy.clientsecure.me/request'
+            expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
+            link.focus()
+            expect(link).to_be_focused()
+            record(f'{width}x{height}: visible notice, decline and focus on direct link remain nonconverting', page, context)
             context.close()
         browser.close()
         interceptor.assert_ok()

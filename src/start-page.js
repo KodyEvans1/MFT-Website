@@ -16,7 +16,7 @@ function startMain() {
       <p class="kicker">Marriage.Family.Therapy</p>
       <h1 id="start-heading">Your path into care.</h1>
       <p class="start-lead">Know what to schedule, what each appointment is for, and what happens next. Individual care and couples care have different starting paths.</p>
-      <nav class="journey-jump" aria-label="Choose your care journey"><a href="#individual-journey">Individual care</a><a href="#couples-journey">Couples care</a><a href="#starting-costs">Appointment options</a><a href="#consultation-call">Your 10-minute introduction</a><a href="#existing-clients">Existing clients</a></nav>
+      <nav class="journey-jump" aria-label="Choose your care journey"><a href="#individual-journey">Individual care</a><a href="#couples-journey">Couples care</a><a href="#starting-costs">Appointment options</a><a href="#consultation-call">Your 10-minute introduction</a><a href="#account-setup">Account and consent</a><a href="#existing-clients">Existing clients</a></nav>
       <a class="start-text-link" href="#start-steps">How to request an appointment <span aria-hidden="true">&darr;</span></a>
     </div>
     <aside class="start-options" id="appointment-options" aria-labelledby="start-options-heading">
@@ -51,13 +51,22 @@ function startMain() {
     <p class="start-helper">Couples consultations and couples sessions are private pay. Confirm any applicable coverage for diagnostic evaluations separately; this pathway does not establish insurance eligibility.</p>
   </section>
   <section class="start-section" id="consultation-call" aria-labelledby="consultation-call-heading">
-    <div class="start-section-heading"><p class="kicker">Available to all clients</p><h2 id="consultation-call-heading">What to expect from your 10-minute consultation.</h2><p>This optional, free introduction is available to individual clients and couples. It is not a diagnostic evaluation or a therapy session. The calendar may reserve 15 minutes, but the consultation lasts 10 minutes.</p></div>
+    <div class="start-section-heading"><p class="kicker">Available to all clients</p><h2 id="consultation-call-heading">What to expect from your 10-minute consultation.</h2><p>This optional, free introduction is available to individual clients and couples. It is not a diagnostic evaluation or a therapy session. The calendar may reserve 15 minutes, but the consultation lasts 10 minutes. For couples, it does not replace the required short couples consultation (${shortConsultation.durationMinutes} minutes in a ${shortConsultation.bookingBlockMinutes}-minute booking block).</p></div>
     <div class="journey-call-grid">
       <article><h3>Usually a phone call</h3><p>These consultations are usually by phone. Occasionally, one is arranged through telehealth and you can join virtually using the access instructions provided for your appointment.</p></article>
       <article><h3>Phone is the immediate fallback</h3><p>If the technology does not work immediately, the consultation will be a phone call instead. Keep your phone available and make sure your contact number in SimplePractice is current.</p></article>
       <article><h3>Expect a practice or hidden number</h3><p>The call may display Marriage.Family.Therapy, or it may arrive from a hidden, private, or unknown number. Be ready to answer at your scheduled time.</p></article>
     </div>
     <p class="start-helper">The phone fallback described here applies to the 10-minute consultation. Confirm the format and any interruption plan for clinical appointments with your clinician.</p>
+  </section>
+  <section class="start-section" id="account-setup" aria-labelledby="account-setup-heading">
+    <div class="start-section-heading"><h2 id="account-setup-heading">Your account and consent in SimplePractice.</h2><p>Create an account only for yourself. Use your own name and contact information, and complete only your own consent forms. Formal account setup and clinical consent take place through our secure clinical process in SimplePractice, not on this website.</p></div>
+    <div class="journey-call-grid">
+      <article><h3>Couples care</h3><p>You may start a request if you will participate; each person completes their own account and consent steps.</p></article>
+      <article><h3>Children and legal representatives</h3><p>In Washington, adolescents ages 13–17 may request outpatient behavioral health care without parental consent. If you are requesting care for a child or someone you legally represent, contact M.F.T. to confirm the appropriate consent and account setup. Do not create an account as that person.</p></article>
+      <article><h3>Privacy and help with signing up</h3><p>If you feel pressured or unsafe, or need help with privacy, contact our office before using the portal. <a href="tel:+14256590654">Call (425) 659-0654</a> or <a href="/therapy-contact-woodinville/">contact M.F.T.</a>.</p></article>
+    </div>
+    <p class="start-helper">This information is for your reference. Scheduling buttons open SimplePractice directly; no acknowledgment is required on this website.</p>
   </section>
   ${scheduling.existingSection()}
   <section class="start-section" id="start-steps" aria-labelledby="start-steps-heading">

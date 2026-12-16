@@ -17,7 +17,6 @@ import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / "content/marketing-improvements.json").read_text())
@@ -212,13 +211,8 @@ def main():
         if not a.is_visible() and '"header"' in selector:
             page.locator(".menu-button").click()
         before = len(report["interceptedHandoffs"])
+        expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
         a.click(timeout=10000)
-        go = acknowledge_scheduling_dialog(page)
-        if expected == PORTAL:
-            assert go is None, "Returning-client sign-in must bypass confirmation"
-        elif go is not None:
-            assert same_destination(go.get_attribute("href"), expected), "Confirmation changed the scheduler destination"
-            go.click()
         page.get_by_role("heading", name="Scheduler navigation intercepted").wait_for(timeout=5000)
         assert same_destination(page.url, expected), (slug, selector, page.url)
         assert len(report["interceptedHandoffs"]) == before + 1, "Missing or duplicate scheduler navigation"
@@ -310,27 +304,14 @@ def main():
                     visit(page, TRICITIES)
                     a = page.get_by_role("link", name="Request a Complimentary 10-minute Introduction", exact=True)
                     count = len(report["interceptedHandoffs"])
-                    a.click()
-                    dialog = page.locator("dialog.mft-consultation-gate")
-                    expect(dialog).to_be_visible()
-                    go = dialog.locator("[data-consultation-continue]")
-                    assert go.get_attribute("href") is None and go.get_attribute("aria-disabled") == "true"
-                    dialog.get_by_role("button", name="Cancel", exact=True).click()
-                    expect(dialog).not_to_be_visible()
-                    expect(a).to_be_focused()
-                    assert len(report["interceptedHandoffs"]) == count and urlsplit(page.url).path == "/" + TRICITIES + "/"
-                    a.click()
-                    page.keyboard.press("Escape")
-                    expect(dialog).not_to_be_visible()
+                    assert a.get_attribute("href") == REQUEST
+                    expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
+                    a.focus();expect(a).to_be_focused()
                     assert len(report["interceptedHandoffs"]) == count
                     a.click()
-                    go = acknowledge_scheduling_dialog(page)
-                    assert go is not None
-                    assert go.get_attribute("href") == REQUEST and go.get_attribute("aria-disabled") == "false"
-                    go.click()
                     page.get_by_role("heading", name="Scheduler navigation intercepted").wait_for()
                     assert same_destination(page.url, REQUEST) and len(report["interceptedHandoffs"]) == count + 1
-                    return {"cancelHandoffs": 0, "escapeHandoffs": 0, "continueHandoffs": 1}
+                    return {"passiveHandoffs": 0, "directHandoffs": 1}
                 record("consultation-" + str(width), consultation)
                 context.close()
 

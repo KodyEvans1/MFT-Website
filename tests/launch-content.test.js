@@ -31,9 +31,11 @@ test('individual and couples consultation choices use the approved different sta
   assert.match(individual,/26-minute individual consultation/);assert.match(individual,/30-minute booking block/);assert.match(individual,/Diagnostic evaluation \(90791\)/);assert.doesNotMatch(individual,/30-minute couples consultation/);
   assert.match(couples,/short couples consultation/i);assert.match(couples,/26-minute[\s\S]*30-minute booking block/);assert.match(couples,/couples therapy/i);assert.match(couples,/Couples consultations and couples sessions are private pay/);assert.doesNotMatch(couples,/53-minute first clinical session/);
 });
-test('free consultation links are gated before direct SimplePractice scheduling',()=>{
-  for(const slug of ['new-page','marriage-and-couples-therapy-counseling']){const h=page(slug);assert.match(text(h),/10-minute/);assert.match(h,/https:\/\/marriagefamilytherapy\.clientsecure\.me/);}
-  const js=fs.readFileSync(path.join(dist,'assets/mft-booking.js'),'utf8');assert.match(js,/mftTenMinuteConsultation/);assert.match(js,/available to all clients/);assert.match(js,/not a therapy session/);assert.match(js,/<input[^>]*type="checkbox"[^>]*data-mft-consultation-ack/);assert.match(js,/data-consultation-continue[^>]*aria-disabled="true"[^>]*>Continue to SimplePractice/);
+test('free consultation links are direct; informational guidance is on the getting-started page',()=>{
+  for(const slug of ['new-page','marriage-and-couples-therapy-counseling']){const h=page(slug);assert.match(text(h),/10-minute/);assert.match(h,/https:\/\/marriagefamilytherapy\.clientsecure\.me\/request/);}
+  const js=fs.readFileSync(path.join(dist,'assets/mft-booking.js'),'utf8');assert.match(js,/mftTenMinuteConsultation/);assert.doesNotMatch(js,/data-mft-consultation-ack|data-mft-account-ack|data-consultation-continue|HTMLDialogElement/);
+  const guide=fs.readFileSync(path.join(__dirname,'../src/start-page.js'),'utf8');
+  assert.match(guide,/id="account-setup"/);assert.match(guide,/id="consultation-call"/);assert.match(guide,/not a diagnostic evaluation or a therapy session/);assert.match(guide,/each person completes their own account and consent steps/);
 });
 test('Ops never appears as a client booking or measurement destination',()=>{
   const bad=[];for(const f of fs.readdirSync(dist,{withFileTypes:true})){const file=f.isDirectory()?path.join(dist,f.name,'index.html'):f.name==='index.html'?path.join(dist,'index.html'):null;if(!file||!fs.existsSync(file))continue;const h=fs.readFileSync(file,'utf8');

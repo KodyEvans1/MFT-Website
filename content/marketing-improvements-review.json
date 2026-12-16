@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "contentRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a",
+  "contentRevision": "bafd1fbec9c8d3d8ae11cc8534899c53ddffd82bf36a79d336fd0f9725a39c03",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner",
       "evidence": "Clinical approval is carried forward: existing clinical text and source citations retained. No new clinical review, service or availability claims.",
-      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
+      "reviewedRevision": "bafd1fbec9c8d3d8ae11cc8534899c53ddffd82bf36a79d336fd0f9725a39c03"
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "Owner direction 2026-12-15: remove public dollar figures and optional individual consultation cost messaging. Existing scheduler destinations, appointment types, actual fee records, and measurement behavior retained.",
-      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
+      "evidence": "Owner direction 2026-12-15: remove public dollar figures and optional individual consultation cost messaging. Existing scheduler destinations, appointment types, actual fee records, and measurement behavior retained. Owner explicitly approved 2026-12-15 removing both website scheduling acknowledgments and relocating their explanations to getting-started; formal account and clinical consent remain in SimplePractice; analytics unchanged.",
+      "reviewedRevision": "bafd1fbec9c8d3d8ae11cc8534899c53ddffd82bf36a79d336fd0f9725a39c03"
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner",
-      "evidence": "Owner direction 2026-12-15: simplify cost-heavy acquisition and appointment copy, retain qualified insurance wording, and remove public dollar figures; no clinician-specific ongoing rates published without verified evidence.",
-      "reviewedRevision": "b58cdba014b6824936181db6e4259e3a3c15fa1850eb5ea0aaeae192ea99c75a"
+      "evidence": "Owner direction 2026-12-15: simplify cost-heavy acquisition and appointment copy, retain qualified insurance wording, and remove public dollar figures; no clinician-specific ongoing rates published without verified evidence. Owner explicitly approved direct scheduling and relocation of the existing account/consultation guidance.",
+      "reviewedRevision": "bafd1fbec9c8d3d8ae11cc8534899c53ddffd82bf36a79d336fd0f9725a39c03"
     }
   }
 }

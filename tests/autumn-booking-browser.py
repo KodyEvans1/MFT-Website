@@ -3,7 +3,6 @@ import argparse, functools, hashlib, http.server, json, os, re, shutil, threadin
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, parse_qs
 from playwright.sync_api import sync_playwright
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'tmp/autumn-booking';OUT.mkdir(parents=True,exist_ok=True)
 parser=argparse.ArgumentParser();parser.add_argument('--scheduler',action='store_true');parser.add_argument('--production',action='store_true');args=parser.parse_args()
@@ -62,7 +61,11 @@ try:
                     assert a.get_attribute('data-spwidget-clinician-id')=='2183370'
                     assert a.get_attribute('target') in (None,'','_self')
                     assert a.locator('xpath=ancestor::a').count()==0,'Nested anchor'
-                a=links.first;a.scroll_into_view_if_needed();a.focus()
+                # The clinician-specific header is hidden until the mobile menu opens.
+                # Validate every link above, but exercise a visible native action.
+                a=page.locator('a[data-mft-clinician="autumn"]:visible').first
+                assert a.count(), (route,width,'No visible calendar action')
+                a.scroll_into_view_if_needed();a.focus()
                 if js:assert a.evaluate('(el)=>el===document.activeElement')
                 assert 'Ask about appointments with Autumn' not in page.locator('body').inner_text()
                 report['checks'].append({'route':route,'width':width,'javascript':js,'analytics':'declined and blocked','calendarLinks':links.count(),'pass':True})
@@ -81,12 +84,9 @@ try:
                 context.add_init_script("try { localStorage.setItem('mft.analytics.consent.v2','denied'); } catch {}")
                 page=context.new_page();page.set_default_timeout(25000)
                 page.goto(base+route,wait_until='domcontentloaded')
-                a=page.locator('a[data-mft-clinician="autumn"]').first;assert valid(a.get_attribute('href'))
+                a=page.locator('a[data-mft-clinician="autumn"]:visible').first;assert valid(a.get_attribute('href'))
+                assert page.locator('dialog.mft-consultation-gate').count()==0
                 a.focus();page.keyboard.press('Enter')
-                go=acknowledge_scheduling_dialog(page)
-                if go is not None:
-                    assert valid(go.get_attribute('href'))
-                    go.click()
                 page.wait_for_url(re.compile(r'^https://(?:spwidget-)?marriagefamilytherapy\.clientsecure\.me/'))
                 names=page.get_by_text('Autumn Alexander',exact=True)
                 names.first.wait_for(state='attached')
@@ -98,7 +98,12 @@ try:
                 page.screenshot(path=str(OUT/('scheduler-inspection-'+str(width)+'.png')))
                 (OUT/('scheduler-visible-'+str(width)+'.txt')).write_text(page.locator('body').inner_text())
                 text=page.locator('body').inner_text()
-                assert re.search(r'Individual Therapy Session',text,re.I), 'Individual service not visible'
+                # The live catalog was inspected read-only on 2026-12-15.
+                # New individual clients now begin with the initial evaluation,
+                # rather than the retired 'Individual Therapy Session' label.
+                assert re.search(r'Individual\s*-\s*Initial Diagnostic Evaluation\s*\(53 min\)\s*-\s*No consult needed',text,re.I), 'Current initial individual evaluation not visible'
+                assert re.search(r'Individual\s*-\s*Optional Phone Consultation',text,re.I), 'Current optional individual introduction not visible'
+                assert re.search(r'Individual\s*-\s*Optional Consultation',text,re.I), 'Current optional individual consultation not visible'
                 assert re.search(r'Consultation',text,re.I), 'Consultation choices not visible'
                 if width>=760:assert re.search(r'request an appointment',text,re.I)
                 assert parse_qs(urlsplit(page.url).query).get('clinicianId')==['2183370']

@@ -11,7 +11,6 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright, expect
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 from ops_handoff_fixture import ENDPOINT, is_handoff_request, validate_handoff, accept_handoff
 from measurement_privacy_fixture import (
     CONSENT, CONTROLLER, is_google_url, request_summary,
@@ -101,16 +100,18 @@ class Case:
         assert_no_google_cookies(self.context)
 
     def open(self, selector=PRIMARY):
-        link = self.page.locator(selector).first
-        link.focus()
-        self.page.keyboard.press('Enter')
-        return self.page.locator('dialog.mft-consultation-gate[open]')
+        # Select/focus only, never activate until go(). This exercises passive
+        # inspection and avoids any synthetic booking acknowledgment.
+        self.link = self.page.locator(selector).first
+        expect(self.page.locator('dialog.mft-consultation-gate')).to_have_count(0)
+        self.link.focus()
+        return self.link
 
     def go(self, expected=REQUEST):
-        go = acknowledge_scheduling_dialog(self.page)
-        assert go is not None and go.get_attribute('href') == expected
+        assert self.link.get_attribute('href') == expected
+        settle_before_native_navigation(self.page, self.link)
         started = time.monotonic()
-        go.click()
+        self.link.click()
         self.page.wait_for_url(expected)
         assert time.monotonic() - started < 1.5, 'Measurement delayed native scheduling'
 
@@ -179,27 +180,19 @@ try:
             # with the notice open. Shorter/zoomed layouts offer visible Close,
             # Decline and Allow controls before continuing to the page.
             if height >= 568:
-                case.page.locator(FREE).click()
-                gate = case.page.locator('dialog.mft-consultation-gate[open]')
-                expect(gate).to_be_visible()
-                expect(notice).to_be_hidden()
+                case.page.locator(FREE).focus()
+                expect(case.page.locator('dialog.mft-consultation-gate')).to_have_count(0)
                 case.zero()
-                gate.get_by_role('button', name='Cancel', exact=True).click()
-                expect(notice).to_be_visible()
-            case.zero()
             if choice == 'dismiss' and (width, height) == (390, 950):
                 menu = case.page.get_by_role('button', name='Menu', exact=True)
                 menu.click()
                 expect(notice).to_be_hidden()
-                case.page.locator('header a[data-mft-booking]').click()
-                expect(gate).to_be_visible()
-                case.zero()
-                gate.get_by_role('button', name='Cancel', exact=True).click()
+                expect(case.page.locator('header a[data-mft-booking]')).to_be_visible()
                 case.zero()
                 menu.click()
                 expect(notice).to_be_visible()
                 assert case.page.evaluate('window.MFTAnalyticsConsent.status()') == 'unset'
-                checked('Mobile navigation temporarily suspends and restores the notice without consent changes or opening/cancelling handoffs')
+                checked('Mobile navigation temporarily suspends and restores the notice without consent changes')
             notice.locator('[data-choice="' + choice + '"]').click()
             expect(notice).to_have_count(0)
             expected_consent = {'dismiss': 'unset', 'deny': 'denied', 'grant': 'granted'}[choice]
@@ -214,7 +207,7 @@ try:
             assert case.page.evaluate('window.MFTAnalyticsConsent.status()') == expected_consent
             assert case.page.evaluate('key=>localStorage.getItem(key)', CONSENT) == (None if choice == 'dismiss' else expected_consent)
             case.zero()
-            case.page.locator(FREE).click()
+            case.open(FREE)
             case.zero()
             case.go()
             if choice == 'grant':
@@ -223,40 +216,35 @@ try:
             else:
                 case.zero()
             assert case.destinations == [REQUEST]
-            checked(f'Visible {choice} choice at {width}x{height}: accessible notice, pointer scheduling, zero on open/cancel, ' + ('one consented handoff' if choice == 'grant' else 'no collection'))
+            checked(f'Visible {choice} choice at {width}x{height}: accessible notice, pointer scheduling, zero on passive focus, ' + ('one consented handoff' if choice == 'grant' else 'no collection'))
             case.close()
 
         case = Case(browser, '/new-page/' + PAID)
         original_source = case.page.evaluate('key => JSON.parse(sessionStorage.getItem(key))', SOURCE)
-        gate = case.open()
+        link = case.open()
         case.zero()
-        gate.locator('[data-mft-account-ack]').check()
+        expect(link).to_be_focused()
+        # A site listener cancelling before the booking listener must not count.
+        link.evaluate("(el)=>el.addEventListener('click',event=>event.preventDefault(),{once:true})")
+        link.click()
         case.zero()
-        gate.get_by_role('button', name='Cancel', exact=True).click()
-        case.zero()
-        case.open().get_by_role('button', name='Close', exact=True).click()
-        case.zero()
-        case.open()
-        case.page.keyboard.press('Escape')
-        case.zero()
-        checked('Opening, acknowledgment alone, Cancel, Close and Escape produce zero first-party handoffs')
-        case.open()
+        assert not case.destinations
+        checked('Passive focus and prevented activation produce zero first-party handoffs')
         case.go()
         case.wait()
         first = case.deliveries[0]
         assert len(case.records) == 1 and case.destinations == [REQUEST]
         assert first['source'] == 'google' and first['medium'] == 'cpc' and first['campaignId'] == '24530528782'
-        assert first['placement'] == 'dialog'
-        checked('Enabled native Continue produces one minimized paid-source handoff with Google disabled')
+        assert first['placement'] == 'body'
+        checked('Native direct appointment activation produces one minimized paid-source handoff with Google disabled')
         case.page.goto(BASE + '/new-page/', wait_until='domcontentloaded')
         case.page.locator('header a[href="/team/"]').click()
         case.page.wait_for_url(BASE + '/team/')
         saved = case.page.evaluate('key => JSON.parse(sessionStorage.getItem(key))', SOURCE)
         assert saved['campaignId'] == '24530528782' and saved['expiresAt'] == original_source['expiresAt']
         new_page_code = case.page.locator('script[data-mft-page-key]').get_attribute('data-mft-page-key')
-        assert case.page.evaluate("localStorage.getItem('mft.newClientAccountAcknowledgment.v1')") == 'acknowledged'
-        # Team's header is a free consultation and correctly keeps its transient
-        # notice. Use the existing ordinary request to test remembered bypass.
+        assert case.page.evaluate("localStorage.getItem('mft.newClientAccountAcknowledgment.v1')") is None
+        # Use the footer to verify placement and retained paid source.
         link = case.page.locator('footer a[data-mft-booking="true"]:not([data-mft-couples-consultation]):not([data-mft-ten-minute-consultation])').first
         settle_before_native_navigation(case.page, link)
         link.click()
@@ -265,18 +253,17 @@ try:
         assert len(case.records) == 2 and case.deliveries[1]['eventId'] != first['eventId']
         assert case.deliveries[1]['campaignId'] == '24530528782' and case.deliveries[1]['pageCode'] == new_page_code
         assert case.deliveries[1]['placement'] == 'footer'
-        checked('Remembered account acknowledgment still measures a new eligible activation and preserves paid source across internal navigation')
+        checked('Direct scheduling measures a new eligible activation and preserves paid source across internal navigation')
         case.close()
 
         case = Case(browser)
-        # Establish the functional acknowledgment through the real dialog, then
-        # start a fresh document visit with its remembered native-link behavior.
+        # Exercise a direct activation, then start a fresh document visit.
         case.open()
         case.go()
         case.wait()
         case.page.goto(BASE + '/new-page/', wait_until='domcontentloaded')
         link = case.page.locator(PRIMARY).first
-        assert case.page.evaluate("localStorage.getItem('mft.newClientAccountAcknowledgment.v1')") == 'acknowledged'
+        assert case.page.evaluate("localStorage.getItem('mft.newClientAccountAcknowledgment.v1')") is None
         settle_before_native_navigation(case.page, link)
         for activation in [{'modifiers': ['Control']}, {'button': 'middle'}]:
             with case.context.expect_page() as popup:
@@ -291,45 +278,32 @@ try:
         case.page.wait_for_timeout(200)
         case.wait(2)
         assert len(case.records) == 2 and case.destinations == [REQUEST] * 4
-        checked('Repeated trusted Control-click, middle-click and ordinary activation of one remembered native link record one new handoff while all three navigations work')
+        checked('Repeated trusted Control-click, middle-click and ordinary activation of one native link record one new handoff while all three navigations work')
         case.close()
 
         case = Case(browser, path='/')
-        gate = case.open(FREE)
-        assert gate.locator('[data-mft-account-ack]').is_visible() and gate.locator('[data-mft-consultation-ack]').is_visible()
-        gate.locator('[data-mft-account-ack]').check()
+        case.open(FREE)
         case.zero()
-        assert gate.locator('[data-consultation-continue]').get_attribute('href') is None
         case.go()
         case.wait()
         assert len(case.records) == 1
-        checked('Combined consultation diagnostics and acknowledgment are excluded; only final Continue reaches first-party receipt')
+        checked('One trusted direct consultation activation produces one minimized receipt')
         case.close()
 
         case = Case(browser)
-        case.open()
-        go = acknowledge_scheduling_dialog(case.page)
-        # Keep this test dialog open for two trusted clicks. Test-only final
-        # preventDefault stops navigation after the product listener; the native
-        # navigation assertion is exercised independently above.
-        case.page.evaluate('''() => {
-          const go=document.querySelector('[data-consultation-continue]');
-          const original=window.setTimeout,held=[];
-          window.setTimeout=(fn,delay,...args)=>{if(delay===0){held.push(()=>fn(...args));return -1;}return original(fn,delay,...args);};
-          window.__restoreHandoffTest=()=>{window.setTimeout=original;for(const fn of held)fn();};
-          go.addEventListener('click',event=>event.preventDefault());
-        }''')
-        go.dblclick()
+        link = case.open()
+        # Hold only navigation after the real document listener, to exercise
+        # a same-visit double-click without destroying the origin document.
+        case.page.evaluate("() => window.addEventListener('click',event=>{if(event.target.closest('a[data-marketing-appointment=primary]'))event.preventDefault();})")
+        link.dblclick()
         case.wait()
         assert len(case.records) == 1 and not case.destinations
-        expect(case.page.locator('dialog.mft-consultation-gate[open]')).to_be_visible()
-        case.page.evaluate('window.__restoreHandoffTest()')
-        checked('Two trusted Continue activations within the same held-open dialog produce one first-party handoff total')
+        checked('Two trusted native activations in the same visit produce one first-party handoff')
         case.close()
 
         case = Case(browser, '/new-page/' + PAID, mode='lost-response')
-        case.open()
-        go = acknowledge_scheduling_dialog(case.page)
+        go = case.open()
+        settle_before_native_navigation(case.page, go)
         with case.context.expect_page() as popup:
             go.click(modifiers=['Control'])
         popup.value.wait_for_url(REQUEST)
@@ -348,8 +322,8 @@ try:
             return original(fn,delay,...args);
           };
         }''')
-        case.open()
-        go = acknowledge_scheduling_dialog(case.page)
+        go = case.open()
+        settle_before_native_navigation(case.page, go)
         with case.context.expect_page() as popup:
             go.click(modifiers=['Control'])
         popup.value.wait_for_url(REQUEST)

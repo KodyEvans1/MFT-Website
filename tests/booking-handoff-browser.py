@@ -11,7 +11,6 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import sync_playwright, expect
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 from measurement_privacy_fixture import is_google_url, request_summary
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -115,19 +114,8 @@ try:
                 if clinician:assert parse_qs(urlsplit(href).query)['clinicianId']==[clinician['id']]
                 else:assert href=='https://'+PORTAL+'/request'
                 before=len(report['interceptedDestinations'])
+                expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
                 button.click()
-                gate=page.locator('.mft-consultation-gate')
-                if gate.count() and gate.is_visible():
-                    go=gate.locator('[data-consultation-continue]')
-                    expect(go).to_be_disabled();assert go.get_attribute('href') is None
-                    if button.get_attribute('data-mft-ten-minute-consultation')=='true':
-                        expect(gate.locator('[data-mft-consultation-ack]')).to_be_visible()
-                        assert '10-minute phone consultation' in gate.inner_text() and '30-minute couples consultation' in gate.inner_text()
-                go=acknowledge_scheduling_dialog(page)
-                if go is not None:
-                    expect(go).to_be_enabled()
-                    assert go.get_attribute('href')==href
-                    go.click()
                 page.wait_for_url(href)
                 host=urlsplit(page.url).hostname
                 page.get_by_role('heading',name='Scheduling destination intercepted',exact=True).wait_for(state='visible')

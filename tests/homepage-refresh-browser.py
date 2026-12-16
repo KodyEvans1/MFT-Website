@@ -8,7 +8,6 @@ import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
@@ -103,14 +102,10 @@ try:
                 assert page.locator('.home-faq details').first.get_attribute('open') is not None
                 summary.press('Enter')
                 assert page.locator('.home-faq details').first.get_attribute('open') is None
-                page.locator('.mh-hero a[data-mft-ten-minute-consultation]').click()
-                gate = page.locator('.mft-consultation-gate')
-                assert gate.is_visible()
-                assert gate.locator('[data-consultation-continue]').is_disabled()
-                go = acknowledge_scheduling_dialog(page)
-                assert go is not None and go.is_enabled()
-                page.keyboard.press('Escape')
-                assert not gate.is_visible()
+                free = page.locator('.mh-hero a[data-mft-ten-minute-consultation]')
+                assert free.get_attribute('href') == 'https://marriagefamilytherapy.clientsecure.me/request'
+                assert page.locator('dialog.mft-consultation-gate').count() == 0
+                free.focus()
                 if width == 390:
                     page.locator('.menu-button').click()
                     assert page.locator('.menu-button').get_attribute('aria-expanded') == 'true'

@@ -186,23 +186,18 @@ test('BFCache restoration begins a fresh visit and consumes the preceding hidden
   assert.equal(f.handoffs().length, 2, 'a late visible notification cannot release the restored visit twice');
 });
 
-test('a return cannot count a completed dialog again or count its acknowledgment', () => {
+test('first-time native activation needs no acknowledgment; return permits one new handoff', () => {
   const f = fixture({remembered: false});
-  assert.equal(f.activate().defaultPrevented, true);
-  assert.equal(f.dialog.open, true);
-  f.acknowledge();
-  assert.equal(f.handoffs().length, 0);
-  assert.equal(f.activate(f.go).defaultPrevented, false);
+  assert.equal(f.activate().defaultPrevented, false);
+  assert.equal(f.dialog.open, false);
   assert.equal(f.handoffs().length, 1);
-  // Hold the queued close task in this fixture to exercise the same completed
-  // dialog across a return; do not substitute a second dialog/action.
+  assert.equal(f.storage.getItem('mft.newClientAccountAcknowledgment.v1'), null);
+  f.activate();
+  assert.equal(f.handoffs().length, 1);
   f.visibility('hidden');
   f.visibility('visible');
-  assert.equal(f.handoffs().length, 1);
-  assert.equal(f.activate(f.go).defaultPrevented, false);
-  assert.equal(f.go.href, SCHEDULER);
-  assert.equal(f.handoffs().length, 1);
-  f.advance(0);
-  assert.equal(f.dialog.open, false);
-  assert.equal(f.storage.getItem('mft.newClientAccountAcknowledgment.v1'), 'acknowledged');
+  assert.equal(f.activate().defaultPrevented, false);
+  assert.equal(f.handoffs().length, 2);
+  assert.equal(f.anchor.href, SCHEDULER);
+  assert.equal(f.storage.getItem('mft.newClientAccountAcknowledgment.v1'), null);
 });

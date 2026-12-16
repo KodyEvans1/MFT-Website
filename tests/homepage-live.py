@@ -96,15 +96,10 @@ try:
             page.screenshot(path=str(OUT/f'homepage-opening-{width}.png'))
             page.screenshot(path=str(OUT/f'homepage-full-{width}.png'), full_page=True)
             page.locator('.mh-hero-visual').screenshot(path=str(OUT/f'homepage-photo-{width}.png'))
-            page.locator('.mh-hero a[data-mft-ten-minute-consultation]').click()
-            gate = page.locator('.mft-consultation-gate')
-            assert gate.is_visible()
-            assert gate.locator('[data-consultation-continue]').is_disabled()
-            gate.locator('input[type=checkbox]').check()
-            assert gate.locator('[data-consultation-continue]').is_enabled()
-            page.keyboard.press('Escape')
-            assert not gate.is_visible()
-            report['checks'].append({'width': width, 'pass': True, 'state': state, 'consultationAcknowledgment': True})
+            free = page.locator('.mh-hero a[data-mft-ten-minute-consultation]')
+            assert free.get_attribute('href') == 'https://marriagefamilytherapy.clientsecure.me/request'
+            assert page.locator('dialog.mft-consultation-gate').count() == 0
+            report['checks'].append({'width': width, 'pass': True, 'state': state, 'directConsultation': True})
         assert not errors, errors
         browser.close()
     report['pass'] = True

@@ -7,7 +7,6 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
-from scheduling_confirmation_fixture import acknowledge_scheduling_dialog
 from ops_handoff_fixture import is_handoff_request, validate_handoff, accept_handoff
 from measurement_privacy_fixture import CONSENT, is_google_url, request_summary
 
@@ -76,14 +75,11 @@ try:
         page.goto(BASE + '/?utm_source=google&utm_medium=cpc&utm_campaign_id=24362234053', wait_until='domcontentloaded')
         page.evaluate((ROOT / 'tests/fixtures/scheduling-transport-probe.js').read_text())
         free = page.locator('.mh-hero a[data-mft-ten-minute-consultation="true"]')
-        free.click()
-        assert not requests and not google
-        page.locator('dialog.mft-consultation-gate[open]').get_by_role('button', name='Cancel', exact=True).click()
-        free.click()
-        go = acknowledge_scheduling_dialog(page)
-        assert go is not None and not requests
+        free.focus()
+        assert not requests and not google and not destinations
+        assert page.locator('dialog.mft-consultation-gate').count() == 0
         begin = time.monotonic()
-        go.click()
+        free.click()
         page.wait_for_url(REQUEST)
         assert time.monotonic() - begin < 1.5, 'Measurement delayed native scheduling'
         deadline = time.monotonic() + 5
@@ -96,7 +92,7 @@ try:
         assert sends[0]['data']['keepalive'] is True
         assert sends[0]['data']['credentials'] == 'omit' and sends[0]['data']['referrerPolicy'] == 'no-referrer'
         assert not google and not errors, {'googleRequests': google, 'pageErrors': errors}
-        result['checks'] = ['No receipt on opening, cancellation or acknowledgment', 'One minimized keepalive handoff',
+        result['checks'] = ['No receipt on passive link focus', 'One minimized keepalive handoff',
                             'Native scheduling proceeds without awaiting receipt', 'Zero Google requests']
         context.close()
         interceptor.assert_ok()

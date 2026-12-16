@@ -32,12 +32,11 @@ test('outdated embedded loader is removed even from previously decorated HTML',(
   assert.doesNotMatch(h,/integration-1\.0\.js/);
   assert.equal(scriptSources.length,3);assert.ok(scriptSources.every(s=>s.startsWith('/assets/')));
 });
-test('consultation uses a real native anchor, no synthetic click or popup',()=>{
+test('consultation uses a real native anchor without any gate or synthetic navigation',()=>{
   const js=fs.readFileSync(path.join(__dirname,'../src/assets/mft-booking.js'),'utf8');
-  assert.match(js,/<a role="link"[^>]*data-consultation-continue/);
-  assert.match(js,/go\.href=destination/);assert.match(js,/go\.removeAttribute\('href'\)/);
-  assert.doesNotMatch(js,/window\.open|a\.click\(|dispatchEvent|createElement\(['"]iframe/);
-  assert.match(js,/formnovalidate/);assert.match(js,/HTMLDialogElement/);
+  assert.match(js,/document.addEventListener\('click',normalBookingClick\)/);
+  assert.match(js,/document.addEventListener\('auxclick'/);
+  assert.doesNotMatch(js,/window\.open|a\.click\(|dispatchEvent|createElement|HTMLDialogElement|preventDefault\(|localStorage|data-consultation-continue/);
 });
 test('every built appointment link stays usable without the embedded integration',()=>{
   const root=path.join(__dirname,'../dist');

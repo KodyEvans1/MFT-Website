@@ -85,12 +85,13 @@ test('Ops is never a client therapy booking destination',()=>{
   assert.equal(core.isAppointment('https://ops.mft.care/go/consult','Free consultation'),false);
   assert.equal(config.measurementEndpoint,undefined);
 });
-test('10-minute consultation requires acknowledgment before SimplePractice',()=>{
+test('10-minute consultation guidance is informational and scheduling is direct',()=>{
   const js=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/assets/mft-booking.js'),'utf8');
+  const guide=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/start-page.js'),'utf8');
   assert.match(js,/mftTenMinuteConsultation/);
-  assert.match(js,/<input[^>]*type="checkbox"[^>]*data-mft-consultation-ack/);
-  assert.match(js,/<input[^>]*type="checkbox"[^>]*data-mft-account-ack/);
-  assert.match(js,/available to all clients/);
-  assert.match(js,/not a therapy session/);
-  assert.match(js,/<a role="link"[^>]*data-consultation-continue[^>]*aria-disabled="true"[^>]*>Continue to SimplePractice/);
+  assert.doesNotMatch(js,/data-mft-consultation-ack|data-mft-account-ack|localStorage|HTMLDialogElement/);
+  assert.match(guide,/not a diagnostic evaluation or a therapy session/);
+  assert.match(guide,/Create an account only for yourself/);
+  assert.match(guide,/Formal account setup and clinical consent/);
+  assert.match(guide,/no acknowledgment is required/);
 });

@@ -667,12 +667,6 @@ def prove_csp_blocks_future_transports(page, policy, transports=('fetch','beacon
 
 def click_continue(page, selector='#scheduler'):
     page.locator(selector).click()
-    dialog = page.locator('dialog.mft-consultation-gate[open]')
-    if dialog.count():
-        for key in ('data-mft-account-ack','data-mft-consultation-ack'):
-            box = dialog.locator('['+key+']')
-            if box.is_visible(): box.check()
-        dialog.locator('[data-consultation-continue]').click()
     page.wait_for_url(lambda url:urlsplit(url).hostname in ('marriagefamilytherapy.clientsecure.me','clientsecure.me'), timeout=10000)
 
 
@@ -899,17 +893,17 @@ try:
         context,page=open_case(browser,'withdrawal-csp-preserves-open-scheduling',options={'controller':True,'booking':True})
         ready(page)
         page.evaluate('window.MFTAnalyticsConsent.grant()')
-        page.locator('#scheduler').click()
-        gate=page.locator('dialog.mft-consultation-gate[open]')
-        gate.locator('[data-mft-account-ack]').check()
+        link=page.locator('#scheduler')
+        assert link.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
+        assert page.locator('dialog.mft-consultation-gate').count()==0
         before=len(current_requests())
         page.evaluate('()=>{window.__stoppedDocumentSentinel=true;window.MFTGoogleMeasurement.deny();}')
         policy=page.locator('meta[data-mft-google-stopped="true"]').get_attribute('content')
         prove_csp_blocks_future_transports(page,policy)
-        check('Withdrawal and the document barrier preserve the open acknowledged scheduling dialog',page.evaluate('window.__stoppedDocumentSentinel===true') and page.url==BASE+'/' and gate.is_visible() and gate.locator('[data-mft-account-ack]').is_checked())
+        check('Withdrawal and the document barrier preserve the direct scheduling link',page.evaluate('window.__stoppedDocumentSentinel===true') and page.url==BASE+'/' and link.is_visible() and link.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request')
         check('Withdrawal leaves the permitted first-party choice intact',page.evaluate('window.MFTAnalyticsConsent.status()')=='granted')
-        check('Opening and acknowledging under the barrier still produce no handoff',not current_handoffs() and not [r for r in ops_requests if r['case']==case])
-        gate.locator('[data-consultation-continue]').click()
+        check('Passive link inspection under the barrier still produce no handoff',not current_handoffs() and not [r for r in ops_requests if r['case']==case])
+        link.click()
         page.wait_for_url(lambda url:urlsplit(url).hostname=='marriagefamilytherapy.clientsecure.me',timeout=10000)
         page.wait_for_timeout(300)
         check('The stop policy permits one native scheduler navigation and the independent Ops handoff',len([r for r in ops_requests if r['case']==case])==1 and len([r for r in destinations if r['case']==case and r['path']=='/request'])==1)
@@ -993,7 +987,7 @@ try:
 
         # Native production booking/controller code, isolated response fixtures.
         options={'controller':True,'booking':True}
-        for mode in ('native-continue','google-only-native-continue','repeat-same-dialog','remembered-ack','repeat-remembered-ack','clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout'):
+        for mode in ('native-continue','google-only-native-continue','repeat-first-visit','remembered-ack','repeat-remembered-ack','clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout'):
             selected_options=options|({'vendor_blocked':True} if mode=='vendor-blocked' else {'vendor_timeout':True} if mode=='vendor-timeout' else {})
             if mode=='google-only-native-continue': selected_options=selected_options|{'ops_enabled':False}
             seed={'mft.newClientAccountAcknowledgment.v1':'acknowledged'} if mode in ('remembered-ack','repeat-remembered-ack') else None
@@ -1009,37 +1003,26 @@ try:
             check('Independent consent choices alone create no handoff',not current_handoffs() and not [r for r in ops_requests if r['case']==case])
             if mode=='existing-client-excluded':
                 page.locator('#existing').click()
-            elif mode=='repeat-same-dialog':
-                page.locator('#scheduler').click()
-                dialog=page.locator('dialog.mft-consultation-gate[open]')
-                dialog.locator('[data-mft-account-ack]').check()
-                page.evaluate('''()=>{const go=document.querySelector('[data-consultation-continue]');const original=window.setTimeout;window.setTimeout=(fn,delay,...args)=>delay===0&&String(fn).includes('dialog.close')?-1:original(fn,delay,...args);go.addEventListener('click',event=>event.preventDefault());}''')
-                dialog.locator('[data-consultation-continue]').dblclick()
-            elif mode=='repeat-remembered-ack':
-                # Cancel only the final native default action, after the real
-                # document-level booking handlers observed each trusted click.
-                page.evaluate('document.addEventListener("click",event=>{if(event.target.closest("#scheduler"))event.preventDefault()})')
+            elif mode in ('repeat-first-visit','repeat-remembered-ack'):
+                # Hold only the native default action after the booking listener.
+                page.evaluate('window.addEventListener("click",event=>{if(event.target.closest("#scheduler"))event.preventDefault()})')
                 page.locator('#scheduler').dblclick()
             else:
                 if mode in ('native-continue','google-only-native-continue'):
-                    page.locator('#scheduler').click()
-                    dialog=page.locator('dialog.mft-consultation-gate[open]')
-                    check('Opening the actual scheduling dialog creates no handoff',not current_events() and not [r for r in ops_requests if r['case']==case])
-                    dialog.locator('[data-mft-account-ack]').check()
-                    check('Acknowledgment alone creates no handoff',not current_events() and not [r for r in ops_requests if r['case']==case])
-                    page.keyboard.press('Escape')
-                    page.wait_for_timeout(200)
-                    check('Dismissing the dialog creates no handoff',not current_events() and not [r for r in ops_requests if r['case']==case])
+                    link=page.locator('#scheduler')
+                    link.focus()
+                    check('Passive focus on the direct scheduling link creates no handoff',not current_events() and not [r for r in ops_requests if r['case']==case])
+                    check('No website acknowledgment gate exists',page.locator('dialog.mft-consultation-gate').count()==0)
                 click_continue(page,'#clinician' if mode=='clinician-excluded' else '#scheduler')
             page.wait_for_timeout(2200)
             observed=[r for r in ops_requests if r['case']==case]
             expected=0 if mode in ('clinician-excluded','existing-client-excluded','vendor-blocked','vendor-timeout') else 1
-            check('Only an eligible generic Continue sends one Google handoff',len(current_handoffs())==expected)
+            check('Only an eligible generic direct activation sends one Google handoff',len(current_handoffs())==expected)
             check('Existing-client sign-in and Ops-disabled builds send no Ops handoff; new-client actions remain usable',len(observed)==(0 if mode in ('existing-client-excluded','google-only-native-continue') else 1))
-            if mode not in ('repeat-same-dialog','repeat-remembered-ack'):
+            if mode not in ('repeat-first-visit','repeat-remembered-ack'):
                 check('Native scheduling navigation is preserved',urlsplit(page.url).hostname in ('marriagefamilytherapy.clientsecure.me','clientsecure.me'))
-            if mode=='repeat-same-dialog':
-                check('Two activations remain one Ops event in the same dialog',len(observed)==1 and page.locator('dialog.mft-consultation-gate[open]').is_visible())
+            if mode=='repeat-first-visit':
+                check('Two activations remain one Ops event in the same document',len(observed)==1 and page.locator('#scheduler').is_visible())
             if mode=='repeat-remembered-ack':
                 check('Repeated trusted direct activations remain one Ops event',len(observed)==1)
             google_text='\n'.join(r['url']+'\n'+r['body'] for r in current_requests())

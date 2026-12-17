@@ -14,8 +14,26 @@ window.__MFT_FIRST_PARTY_ANALYTICS__=true;
 window.__MFT_GA4_BASIC__=true;
 if(!googleRuntime())window['ga-disable-G-BTK39BBNRE']=true;
 const consentKey='mft.analytics.consent.v5';
-// This is the unchanged Ops receiving/data-scope contract, not the browser
-// notice revision. The v5 choice narrows the existing permission to M.F.T.
+// Ops still accepts campaign-only receipts. Earlier browser grants keep that scope.
+const detailChoice='mft.analytics.ad-detail.v1';
+const knownAds=new Set([
+ "24362234053/207889391264/828070239103",
+ "24362234053/202031516078/828024611259",
+ "24435101888/202741024958/830708242274",
+ "24449945489/200742433663/831066243964",
+ "24444626634/199252034102/831010373442",
+ "24524392745/202987657140/832150800676",
+ "24530528782/201616509505/832150751671",
+ "24435101888/201175523265/830708146484",
+ "24274542446/202870068200/825595089101",
+ "24274542446/199320591343/826294871995",
+ "24274542446/199320591343/828149591516",
+ "24274542446/202870068200/828023815587",
+ "24444626634/209510090824/834062391981"
+]);
+function detailAllowed(){
+ try{return status()==='granted'&&localStorage.getItem(detailChoice)==='granted';}catch{return false;}
+}
 const receivingConsentVersion='mft.analytics.consent.v4';
 const previousConsentKeys=['mft.analytics.consent.v4','mft.analytics.consent.v3','mft.analytics.consent.v2'];
 const advertisingConsentKey='mft.advertising.consent.v1';
@@ -119,6 +137,10 @@ function cleanSource(value){
  if(!pairs.includes(a.source+'/'+a.medium))return {source:'unknown',medium:'unknown'};
  const out={source:a.source,medium:a.medium};
  if(a.source==='google'&&a.medium==='cpc'&&campaigns.has(a.campaignId))out.campaignId=a.campaignId;
+ if(out.campaignId&&detailAllowed()&&[a.adGroupId,a.creativeId].every(v=>typeof v==='string'&&/^\d{1,20}$/.test(v))
+   &&knownAds.has([out.campaignId,a.adGroupId,a.creativeId].join('/'))){
+  out.adGroupId=a.adGroupId;out.creativeId=a.creativeId;
+ }
  return out;
 }
 function acquisition(){
@@ -134,6 +156,10 @@ function acquisition(){
  else if(explicit)a={source:'other',medium:'unknown'};
  else if(safeReferrer())a={source:safeReferrer().includes('bing.com')?'bing':'google',medium:'organic'};
  else if(document.referrer){try{if(!['mft.care','www.mft.care'].includes(new URL(document.referrer).hostname))a={source:'referral',medium:'referral'};}catch{a={source:'unknown',medium:'unknown'};}}
+ if(a.campaignId&&detailAllowed()&&['utm_campaign_id','utm_id','utm_adgroup_id','utm_creative_id','utm_source','utm_medium'].every(k=>q.getAll(k).length<=1)
+   &&!(q.has('utm_campaign_id')&&q.has('utm_id'))){
+  a.adGroupId=q.get('utm_adgroup_id');a.creativeId=q.get('utm_creative_id');
+ }
  try{
   const old=JSON.parse(sessionStorage.getItem(sourceKey)||'null');
   if(!explicit&&a.source==='direct'&&old&&Number.isSafeInteger(old.expiresAt)&&old.expiresAt>now&&old.expiresAt<=now+acquisitionLifetime){
@@ -219,8 +245,9 @@ function track(names,placement,done,eligibility){
  if(typeof done==='function')done();
  return Boolean(permitted||googleHandled);
 }
-function grant(){if(!handoffEndpoint)return false;if(privacySignal()){deny();return;}save('granted');disableAdvertising();removeBanner();start();}
+function grant(){if(!handoffEndpoint)return false;if(privacySignal()){deny();return;}try{localStorage.setItem(detailChoice,'granted');}catch{}save('granted');disableAdvertising();removeBanner();start();}
 function deny(){
+ try{localStorage.removeItem(detailChoice);}catch{}
  save('denied');
  // Only withdrawals flow backward. An Ops-only grant must never reactivate
  // Google in an already-open v4 (or older) website document.
@@ -234,7 +261,7 @@ function banner(force=false){
  const el=document.createElement('aside');el.id='mft-analytics-consent';el.className='mft-analytics-consent';
  el.setAttribute('role','dialog');el.setAttribute('aria-label','Analytics privacy choice');
  const advertising=google?'<span data-mft-advertising-status="'+google.status()+'">Google advertising measurement is a separate choice. If allowed, Google receives the public page address and title, visit activity, and a scheduling-link click, linked to ad-click and browser identifiers. Google also receives ordinary connection information, including your IP address, and may use existing Google cookies for measurement. A scheduling click does not confirm an appointment. Website-controlled source context is usable for 30 minutes; Google has separate retention rules. Personalized advertising remains off. '+(googleReload?'Allowing Google again reloads this page to start a new measurement session. ':'')+'<span class="mft-analytics-consent-actions"><button type="button" data-choice="grant-ad" aria-label="Allow Google advertising measurement'+(googleReload?' and reload this page':'')+'">'+(googleReload?'Allow Google and reload':'Allow Google')+'</button><button type="button" data-choice="deny-ad" aria-label="Decline Google advertising measurement">Decline Google</button></span></span>':window.MFTGoogleMeasurement?'<span data-mft-advertising-status="'+advertisingStatus()+'">Google measurement is off for this page. You can manage this choice on a page where the option is available.</span>':'<span data-mft-advertising-status="unavailable">Google Analytics and advertising measurement are disabled because scheduling activity can reveal an interest in care.</span>';
- const firstParty=handoffEndpoint?'Allow M.F.T. to record coded scheduling-link clicks with limited traffic-source information. M.F.T. keeps these click records for 30 days, with removal during daily cleanup. A random event ID prevents duplicate counting and is not sent to Google or SimplePractice. Opening scheduling is not an appointment request or booking. This measurement does not include names, contact details, page text, clinician selections, form entries, appointment details, or client records. ':'';
+ const firstParty=handoffEndpoint?'Allow M.F.T. to record coded scheduling-link clicks with limited traffic-source information, including campaign, ad group and ad IDs for recognized Google ads. M.F.T. keeps these click records for 30 days, with removal during daily cleanup. A random event ID prevents duplicate counting and is not sent to Google or SimplePractice. Opening scheduling is not an appointment request or booking. This measurement does not include names, contact details, page text, clinician selections, form entries, appointment details, or client records. ':'';
  const firstPartyActions=handoffEndpoint?'<div class="mft-analytics-consent-actions"><button type="button" data-choice="deny">Decline</button><button type="button" data-choice="grant">Allow analytics</button></div>':'';
  el.innerHTML='<div class="mft-analytics-consent-heading"><strong>Optional website analytics</strong><button type="button" data-choice="dismiss" aria-label="Close analytics notice">Close</button></div><p tabindex="0" role="region" aria-label="How optional analytics work">'+firstParty+advertising+' You can change these choices using Analytics choices in the footer.'+(handoffEndpoint?' Allow analytics changes only the M.F.T. choice.':' Scheduling is available whether you allow or decline measurement.')+'</p>'+firstPartyActions;
  if(privacySignal()){el.querySelector('p').textContent='Your browser privacy signal is on. Optional analytics are disabled. Google Analytics and advertising measurement remain unavailable.';el.querySelector('[data-choice="grant"]')?.remove();}

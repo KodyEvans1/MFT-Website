@@ -310,7 +310,7 @@ write(path.join(DIST,'404.html'), `<!doctype html><html lang="en"><head><meta ch
 
 const headers = `${INDEXING ? '' : '/*\n  X-Robots-Tag: noindex, nofollow\n'}/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; img-src 'self' https://images.squarespace-cdn.com data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self' https://ops.mft.care https://marriagefamilytherapy.clientsecure.me\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
 write(path.join(DIST,'_headers'), headers);
-write(path.join(DIST,'_redirects'), `# Sonia profile migration; unrelated mappings remain pending.\n/gary-ashley /team/ 301\n/gary-ashley/ /team/ 301\n/new-page-47 /sonia-hassan-bio/ 301\n/new-page-47/ /sonia-hassan-bio/ 301\n`);
+write(path.join(DIST,'_redirects'), `# Sonia profile migration; unrelated mappings remain pending.\n/new-page-47 /sonia-hassan-bio/ 301\n/new-page-47/ /sonia-hassan-bio/ 301\n`);
 write(path.join(DIST,'redirects-pending-review.txt'), `# Do not activate without explicit approval and Search Console validation.\n# /home-1 / 301\n# /new-page /individual-therapy 301\n# /new-page-1 /premarital-counseling 301\n# /new-page-2 /couples-retreat 301\n# /new-page-4 /online-therapy-oak-harbor-wa 301\n`);
 
 const backlog = ['Bellingham','Mount Vernon','Oak Harbor','Everett','Lynnwood','Olympia','Tacoma','Port Orchard','Port Angeles','Forks','Sequim','Port Townsend','Walla Walla','Pullman','Ellensburg','Moses Lake','Longview','Centralia','Aberdeen','Battle Ground','Camas'];

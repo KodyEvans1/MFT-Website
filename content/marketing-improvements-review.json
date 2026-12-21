@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "contentRevision": "2f1bb68545be82836c1af3dfaae72b52499eb6ce879a42bad70e681aa74f83d4",
+  "contentRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner (Kody Evans)",
-      "reviewedRevision": "2f1bb68545be82836c1af3dfaae72b52499eb6ce879a42bad70e681aa74f83d4",
+      "reviewedRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
       "evidence": "Owner explicitly approved deployment of the December 21 draft containing the standardized biographies, and requested the pattern be used across the website. Factual scope, credentials, service selection and existing clinical guidance remain the basis; no independent clinical review or new treatment effectiveness claim is asserted."
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner (Kody Evans)",
-      "reviewedRevision": "2f1bb68545be82836c1af3dfaae72b52499eb6ce879a42bad70e681aa74f83d4",
-      "evidence": "Owner requested two direct new/returning scheduling paths site-wide and removal of Gary; authorized publication and requested roster layouts that support odd clinician counts. SimplePractice service codes, data collection policy and campaigns unchanged."
+      "reviewedRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
+      "evidence": "Owner requested two direct new/returning scheduling paths site-wide and removal of Gary; authorized publication and requested roster layouts that support odd clinician counts. SimplePractice service codes, data collection policy and campaigns unchanged. On December 21 the owner clarified that the former Gary URL should not redirect; only the two redirect rules were removed."
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner (Kody Evans)",
-      "reviewedRevision": "2f1bb68545be82836c1af3dfaae72b52499eb6ce879a42bad70e681aa74f83d4",
-      "evidence": "Owner explicitly instructed: deploy it; standardize this across the website. Release subject to build, security and scheduling verification."
+      "reviewedRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
+      "evidence": "Owner explicitly instructed: deploy it; standardize this across the website. Release subject to build, security and scheduling verification. The owner subsequently confirmed full removal with no redirect."
     }
   }
 }

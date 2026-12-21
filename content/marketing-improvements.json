@@ -12,13 +12,9 @@
       "secondaryHref": "#optional-consultations",
       "note": "You may request your initial individual evaluation directly. Both consultations are optional and are not therapy sessions or diagnostic evaluations. Appointment requests are subject to confirmation.",
       "location": "We serve eligible Tri-Cities clients online. Our physical office is in Woodinville, Washington; we do not have a Tri-Cities branch office. Telehealth depends on clinician availability, clinical fit, and your physical location at the time of the appointment.",
-      "profileKeys": ["gary", "sonia"]
-    },
-    "gary-ashley": {
-      "kind": "clinician",
-      "clinician": "gary",
-      "primary": "Request an Online Appointment With Gary",
-      "summary": "Explore Gary's approach and request an online individual appointment. Telehealth availability and suitability are confirmed as part of the scheduling process."
+      "profileKeys": [
+        "sonia"
+      ]
     },
     "sonia-hassan-bio": {
       "kind": "clinician",

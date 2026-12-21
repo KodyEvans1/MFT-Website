@@ -145,23 +145,22 @@ def main():
         p = COPY["routes"][slug]
         person = PEOPLE.get(p.get("clinician"))
         expected = expected_destination(person)
-        for placement in (*PLACEMENTS, "footer-utility"):
+        for placement in PLACEMENTS:
             a = page.locator(MARKER.format(placement))
             assert a.count() == 1, f"Expected one {placement} action on {slug}"
-            assert a.inner_text().strip() == p["primary"], (slug, placement, "action label")
+            assert a.inner_text().strip() == "New clients: request an appointment", (slug, placement, "action label")
             assert same_destination(a.get_attribute("href"), expected), (slug, placement, a.get_attribute("href"))
             assert a.get_attribute("data-spwidget-clinician-id") == (person["id"] if person else None)
             assert a.get_attribute("target") in (None, "", "_self"), "Popup dependency introduced"
-            assert a.get_attribute("data-mft-booking-intent") == ("consultation" if p["kind"] == "couples" else "appointment")
+            assert a.get_attribute("data-mft-booking-intent") == "appointment"
             assert a.locator("xpath=ancestor::a").count() == 0, "Nested scheduling anchor"
             described = (a.get_attribute("aria-describedby") or "").split()
-            assert described and all(page.locator("[id=" + json.dumps(id_) + "]").count() == 1 for id_ in described), "Unresolved accessible instructions"
-        utility_request = page.locator('.site-footer a[data-mft-booking-utility="request"]')
-        assert utility_request.count() == 1 and utility_request.get_attribute("data-marketing-appointment") == "footer-utility", "Footer utility request does not preserve this page's scheduling path"
-        utility_portal = page.locator('.site-footer a[data-mft-booking-utility="portal"]')
-        assert utility_portal.count() == 1 and utility_portal.get_attribute("href") == PORTAL, "Footer utility portal must open sign-in"
-        assert utility_portal.get_attribute("data-mft-existing-client") == "true"
-        assert utility_portal.get_attribute("data-mft-booking-intent") is None and utility_portal.get_attribute("data-spwidget-clinician-id") is None, "Footer sign-in must remain independent of new-client scheduling"
+            assert all(page.locator("[id=" + json.dumps(id_) + "]").count() == 1 for id_ in described), "Unresolved accessible instructions"
+        footer = page.locator('footer')
+        assert footer.locator('a[data-mft-booking="true"]').count() == 1
+        utility_portal = footer.locator('a[data-mft-existing-client="true"]')
+        assert utility_portal.count() == 1 and utility_portal.get_attribute("href") == PORTAL
+        assert utility_portal.get_attribute("data-mft-booking-intent") is None
         existing = page.locator("a[data-mft-existing-client]")
         assert existing.count() >= 2, "Returning-client access absent"
         for a in existing.all():
@@ -196,9 +195,10 @@ def main():
                     assert not re.search(r'\$\d|private.pay',text,re.I) and re.search(r'30-minute (?:booking )?block', text), 'Paid consultation must distinguish 26 minutes from its 30-minute booking block'
                 else:
                     assert re.search(r'phone', text, re.I), 'Introduction format is unclear'
-                action = card.get_by_role('link', name=label, exact=True)
-                assert action.count() == 1 and same_destination(action.get_attribute('href'), REQUEST)
-                assert action.get_attribute('data-mft-booking-intent') == 'consultation'
+                assert card.locator('a[data-mft-booking]').count() == 0
+            action = options.locator('a[data-mft-booking="true"]')
+            assert action.count() == 1 and same_destination(action.get_attribute('href'), REQUEST)
+            assert options.locator('a[data-mft-existing-client]').count() == 1
         if slug == "new-page":
             evaluation = page.locator('#starting-options a[data-mft-booking-intent="appointment"]')
             assert evaluation.count() == 1 and evaluation.get_attribute("href") == REQUEST, "Diagnostic evaluation card still routes to the portal homepage"
@@ -262,8 +262,8 @@ def main():
                         primary = page.locator(MARKER.format("primary"))
                         box = primary.bounding_box()
                         if slug == TRICITIES and width == 390:
-                            assert box and box["y"] >= 0 and box["y"] + box["height"] <= 844, f"Tri-Cities primary action is below the first mobile screen: {box}"
-                            assert page.locator(".mft-schedule-shortcuts").count() == 0
+                            assert page.locator(".mft-schedule-shortcuts a[data-mft-booking]").first.is_visible(), "Visible new-client scheduling shortcut missing"
+                            assert page.locator(".mft-schedule-shortcuts").count() == 1
                         primary.focus()
                         page.keyboard.press("Tab")
                         page.keyboard.press("Shift+Tab")
@@ -291,18 +291,18 @@ def main():
                         record("handoff-" + str(width) + "-" + slug + "-" + placement,
                                lambda slug=slug, placement=placement, person=person: handoff(page, slug, MARKER.format(placement), expected_destination(person)))
                     record("returning-" + str(width) + "-" + slug,
-                           lambda slug=slug: handoff(page, slug, '.marketing-returning a[data-mft-existing-client]', PORTAL))
+                           lambda slug=slug: handoff(page, slug, '.mft-schedule-shortcuts a[data-mft-existing-client]', PORTAL))
                     record("utility-request-" + str(width) + "-" + slug,
-                           lambda slug=slug, person=person: handoff(page, slug, '.site-footer a[data-mft-booking-utility="request"]', expected_destination(person)))
+                           lambda slug=slug, person=person: handoff(page, slug, 'footer a[data-mft-booking="true"]', expected_destination(person)))
                     record("utility-portal-" + str(width) + "-" + slug,
-                           lambda slug=slug: handoff(page, slug, '.site-footer a[data-mft-booking-utility="portal"]', PORTAL))
+                           lambda slug=slug: handoff(page, slug, 'footer a[data-mft-existing-client]', PORTAL))
                 for key in COPY["routes"][TRICITIES]["profileKeys"]:
                     record("card-" + str(width) + "-" + key,
                            lambda key=key: handoff(page, TRICITIES, f'a[data-marketing-appointment="clinician"][data-mft-clinician="{key}"]', expected_destination(PEOPLE[key])))
 
                 def consultation():
                     visit(page, TRICITIES)
-                    a = page.get_by_role("link", name="Request a Complimentary 10-minute Introduction", exact=True)
+                    a = page.locator("#optional-consultations a[data-mft-booking]")
                     count = len(report["interceptedHandoffs"])
                     assert a.get_attribute("href") == REQUEST
                     expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)

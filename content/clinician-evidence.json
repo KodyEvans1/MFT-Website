@@ -68,26 +68,6 @@
       "multiApproachDescription": true
     },
     {
-      "slug": "gary-ashley",
-      "sourceUrl": "https://www.mft.care/gary-ashley",
-      "sourceSection": "My Approach; Working With Couples; Approaches",
-      "checkedOn": "2026-10-02",
-      "approaches": [
-        "person-centered-therapy",
-        "strengths-based-therapy",
-        "cognitive-behavioral-therapy-cbt",
-        "motivational-interviewing",
-        "gottman-method-couples-therapy"
-      ],
-      "populations": [
-        "children",
-        "teens",
-        "adults",
-        "couples"
-      ],
-      "multiApproachDescription": true
-    },
-    {
       "slug": "sonia-hassan-bio",
       "canonicalUrl": "https://www.mft.care/sonia-hassan-bio/",
       "sourceUrl": "https://www.mft.care/sonia-hassan-bio",

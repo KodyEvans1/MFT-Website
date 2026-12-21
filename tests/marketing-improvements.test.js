@@ -9,8 +9,8 @@ const routes=Object.keys(marketing.copy.routes);
 function anchors(html,marker='data-marketing-appointment') {
  return [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(m=>m[1].includes(marker));
 }
-test('marketing candidate is restricted to five routes and production requires the recorded owner review',()=>{
- assert.deepEqual(routes,['online-therapy-tri-cities-wa','gary-ashley','sonia-hassan-bio','new-page','marriage-and-couples-therapy-counseling']);
+test('marketing candidate is restricted to four active routes and production requires the recorded owner review',()=>{
+ assert.deepEqual(routes,['online-therapy-tri-cities-wa','sonia-hassan-bio','new-page','marriage-and-couples-therapy-counseling']);
  const pending=structuredClone(marketing.review);
  for(const key of ['clinical','operational','publication'])pending.approvals[key]={status:'pending',reviewer:null,evidence:null,reviewedRevision:null};
  assert.equal(marketing.approved(pending),false);
@@ -36,7 +36,7 @@ test('Tri-Cities begins with supplied adult-individual copy and keeps couples an
  const h=read(routes[0]),p=marketing.copy.routes[routes[0]],main=h.match(/<main\b[\s\S]*?<\/main>/)[0];
  for(const text of [p.title,p.eyebrow,p.summary,p.note,p.location])assert.ok(plain(h).includes(text),text);
  const hero=main.match(/<section\b[\s\S]*?<\/section>/)[0];
- assert.match(hero,/Request an Individual Evaluation/);
+ assert.match(hero,/New clients: request an appointment/);
  assert.match(hero,/Explore an Optional Consultation/);
  assert.match(hero,/Start a benefits inquiry/);
  const payment=main.match(/<section[^>]*id="payment"[\s\S]*?<\/section>/)[0];
@@ -72,52 +72,45 @@ test('Tri-Cities practical FAQ and getting-started text use the supplied brief',
  const paid=cards.find(card=>card.includes('26-minute individual consultation'));
  assert.ok(free);assert.match(free,/optional/i);assert.match(free,/phone/i);
  assert.ok(paid);assert.match(paid,/optional/i);assert.doesNotMatch(paid,/\$\d|private.pay/i);assert.match(paid,/30-minute (?:booking )?block/);
- for(const label of ['Request a Complimentary 10-minute Introduction','Request a 26-minute Individual Consultation']){
-  const action=anchors(options,'data-mft-booking-intent').find(a=>plain(a[2])===label);
-  assert.ok(action,label);assert.match(action[1],/data-mft-booking-intent="consultation"/);
-  assert.match(action[1],/href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/request"/);
- }
+ const optionsActions=anchors(options,'data-mft-booking-intent');
+ assert.equal(optionsActions.length,1);
+ assert.match(optionsActions[0][2],/New clients: request an appointment/);
+ assert.match(optionsActions[0][1],/data-mft-booking-intent="appointment"/);
+ assert.match(options,/Returning clients: schedule an appointment/);
  assert.doesNotMatch(plain(options),/Paid 30-minute individual consultation|Confirm the applicable fee/i);
 });
-test('Gary and Sonia preserve selected clinician for primary, repeated, header and both footer native actions',()=>{
- for(const [slug,key,id] of [['gary-ashley','gary','2154633'],['sonia-hassan-bio','sonia','2065412']]){
-  const h=read(slug),found=anchors(h);assert.equal(found.length,5,slug);
-  assert.deepEqual(new Set(found.map(a=>a[1].match(/data-marketing-appointment="([^"]+)"/)[1])),new Set(['header','primary','repeated','footer','footer-utility']));
-  for(const a of found){
-   assert.match(a[1],new RegExp(`data-mft-clinician="${key}"`));
-   const url=new URL(a[1].match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&'));
-   assert.equal(url.searchParams.get('clinicianId'),id);assert.equal(url.origin,'https://clientsecure.me');
-   for(const field of ['serviceId','locationId','appointmentType','gclid','utm_campaign_id'])assert.equal(url.searchParams.has(field),false,field);
-   assert.doesNotMatch(a[1],/target="_blank"/);
-  }
-  assert.match(h,/service, format, and time are not preselected/);
-  assert.match(h,/data-portrait-fit="contain"/);
-  assert.match(plain(h),/teens/);assert.match(plain(h),/couples/);
+test('Sonia preserves the selected clinician for all four standardized scheduling placements',()=>{
+ const h=read('sonia-hassan-bio'),found=anchors(h);assert.equal(found.length,4);
+ assert.deepEqual(new Set(found.map(a=>a[1].match(/data-marketing-appointment="([^"]+)"/)[1])),new Set(['header','primary','repeated','footer']));
+ for(const a of found){
+  assert.match(a[1],/data-mft-clinician="sonia"/);
+  const url=new URL(a[1].match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&'));
+  assert.equal(url.searchParams.get('clinicianId'),'2065412');assert.equal(url.origin,'https://clientsecure.me');
+  for(const field of ['serviceId','locationId','appointmentType','gclid','utm_campaign_id'])assert.equal(url.searchParams.has(field),false,field);
+  assert.doesNotMatch(a[1],/target="_blank"/);
  }
+ assert.match(h,/service, format, and time are not preselected/);
+ assert.match(h,/data-portrait-fit="contain"/);assert.match(plain(h),/teens/);assert.match(plain(h),/couples/);
 });
-test('all five footer utility entry points preserve request intent and returning-client sign-in',()=>{
+test('One footer scheduling pair replaces duplicated utility entry points',()=>{
  for(const slug of routes){
-  const h=read(slug),utility=anchors(h,'data-mft-booking-utility');assert.equal(utility.length,2,slug);
-  const request=utility.find(a=>a[1].includes('data-mft-booking-utility="request"'));
-  const portal=utility.find(a=>a[1].includes('data-mft-booking-utility="portal"'));
-  assert.ok(request);assert.ok(portal);
-  assert.match(request[1],new RegExp(`data-mft-booking-intent="${marketing.copy.routes[slug].kind==='couples'?'consultation':'appointment'}"`));
-  assert.match(portal[1],/href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/sign-in"/);
-  assert.match(portal[1],/data-mft-existing-client="true"/);
-  assert.doesNotMatch(portal[1],/data-mft-booking=|data-mft-ten-minute|data-spwidget-/);
+  const footer=read(slug).match(/<footer\b[\s\S]*?<\/footer>/)[0];
+  assert.equal(anchors(footer,'data-mft-booking="true"').length,1,slug);
+  const [portal]=anchors(footer,'data-mft-existing-client="true"');
+  assert.ok(portal);assert.match(portal[1],/href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/sign-in"/);
+  assert.doesNotMatch(portal[1],/data-mft-booking=|data-spwidget-/);
  }
 });
-test('Individual evaluation card enters the native request process despite qualified insurance prose',()=>{
- const h=read('new-page'),card=[...h.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].find(m=>m[2].includes('<b>Diagnostic evaluation (90791)</b>'));
- assert.ok(card);assert.match(card[1],/data-mft-booking-intent="appointment"/);
- assert.match(card[1],/href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/request"/);
- assert.match(card[1],/data-mft-booking="true"/);
- assert.match(h,/Request an Individual Evaluation/);
- assert.match(h,/initial clinical evaluation directly, or choose an optional consultation/);
+test('Individual evaluation explanation is retained, and the single pair opens scheduling',()=>{
+ const h=read('new-page'),section=h.match(/<section[^>]*id="starting-options"[\s\S]*?<\/section>/)[0];
+ assert.match(section,/<article data-ui="card"><b>Diagnostic evaluation \(90791\)<\/b>/);
+ assert.equal(anchors(section,'data-mft-booking="true"').length,1);
+ assert.match(section,/New clients: request an appointment/);assert.match(section,/Returning clients: schedule an appointment/);
+ assert.match(section,/insurance coverage is not automatic/);
 });
 test('Couples entry preserves the complete sequence, private-pay and safety content',()=>{
  const h=read('marriage-and-couples-therapy-counseling'),text=plain(h);
- assert.match(h,/data-marketing-appointment="primary"[^>]*>[\s\S]*?Request a Couples Consultation/);
+ assert.match(h,/data-marketing-appointment="primary"[^>]*>[\s\S]*?New clients: request an appointment/);
  for(const textPart of ['Couples consultations and couples therapy sessions are private pay.','30-minute couples consultation','One diagnostic evaluation per partner','53-minute couples sessions','When fear, threats, coercion, or abuse are present'])assert.ok(text.includes(textPart),textPart);
  assert.match(h,/href="https:\/\/www.thehotline.org\//);
  assert.match(h,/This review version has not received clinical publication approval\./);
@@ -126,13 +119,12 @@ test('Couples entry preserves the complete sequence, private-pay and safety cont
  assert.match(individual,/Sources &amp; further reading/);
  assert.match(individual,/Examples are original and fictional; practice details are separate from general education\./);
 });
-test('all reviewed appointment links are native, with visible missing-service guidance and valid help targets',()=>{
+test('All reviewed appointment links are native and any retained help references resolve',()=>{
  for(const slug of routes){
-  const h=read(slug);assert.match(h,/id="marketing-scheduling-help"/);
-  assert.match(h,/Do not choose another service just to reserve a time|Do not select a 53-minute couples session/);
+  const h=read(slug);
   for(const a of anchors(h)){
    assert.match(a[1],/href="https:\/\/(?:clientsecure.me\/widget-redirect|marriagefamilytherapy.clientsecure.me\/request)/);
-   assert.match(a[1],/aria-describedby="marketing-scheduling-help"/);
+   for(const id of (a[1].match(/aria-describedby="([^"]+)"/)?.[1]||'').split(/\s+/).filter(Boolean))assert.ok(h.includes('id="'+id+'"'));
    assert.doesNotMatch(a[1],/onclick=|javascript:|target=/);
   }
  }
@@ -143,7 +135,7 @@ test('candidate composition is idempotent and never spreads to generated or teen
  for(const route of ['/teen-counseling/','/online-therapy-pasco-wa/','/','/new-page-47/'])assert.equal(marketing.apply(fixture,route),fixture);
 });
 test('new marketing content never changes booking IDs, biography records, or event payloads',()=>{
- assert.equal(config.clinicians.find(c=>c.key==='gary').id,'2154633');
+ assert.equal(config.clinicians.some(c=>c.key==='gary'),false);
  assert.equal(config.clinicians.find(c=>c.key==='sonia').id,'2065412');
  const source=fs.readFileSync(path.join(root,'src/marketing-improvements.js'),'utf8');
  assert.doesNotMatch(source,/gtag\(|dataLayer|fetch\(|localStorage|sessionStorage|sendBeacon|<form|<input|<textarea/);

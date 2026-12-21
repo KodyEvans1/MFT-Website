@@ -18,7 +18,6 @@ const images = {
   kody: 'https://images.squarespace-cdn.com/content/v1/65b78566ba645b4f0f011c30/ed7383ec-060e-4649-93bb-7e71fcea4a21/Kody%2B026FINAL.jpg?format=1000w',
   taylor: 'https://images.squarespace-cdn.com/content/v1/65b78566ba645b4f0f011c30/83275db3-920a-42f3-9c8e-618474a34b52/Screenshot%2B2026-05-19%2B131341.png?format=1000w',
   emily: 'https://images.squarespace-cdn.com/content/v1/65b78566ba645b4f0f011c30/832941fe-27a3-4b13-97d9-720a96c1bed2/share_11d04f47-8070-419a-8260-d34a52f6984e.jpg?format=1000w',
-  gary: 'https://images.squarespace-cdn.com/content/v1/65b78566ba645b4f0f011c30/b81f7500-fa68-425b-b2a9-8b0029f1fc04/Gary%2BAshley%2BNew.png?format=1000w',
   sonia: 'https://images.squarespace-cdn.com/content/v1/65b78566ba645b4f0f011c30/adfbbf96-f0ab-49ce-9f82-3c3a2906adc0/sonia.jpg?format=1000w'
 };
 
@@ -45,7 +44,6 @@ const clinicianData = [
   ['Kody Evans','kody-evans-bio','Licensed Marriage & Family Therapist; Founder & Clinical Director','Adults, individuals, couples, and families','Couples and relationship issues; Marriage counseling; ADHD; Anxiety; Depression; Family conflict; Parenting; Life transitions; Men’s issues; Self-esteem; Stress; Divorce and discernment','Kody works with adults, couples, and families who want to understand recurring patterns and make thoughtful, practical changes.',images.kody],
   ['Dr. Taylor Nolan','dr-nolan','Ph.D.; LMHC (WA); LCPC (MT); Certified Sexologist','Adults, individuals, couples, and partners','Relationship issues; Intimacy and sex therapy; Anxiety; Life transitions; Self-esteem; Identity exploration; Body image; Grief and loss; Stress; Personal growth','Taylor supports individuals and partners through a collaborative, person-centered approach focused on relationships, life challenges, and personal growth.',images.taylor],
   ['Emily Johnsrud','emily-johnsrud-bio','Licensed Marriage and Family Therapist Associate (LMFTA)','Children 6+, teens, adults, couples, and families','Anxiety; Depression; Relationship challenges; Life transitions; Trauma; Grief; Emotional regulation; Family stress','Emily works with children ages 6+, teens, adults, couples, and families navigating emotional, relational, and life-transition concerns.',images.emily],
-  ['Gary Ashley','gary-ashley','Licensed Mental Health Counselor Associate (LMHCA)','Children, teens, adults, individuals, and couples','Anxiety; Depression; Trauma and PTSD; Grief and loss; Relationship issues; Divorce; Life transitions; Self-esteem; Stress; Men’s issues','Gary supports children, teens, adults, and couples with person-centered, strengths-based, cognitive behavioral, motivational, and Gottman-informed approaches.',images.gary],
   ['Sonia Hassan','sonia-hassan-bio','Licensed Social Work Associate Independent Clinical (LSWAIC)','Teens, adults, elder adults, and couples','Anxiety; Depression; Trauma; Grief and loss; Relationship challenges; Caregiver stress; Life transitions; Chronic pain; Stress management; Emotional regulation; Self-esteem; Communication challenges; Emotional adjustment; Women’s counseling','Sonia supports teens, adults, elder adults, and couples navigating anxiety, depression, trauma, grief, chronic pain, caregiver stress, relationship challenges, emotional regulation, and life transitions.',images.sonia]
 ];
 
@@ -132,6 +130,7 @@ const locations = locationData.map(([name,slug,area,summary,status,index=true]) 
 }));
 
 const resourceData = [
+  ['Scheduling, Account and Consent','scheduling-details','Optional reference information about appointments, accounts, consent and the care process.','Read the detailed scheduling guide when you need it.'],
   ['How to Start Therapy','how-to-start-therapy','A clear first step can make beginning therapy feel more manageable.','Review services and clinicians, use the secure appointment pathway, and verify benefits when relevant.'],
   ['How to Choose a Therapist','how-to-choose-a-therapist','Fit includes more than a list of specialties.','Consider population served, approach, communication style, format, availability, benefits, and what you hope will change.'],
   ['Online or In Person Therapy','online-vs-in-person-therapy','Choose the format that supports appropriate, consistent care.','M.F.T. offers an office in Woodinville and secure online options for eligible clients located in Washington.'],
@@ -311,7 +310,7 @@ write(path.join(DIST,'404.html'), `<!doctype html><html lang="en"><head><meta ch
 
 const headers = `${INDEXING ? '' : '/*\n  X-Robots-Tag: noindex, nofollow\n'}/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; img-src 'self' https://images.squarespace-cdn.com data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self' https://ops.mft.care https://marriagefamilytherapy.clientsecure.me\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`;
 write(path.join(DIST,'_headers'), headers);
-write(path.join(DIST,'_redirects'), `# Sonia profile migration; unrelated mappings remain pending.\n/new-page-47 /sonia-hassan-bio/ 301\n/new-page-47/ /sonia-hassan-bio/ 301\n`);
+write(path.join(DIST,'_redirects'), `# Sonia profile migration; unrelated mappings remain pending.\n/gary-ashley /team/ 301\n/gary-ashley/ /team/ 301\n/new-page-47 /sonia-hassan-bio/ 301\n/new-page-47/ /sonia-hassan-bio/ 301\n`);
 write(path.join(DIST,'redirects-pending-review.txt'), `# Do not activate without explicit approval and Search Console validation.\n# /home-1 / 301\n# /new-page /individual-therapy 301\n# /new-page-1 /premarital-counseling 301\n# /new-page-2 /couples-retreat 301\n# /new-page-4 /online-therapy-oak-harbor-wa 301\n`);
 
 const backlog = ['Bellingham','Mount Vernon','Oak Harbor','Everett','Lynnwood','Olympia','Tacoma','Port Orchard','Port Angeles','Forks','Sequim','Port Townsend','Walla Walla','Pullman','Ellensburg','Moses Lake','Longview','Centralia','Aberdeen','Battle Ground','Camas'];

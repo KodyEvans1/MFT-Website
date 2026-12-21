@@ -7,12 +7,6 @@
   "loaderUrl": "https://widget-cdn.simplepractice.com/assets/integration-1.0.js",
   "clinicians": [
     {
-      "key": "gary",
-      "name": "Gary Ashley",
-      "slug": "gary-ashley",
-      "id": "2154633"
-    },
-    {
       "key": "kody",
       "name": "Kody Evans",
       "slug": "kody-evans-bio",

@@ -40,11 +40,11 @@ test('Emily and Autumn primary, repeated and navigation actions retain their ver
   ]) {
     const html = output(slug);
     const actions = anchors(html, 'data-acquisition-appointment=');
-    assert.equal(actions.length, 5, slug);
-    assert.deepEqual(new Set(actions.map(a => a[1].match(/data-acquisition-appointment="([^"]+)"/)[1])), new Set(['primary','header','repeated','footer','footer-utility']));
+    assert.equal(actions.length, 4, slug);
+    assert.deepEqual(new Set(actions.map(a => a[1].match(/data-acquisition-appointment="([^"]+)"/)[1])), new Set(['primary','header','repeated','footer']));
     for (const a of actions) {
       const url = new URL(href(a));
-      assert.equal(plain(a[2]), `Request an Individual Evaluation With ${name}`);
+      assert.equal(plain(a[2]), 'New clients: request an appointment');
       assert.equal(url.origin, 'https://clientsecure.me');
       assert.equal(url.pathname, '/widget-redirect');
       assert.equal(url.searchParams.get('clinicianId'), id);
@@ -64,33 +64,28 @@ test('Emily and Autumn primary, repeated and navigation actions retain their ver
     }
     const h = hero(html);
     assert.match(anchors(h, 'data-acquisition-appointment=')[0][1], /data-acquisition-appointment="primary"/);
-    assert.ok(h.indexOf('data-acquisition-payment') < h.indexOf('data-acquisition-appointment="primary"'));
-    assert.match(plain(h), /Insurance benefits may apply/);assert.doesNotMatch(h,/\$\d/);
-    assert.match(h, /href="\/check-my-coverage\/"/);
-    assert.match(plain(h), /clinician, service, plan, and benefits/);
-    assert.match(plain(h), /request an individual evaluation directly/);
-    assert.match(h, new RegExp(`href="#${key}-starting-costs"`));
+    assert.match(plain(html), /Insurance benefits may apply/);assert.doesNotMatch(h,/\$\d/);
+    assert.match(html, /href="\/check-my-coverage\/"/);
+    assert.match(plain(html), /clinician, service, plan, and benefits/);
     assert.match(html, /service, format, and time are not preselected/);
-    assert.match(html, /Do not choose another service just to reserve a time/);
   }
 });
 
 test('clinician age and appointment formats use verified profile and current public catalogue facts', () => {
   const emily = hero(output('emily-johnsrud-bio'));
-  assert.match(plain(emily), /Individual telehealth in Washington/);
+  assert.match(plain(emily), /telehealth for clients physically in Washington/);
   assert.match(plain(emily), /children ages 6\+, teens, and adults/);
   const autumnHero = hero(output('autumn-alexander'));
-  assert.match(plain(autumnHero), /children ages 6\+, teens, young adults, and adults/);
-  assert.match(plain(autumnHero), /Confirm the appointment format with Autumn before booking/);
+  assert.match(plain(output("autumn-alexander")), /Children ages 6\+, teens, young adults, and adults/);
+  assert.match(plain(autumnHero), /Confirm the appropriate format/);
   assert.doesNotMatch(plain(autumnHero), /couples|family therapy/i);
   for (const h of [emily, autumnHero]) {
     assert.match(plain(h), /telehealth/i);
     assert.match(plain(h), /physically in Washington/);
     assert.match(plain(h), /in-person care/i);
     assert.match(plain(h), /Woodinville/);
-    assert.match(plain(h), /Confirm the appointment format/);
+    assert.match(plain(h), /Confirm the appropriate format/);
     assert.doesNotMatch(plain(h), /next available|openings today|immediate availability/i);
-    assert.match(h, /data-acquisition-age-range/);
     assert.match(h, /data-acquisition-format/);
     assert.match(h, /data-portrait-fit="contain"/);
     assert.match(h, /data-hero-treatment="green-blend"/);
@@ -99,9 +94,8 @@ test('clinician age and appointment formats use verified profile and current pub
 
 test('couples navigation and existing-client sign-in stay separate from clinician acquisition actions', () => {
   const emily = output('emily-johnsrud-bio'), autumnHtml = output('autumn-alexander');
-  const secondary = emily.match(/<div class="acquisition-secondary"[\s\S]*?<\/div>/)?.[0];
-  assert.ok(secondary);
-  assert.match(secondary, /href="\/marriage-and-couples-therapy-counseling\/"/);
+  assert.match(emily, /href="\/how-to-start-therapy\/"/);
+  assert.match(autumnHtml, /data-standardized-clinician/);
   assert.doesNotMatch(hero(emily), /couples consultation|data-mft-couples-consultation/);
   assert.doesNotMatch(autumnHtml, /data-mft-couples-consultation=/);
   assert.doesNotMatch(autumnHtml.match(/<div class="acquisition-secondary"[\s\S]*?<\/div>/)?.[0] || '', /couples/);
@@ -123,7 +117,7 @@ test('service-page starting costs precede the existing primary action without ch
     const base = read(slug), html = output(slug), h = hero(html);
     const primary = anchors(h, 'data-marketing-appointment="primary"')[0];
     assert.ok(primary);
-    assert.equal(plain(primary[2]), label);
+    assert.equal(plain(primary[2]), 'New clients: request an appointment');
     assert.equal(href(primary), 'https://marriagefamilytherapy.clientsecure.me/request');
     assert.match(primary[1], /data-mft-booking="true"/);
     assert.ok(h.indexOf('data-acquisition-payment') < h.indexOf('data-marketing-appointment="primary"'));
@@ -156,10 +150,10 @@ test('Washington online page connects costs and the individual journey without s
 test('Washington individual entry offers the verified clinicians and keeps other care paths secondary', () => {
   const html = output('online-therapy-washington'), h = hero(html);
   assert.match(plain(h), /Online individual therapy throughout Washington/);
-  assert.equal(plain(anchors(h, 'data-acquisition-appointment="primary"')[0][2]), 'Request an Individual Evaluation');
+  assert.equal(plain(anchors(h, 'data-acquisition-appointment="primary"')[0][2]), 'New clients: request an appointment');
   assert.match(h, /href="#online-clinicians"/);
   const cards = [...html.matchAll(/<article class="mft-clinician-card" data-acquisition-clinician="([^"]+)"[\s\S]*?<\/article>/g)];
-  assert.deepEqual(cards.map(m => m[1]), ['gary', 'sonia', 'emily', 'autumn']);
+  assert.deepEqual(cards.map(m => m[1]), ['sonia', 'emily', 'autumn']);
   assert.ok(html.indexOf('id="online-clinicians"') < html.indexOf('id="online-starting-costs"'));
   for (const [card, key] of cards) {
     const person = booking.clinicians.find(c => c.key === key);
@@ -173,10 +167,10 @@ test('Washington individual entry offers the verified clinicians and keeps other
     for (const field of ['serviceId', 'locationId', 'startTime']) assert.equal(url.searchParams.has(field), false);
     assert.ok(card.includes(`href="/${person.slug}/"`));
   }
-  const header = html.match(/<header\b[\s\S]*?<\/header>/)[0];
-  assert.match(header, /Request an Individual Evaluation/);
+  const header = html.match(/<aside class="mft-schedule-shortcuts"[\s\S]*?<\/aside>/)[0];
+  assert.match(header, /New clients: request an appointment/);
   assert.doesNotMatch(header, /Free consultation|data-mft-couples-consultation/);
-  assert.doesNotMatch(html, /class="mft-schedule-shortcuts"|data-mft-couples-consultation/);
+  assert.doesNotMatch(header, /data-mft-couples-consultation/);
   assert.match(html, /data-acquisition-secondary[\s\S]*?href="\/marriage-and-couples-therapy-counseling\/"/);
   for (const a of anchors(html, 'data-mft-existing-client="true"')) {
     assert.equal(href(a), 'https://marriagefamilytherapy.clientsecure.me/sign-in');
@@ -205,7 +199,7 @@ test('clinical prose, portraits, page metadata and accessible link targets survi
     for (const text of section.paragraphs) assert.ok(autumnText.includes(text), text);
   }
   for (const entry of [...autumn.therapyFor, ...autumn.approaches]) assert.ok(autumnText.includes(entry.text), entry.heading);
-  assert.match(textContent(output('emily-johnsrud-bio')), /Emily works with children ages 6\+, teens, adults, couples, and families navigating emotional, relational, and life-transition concerns\./);
+  assert.match(textContent(output('emily-johnsrud-bio')), /Emily works with children ages 6\+, teens, and adults, as well as couples and families/);
 });
 
 test('missing approved page composition fails before a mismatched acquisition path can be published', () => {

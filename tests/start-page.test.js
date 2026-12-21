@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {applyPlaudEdits,startMain,SCHEDULE,BENEFITS,QUESTION,MR_ACCESS} = require('../src/start-page');
+const {applyPlaudEdits,startMain,schedulingDetailsMain,SCHEDULE,BENEFITS,QUESTION,MR_ACCESS} = require('../src/start-page');
 const {decorateHtml,config} = require('../src/booking-build');
 const fixture = '<html><head><title>How to Start Therapy</title></head><body><header>original brand and navigation</header><main id="main"><nav class="breadcrumbs">old trail</nav><section>Use secure practice workflows</section><section class="section final-cta reveal">repeated close</section></main><footer>original footer</footer></body></html>';
 const read = slug => fs.readFileSync(path.join(__dirname,'../dist',slug,'index.html'),'utf8');
@@ -25,13 +25,13 @@ test('Plaud: no other resource or editorial article is redesigned',()=>{
  for(const route of ['/how-to-choose-a-therapist/','/person-centered-therapy/','/team/','/online-therapy-bothell-wa/']) assert.equal(applyPlaudEdits(fixture,route),fixture);
 });
 test('Plaud: three steps use the requested language and actual links',()=>{
- const html=startMain();
+ const html=schedulingDetailsMain();
  assert.match(html,/Clarify what you are looking for/);assert.match(html,/Review clinician information/);assert.match(html,/<h3>Schedule<\/h3>/);
  assert.equal((html.match(/class="start-number"/g)||[]).length,3);
  assert.match(html,/href="\/services\/"/);assert.match(html,/href="\/team\/"/);
 });
 test('Plaud: benefits and questions are email links, never public intake forms',()=>{
- const html=startMain(); assert.ok(html.includes('href="'+BENEFITS+'"'));assert.ok(html.includes('href="'+QUESTION+'"'));
+ const html=schedulingDetailsMain(); assert.ok(html.includes('href="'+BENEFITS+'"'));assert.ok(html.includes('href="'+QUESTION+'"'));
  assert.doesNotMatch(html,/<form\b|<input\b|<textarea\b|mailto:support@mftcare/i);
  const inquiry=html.match(/<div class="start-benefits" data-benefits-inquiry>[\s\S]*?<\/div>/)?.[0];
  assert.ok(inquiry,'The benefits inquiry must explain its email-first workflow');
@@ -43,14 +43,14 @@ test('Plaud: benefits and questions are email links, never public intake forms',
 test('Plaud: starting-care scheduling uses the native request page without an embedded widget',()=>{
  const html=decorateHtml(applyPlaudEdits(fixture,'/how-to-start-therapy/'),'/how-to-start-therapy/').html;
  const links=anchors(main(html)).filter(a=>a[1].includes('data-mft-booking'));
- assert.equal(links.length,8);
+ assert.equal(links.length,1);
  for(const a of links){assert.ok(a[1].includes('href="'+require('../src/booking-core').destination(config,null).replace(/&/g,'&amp;')+'"'));assert.match(a[1],/data-spwidget-scope-global/);assert.doesNotMatch(a[1],/data-spwidget-clinician-id/);}
  assert.equal(html.split('src="'+config.loaderUrl+'"').length-1,0);
  assert.equal(decorateHtml(html,'/how-to-start-therapy/').html,html);
- const portal=anchors(main(html)).find(a=>a[2]==='existing client portal');assert.ok(portal);assert.doesNotMatch(portal[1],/data-mft-booking/);
+ const portal=anchors(main(html)).find(a=>a[2]==='Returning clients: schedule an appointment');assert.ok(portal);assert.doesNotMatch(portal[1],/data-mft-booking/);
 });
 test('Plaud: FAQ uses native details and all fragment destinations exist',()=>{
- const html=startMain();assert.equal((html.match(/<details>/g)||[]).length,4);
+ const html=schedulingDetailsMain();assert.equal((html.match(/<details>/g)||[]).length,4);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
  for(const m of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(m[1]),m[1]);
 });

@@ -55,6 +55,11 @@ function worker(){
    const routes=width===1440||width===390?imagePages:[...people.map(p=>p.slug),'team','new-page','marriage-and-couples-therapy-counseling','childrentherapy'];
    for(const slug of routes){
     open(slug);const rows=evaluate(measure);
+    // Inspect actual cards plus synthetic roster lengths using the same CSS.
+    if(['','team'].includes(slug)){
+      const roster=evaluate(`(()=>{const g=document.querySelector('.people-grid,.mh-team-grid');if(!g)throw Error('Missing roster');const original=[...g.children];const expected=window.innerWidth>900?3:window.innerWidth>600?2:1;let results=[];for(const n of [1,3,5,6,7,9]){g.replaceChildren(...Array.from({length:n},(_,i)=>original[i%original.length].cloneNode(true)));const box=g.getBoundingClientRect(),rs=[...g.children].map(e=>e.getBoundingClientRect());const last=rs.filter(r=>Math.abs(r.top-rs.at(-1).top)<2);if(rs[0].width<=0||last.length!==((n-1)%expected)+1||Math.abs(last[0].left-box.left-(box.right-last.at(-1).right))>2)throw Error('Unbalanced roster '+n);results.push({n,last:last.length});}g.replaceChildren(...original);return JSON.stringify(results);})()`);
+      cases.push({slug,width,roster,pass:true});
+    }
     for(const r of rows){const key=width+':'+r.variant;const dims=[r.width,r.height];if(r.variant==='card'&&sizes.has(key)&&dims.some((x,i)=>Math.abs(x-sizes.get(key)[i])>1))throw Error('Frame differs across pages: '+key+' '+slug);if(r.variant==='card')sizes.set(key,dims);}
     cases.push({slug,width,pass:true,portraits:rows});
     if([1440,390].includes(width)&&people.some(p=>p.slug===slug))run('screenshot',path.join(out,slug+'-'+width+'.png'));

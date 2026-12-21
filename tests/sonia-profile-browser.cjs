@@ -65,9 +65,9 @@ const server=http.createServer((req,res)=>{
   const hero=await page.locator('[data-clinician-hero]').evaluate(e=>({treatment:e.dataset.heroTreatment,heading:e.querySelector('h1').textContent}));assert.equal(hero.heading,'Sonia Hassan');
   // The reviewed candidate preserves Sonia in its header appointment action.
   // Until publication approval, production retains the established general consultation.
-  if(width<760)await page.locator('.menu-button').click();
+  
   const candidate=await page.locator('body[data-marketing-candidate]').count();
-  const header=page.locator('header a[data-mft-booking]');
+  const header=page.locator('.mft-schedule-shortcuts a[data-mft-booking]');
   if(candidate){
    assert.equal(await header.getAttribute('data-mft-booking-intent'),'appointment');
    assert.equal(await header.getAttribute('data-spwidget-clinician-id'),'2065412');
@@ -76,8 +76,8 @@ const server=http.createServer((req,res)=>{
    await verifyDirectScheduling(page,header,destination);
    if(!live)assert.equal(new URL(page.url()).searchParams.get('clinicianId'),'2065412');
   }else{
-   assert.equal(await header.getAttribute('href'),'https://marriagefamilytherapy.clientsecure.me/request');
-   await verifyDirectScheduling(page,header,'https://marriagefamilytherapy.clientsecure.me/request');
+   assert.equal(new URL(await header.getAttribute('href')).searchParams.get('clinicianId'),'2065412');
+   await verifyDirectScheduling(page,header,await header.getAttribute('href'));
   }
   if(live){assert.equal(schedulerAttempts.length,0,'No live scheduler request may be attempted');assert.equal(blockedWrites.length,0,'Live verification must not attempt any write');assert.equal(new URL(page.url()).pathname,'/sonia-hassan-bio/');}
   else assert.equal(schedulerAttempts.length,2,'Both local native handoffs must remain covered');

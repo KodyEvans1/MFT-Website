@@ -381,18 +381,18 @@ try:
         case.close()
 
         case = Case(browser, '/kody-evans-bio/')
-        selector = '.mft-schedule-shortcuts a[data-mft-couples-consultation="true"][data-spwidget-clinician-id="1701440"]'
+        selector = '.mft-schedule-shortcuts a[data-mft-booking="true"][data-spwidget-clinician-id="1701440"]'
         expected = case.page.locator(selector).get_attribute('href')
-        assert '30-minute couples consultation' in case.page.locator(selector).inner_text().lower()
+        assert 'new clients: request an appointment' in case.page.locator(selector).inner_text().lower()
         case.open(selector)
         case.zero()
         case.go(expected)
         case.wait()
         assert len(case.records) == 1 and case.destinations == [expected]
-        checked('Paid couples consultation keeps its exact native destination and one first-party handoff')
+        checked('New-client action keeps its exact native destination and one first-party handoff')
         case.close()
 
-        for slug, clinician in [('emily-johnsrud-bio', '2027366'), ('gary-ashley', '2154633'), ('sonia-hassan-bio', '2065412'), ('autumn-alexander', '2183370')]:
+        for slug, clinician in [('emily-johnsrud-bio', '2027366'), ('sonia-hassan-bio', '2065412'), ('autumn-alexander', '2183370')]:
             case = Case(browser, '/' + slug + '/')
             selector = 'main a[data-spwidget-clinician-id="' + clinician + '"]'
             expected = case.page.locator(selector).first.get_attribute('href')

@@ -9,7 +9,6 @@ const owners=new Map([
  ['ed7383ec-060e-4649-93bb-7e71fcea4a21','kody-evans-bio'],
  ['83275db3-920a-42f3-9c8e-618474a34b52','dr-nolan'],
  ['832941fe-27a3-4b13-97d9-720a96c1bed2','emily-johnsrud-bio'],
- ['b81f7500-fa68-425b-b2a9-8b0029f1fc04','gary-ashley'],
  ['adfbbf96-f0ab-49ce-9f82-3c3a2906adc0','sonia-hassan-bio']
 ]);
 function assetKey(src){

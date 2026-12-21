@@ -2,7 +2,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const core = require('../src/booking-core');
 const {decorateHtml,config} = require('../src/booking-build');
-for (const [key,id] of [['gary','2154633'],['kody','1701440'],['emily','2027366'],['taylor','2031820'],['sonia','2065412']]) {
+for (const [key,id] of [['kody','1701440'],['emily','2027366'],['taylor','2031820'],['sonia','2065412']]) {
   test('owner supplied SimplePractice mapping: '+key, () => {
     const c = config.clinicians.find(x=>x.key===key);
     assert.equal(c.id,id); assert.equal(core.clinicianForPath(config,'/'+c.slug).id,id);
@@ -58,13 +58,13 @@ test('no measurement on previews, local pages, assessments, GPC or DNT',()=>{
 const anchor='<a class="button primary" href="https://marriagefamilytherapy.clientsecure.me/">Schedule a free consultation</a>';
 const documentHtml = '<html><head></head><body><header>'+anchor+'</header><main>'+anchor+'<a href="https://marriagefamilytherapy.clientsecure.me/">Existing client portal</a></main><footer>'+anchor+'</footer></body></html>';
 test('profile content selects clinician; navigation/footer stay general; design classes preserved',()=>{
-  const r=decorateHtml(documentHtml,'/gary-ashley/');
-  assert.equal((r.html.match(/data-spwidget-clinician-id="2154633"/g)||[]).length,1);
+  const r=decorateHtml(documentHtml,'/kody-evans-bio/');
+  assert.equal((r.html.match(/data-spwidget-clinician-id="1701440"/g)||[]).length,1);
   assert.equal((r.html.match(/data-spwidget-scope-global=/g)||[]).length,2);
   assert.equal((r.html.match(/class="button primary"/g)||[]).length,3);
   assert.match(r.html,/<a href="https:\/\/marriagefamilytherapy.clientsecure.me\/">Existing client portal<\/a>/);
   assert.equal(r.html.split('src="'+config.loaderUrl+'"').length-1,0);
-  assert.equal(decorateHtml(r.html,'/gary-ashley/').html,r.html);
+  assert.equal(decorateHtml(r.html,'/kody-evans-bio/').html,r.html);
 });
 test('sensitive forms retain usable fallback but no widget/measurement loader',()=>{
   const r=decorateHtml(documentHtml,'/marriage-reset-assessment/');

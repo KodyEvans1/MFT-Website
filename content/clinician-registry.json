@@ -97,42 +97,6 @@
       "license": "LMFTA"
     },
     {
-      "slug": "gary-ashley",
-      "name": "Gary Ashley",
-      "credential": "Licensed Mental Health Counselor Associate (LMHCA)",
-      "populations": [
-        "children",
-        "teens",
-        "adults",
-        "individuals",
-        "couples",
-        "men"
-      ],
-      "concerns": [
-        "anxiety",
-        "depression",
-        "trauma",
-        "ptsd",
-        "grief",
-        "relationships",
-        "divorce",
-        "life-transitions",
-        "self-esteem",
-        "stress",
-        "mens-issues",
-        "faith"
-      ],
-      "modalities": [
-        "person-centered-therapy",
-        "strengths-based-therapy",
-        "cognitive-behavioral-therapy-cbt",
-        "motivational-interviewing",
-        "gottman-method-couples-therapy"
-      ],
-      "status": "current",
-      "license": "LMHCA"
-    },
-    {
       "slug": "sonia-hassan-bio",
       "name": "Sonia Hassan",
       "credential": "Licensed Social Work Associate Independent Clinical (LSWAIC)",

@@ -21,7 +21,6 @@ const heroSources = Object.freeze({
   'kody-evans-bio': {width:2500,height:1664,maxWidth:760},
   'dr-nolan': {width:561,height:628,maxWidth:400},
   'emily-johnsrud-bio': {width:512,height:641,maxWidth:380},
-  'gary-ashley': {width:1254,height:1254,maxWidth:500},
   'sonia-hassan-bio': {width:1891,height:2553,maxWidth:440},
   'autumn-alexander': {width:576,height:1023,maxWidth:440}
 });

@@ -33,7 +33,6 @@ body.page-clinician .mft-clinician-hero .mft-portrait--hero{position:absolute;z-
 body.page-clinician .mft-clinician-hero .mft-portrait--hero>.hero-media{position:relative;inset:auto;display:block;width:auto;height:auto;max-width:100%;max-height:100%;flex:0 1 auto;padding:0;aspect-ratio:auto;object-fit:contain;object-position:center center;border-radius:0;filter:none;transform:none;mask-image:linear-gradient(to right,transparent,#000 14%,#000 90%,transparent),linear-gradient(to top,transparent,#000 15%,#000 97%,transparent);mask-composite:intersect}
 body.page-clinician [data-clinician-hero="dr-nolan"] .mft-portrait--hero{max-width:400px;right:7vw}
 body.page-clinician [data-clinician-hero="emily-johnsrud-bio"] .mft-portrait--hero{max-width:380px;right:7vw}
-body.page-clinician [data-clinician-hero="gary-ashley"] .mft-portrait--hero{max-width:500px;right:4vw}
 body.page-clinician [data-clinician-hero="sonia-hassan-bio"] .mft-portrait--hero{max-width:440px;right:5vw}
 body.page-clinician .mft-clinician-blend{position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(90deg,#092624 0%,rgba(9,38,36,.98) 39%,rgba(9,38,36,.75) 49%,rgba(9,38,36,.1) 64%,transparent 77%)}
 .mft-availability-note{max-width:70ch;padding:1.75rem;border:1px solid var(--gold);border-radius:18px;background:var(--paper);line-height:1.8}
@@ -50,11 +49,38 @@ body.page-clinician .mft-clinician-blend{position:absolute;z-index:1;inset:0;poi
  body.page-clinician .mft-clinician-hero .hero-copy{padding:1rem 1.25rem 2.5rem}
 }
 
-/* Six current clinicians: balanced rows instead of a stranded sixth card. */
-.people-grid[data-clinician-count="6"],.mh-team-grid[data-clinician-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
-@media(max-width:760px){.people-grid[data-clinician-count="6"],.mh-team-grid[data-clinician-count="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.people-grid[data-clinician-count="6"],.mh-team-grid[data-clinician-count="6"]{grid-template-columns:1fr}}
-
+/* Center incomplete rows at every roster size. Equal-width cards, not placeholders.
+   Three across on desktop, two on tablet, one on small screens; match/list
+   grids use two across because the cards contain longer text. */
+body :is(.people-grid,.mh-team-grid,.mft-clinician-grid,.marketing-clinician-grid,.ed-clinician-grid,.clinician-match-grid) {
+  display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;
+  --mft-roster-gap:1.25rem;--mft-roster-width:calc((100% - 2 * var(--mft-roster-gap))/3);
+  gap:var(--mft-roster-gap);
+}
+body :is(.marketing-clinician-grid,.ed-clinician-grid,.clinician-match-grid,.acquisition-online-clinicians .mft-clinician-grid) {
+  --mft-roster-width:calc((100% - var(--mft-roster-gap))/2);
+}
+body :is(.people-grid,.mh-team-grid,.mft-clinician-grid,.marketing-clinician-grid,.ed-clinician-grid,.clinician-match-grid)>* {
+  flex:0 0 var(--mft-roster-width);min-width:0;max-width:100%;box-sizing:border-box;
+}
+@media(max-width:900px) {
+  body :is(.people-grid,.mh-team-grid,.mft-clinician-grid,.marketing-clinician-grid,.ed-clinician-grid,.clinician-match-grid) {
+    --mft-roster-width:calc((100% - var(--mft-roster-gap))/2);
+  }
+}
+@media(max-width:600px) {
+  body :is(.people-grid,.mh-team-grid,.mft-clinician-grid,.marketing-clinician-grid,.ed-clinician-grid,.clinician-match-grid,.acquisition-online-clinicians .mft-clinician-grid) {
+    --mft-roster-width:100%;
+  }
+}
+/* No interactive styling for explanation-only appointment cards. */
+.question-grid>article[data-ui="card"] {display:flex;flex-direction:column;gap:.65rem;padding:1.5rem;border:1px solid var(--line);border-radius:12px;background:var(--white,#fff)}
+.question-grid>article[data-ui="card"] b{font:500 1.3rem/1.25 var(--serif)}
+.question-grid>article[data-ui="card"] span{line-height:1.65}
+.mft-shared-scheduling{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.25rem}
+@media(max-width:600px){.mft-shared-scheduling{display:grid;grid-template-columns:1fr}}
+body.page-clinician .hero.mft-clinician-hero .mft-schedule-button:not(.mft-schedule-existing){border-color:#dfbc7a;background:#fff;color:var(--deep)}
+body.page-clinician .hero.mft-clinician-hero .mft-schedule-existing{border-color:#dfbc7a;color:#fff;background:transparent}
 /* Native Autumn calendar actions stay separate from profile links. */
 .mft-autumn-card-action{display:flex;align-items:center;min-height:44px;margin-top:.5rem;line-height:1.6;text-underline-offset:.2em;overflow-wrap:anywhere}
 .mft-autumn-team-card>a:first-child{display:block;text-decoration:none}

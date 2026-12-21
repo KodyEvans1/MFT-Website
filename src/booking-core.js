@@ -32,7 +32,7 @@
     // A reviewed appointment card may describe benefits or an assessment in its
     // supporting text. Its explicit action is authoritative only for an approved
     // scheduler URL; portal, staff, and insurance-verification actions stay separate.
-    if (/existing client|client portal|staff|marriage\.reset|verify (?:insurance|benefits)|check (?:insurance|benefits|(?:my |your )?coverage)/i.test(label)) return false;
+    if (/existing client|returning client|client portal|staff|marriage\.reset|verify (?:insurance|benefits)|check (?:insurance|benefits|(?:my |your )?coverage)/i.test(label)) return false;
     const explicit = intent === 'appointment' || intent === 'consultation';
     if (!explicit && /insurance|benefits|assessment/i.test(label)) return false;
     if (!explicit && !/request|schedule|consultation|appointment|initial session/i.test(label)) return false;

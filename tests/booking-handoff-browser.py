@@ -73,10 +73,10 @@ def state(page,label):
 try:
     with sync_playwright() as p:
         cases=[('hero-desktop','/','.mh-hero a[data-mft-booking]',1440,None),
-               ('header-desktop','/','header a[data-mft-booking]',1440,None),
+               ('top-bar-desktop','/team/','.mft-schedule-shortcuts a[data-mft-booking]',1440,None),
                ('closing-desktop','/','.mh-closing a[data-mft-booking]',1440,None),
                ('hero-mobile','/','.mh-hero a[data-mft-booking]',390,None),
-               ('header-mobile','/','header a[data-mft-booking]',390,None),
+               ('top-bar-mobile','/team/','.mft-schedule-shortcuts a[data-mft-booking]',390,None),
                ('footer-mobile','/','footer a[data-mft-booking]',390,None),
                ('starting-care','/how-to-start-therapy/','main a[data-mft-booking]',1440,None),
                ('individual-care','/new-page/','main a[data-mft-booking]',390,None)]

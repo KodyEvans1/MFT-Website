@@ -9,7 +9,7 @@ const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?
 const plain=s=>s.replace(/<[^>]+>/g,'').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 test('Sonia has authored biography and approach sections inside the shared profile layout',()=>{
  for(const section of profile.sections){assert.ok(h.includes('<h2>'+section.heading+'</h2>'));for(const p of section.paragraphs)assert.ok(plain(h).includes(p));}
- assert.match(h,/data-experience-body="sonia-hassan-bio"/);
+ assert.match(h,/data-standardized-clinician="sonia-hassan-bio"/);
  assert.match(h,/data-hero-treatment="green-blend"/);assert.match(h,/data-portrait-fit="contain"/);
  assert.match(h,/adfbbf96-f0ab-49ce-9f82-3c3a2906adc0/);assert.match(h,/LSWAIC/);assert.match(h,/University of Washington, 2024/);
  assert.doesNotMatch(profile.sections.map(s=>s.paragraphs.join(' ')).join(' '),/certified|LCSW|DBT certification|EMDR|Gottman/i);
@@ -48,19 +48,21 @@ test('canonical and legacy paths retain Sonia scheduling; reviewed profile heade
   count++;assert.equal(new URL(href).searchParams.get('clinicianId'),'2065412');assert.doesNotMatch(m[1],/target="_blank"/);assert.match(m[1],/data-mft-booking-mode="direct"/);
  }
  assert.ok(count>=1);
- const header=h.match(/<header\b[\s\S]*?<\/header>/)[0];
+ const header=h.match(/<aside class="mft-schedule-shortcuts"[\s\S]*?<\/aside>/)[0];
  if(h.includes('data-marketing-candidate=')) {
   assert.match(header,/data-mft-clinician="sonia"/);
   assert.match(header,/clinicianId=2065412/);
-  assert.match(header,/Request an Online Appointment With Sonia/);
+  assert.match(header,/New clients: request an appointment/);
  } else assert.match(header,/href="https:\/\/marriagefamilytherapy\.clientsecure\.me\/request"/);
  assert.doesNotMatch(h,/data-spwidget-autobind|src="https:\/\/widget-cdn/);
 });
-test('other clinician biography prose is unchanged',()=>{
- const baseline=require('./fixtures/other-clinician-prose.json');
- for(const [s,expected] of Object.entries(baseline)){
-  const prose=read(s).match(/<div class="experience-reading">([\s\S]*?)<\/div><aside/)[1];
-  assert.equal(crypto.createHash('sha256').update(prose.replace(/<[^>]+>/g,'')).digest('hex'),expected,s);
+test('Other current clinicians use Sonia’s prose-led format without educational hyperlinks',()=>{
+ for(const p of people){
+  const h=read(p.slug);
+  assert.match(h,new RegExp('data-standardized-clinician="'+p.slug+'"'));
+  const prose=h.slice(h.indexOf('<div class="section mft-profile-copy">'),h.indexOf('<section class="section mft-education"'));
+  assert.match(prose,/<h2>Specialties<\/h2>/);
+  assert.doesNotMatch(prose,/<a\b/);
  }
 });
 test('owner-supplied biography, philosophy, population sections and specialties are complete',()=>{

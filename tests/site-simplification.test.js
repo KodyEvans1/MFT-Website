@@ -46,10 +46,10 @@ test('all five bios use the same prose-led layout and keep specific booking dest
   assert.match(h,/class="section mft-education"/);
  }
 });
-test('Gary is removed from generated public pages, scheduler registry and sitemap; the old URL redirects',()=>{
+test('Gary is removed from generated public pages, scheduler registry and sitemap; the old URL has no redirect',()=>{
  assert.ok(!fs.existsSync(path.join(dist,'gary-ashley','index.html')));
  assert.ok(!config.clinicians.some(c=>c.slug==='gary-ashley'));
- assert.match(fs.readFileSync(path.join(dist,'_redirects'),'utf8'),/^\/gary-ashley\/ \/team\/ 301$/m);
+ assert.doesNotMatch(fs.readFileSync(path.join(dist,'_redirects'),'utf8'),/gary-ashley/i);
  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
  for(const f of walk(dist).filter(f=>f.endsWith('.html')||f.endsWith('sitemap.xml')))assert.doesNotMatch(fs.readFileSync(f,'utf8'),/Gary Ashley|gary-ashley|2154633/,f);
 });

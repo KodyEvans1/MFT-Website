@@ -9,7 +9,7 @@ const scheduling = require('./scheduling-actions');
 const {costs,renderStartingCosts} = require('./appointment-costs');
 const shortConsultation=costs.services.shortConsultation;
 
-function startMain() {
+function schedulingDetailsMain() {
   return `<main id="main" class="start-guide" data-scheduling-journey="20261025" data-plaud-review="2026-10-02">
   <section class="start-hero" aria-labelledby="start-heading">
     <div class="start-intro">
@@ -90,6 +90,22 @@ function startMain() {
 </main>`;
 }
 
+function startMain() {
+  return `<main id="main" class="start-guide" data-scheduling-journey="20261025" data-plaud-review="2026-10-02" data-simplified-start>
+    <section class="section start-section" id="appointment-options" aria-labelledby="start-heading">
+      <h1 id="start-heading">Appointment options</h1>
+      <p>Choose whether you are new to our practice or returning for care. You can select the appropriate appointment in SimplePractice.</p>
+      <div class="mft-guide-scheduling" id="existing-clients">${scheduling.newButton()}${scheduling.existingButton()}</div>
+    </section>
+    ${renderStartingCosts({context:'all',idPrefix:'starting-costs'})}
+    <section class="section start-section mft-start-reference" aria-label="Additional scheduling information">
+      <p>For couples, the short consultation and one evaluation for each partner come before joint sessions. An appointment request is not a confirmed booking.</p>
+      <details><summary>More about scheduling, accounts and consent</summary><p><a id="individual-journey" href="/scheduling-details/#individual-journey">Individual care</a> · <a id="couples-journey" href="/scheduling-details/#couples-journey">Couples care</a> · <a id="returning-couples" href="/scheduling-details/#existing-clients">Returning couples</a></p>
+      <p><a id="consultation-call" href="/scheduling-details/#consultation-call">Consultation information</a> · <a id="account-setup" href="/scheduling-details/#account-setup">Account and consent</a> · <a id="start-steps" href="/scheduling-details/#start-steps">Scheduling help</a> · <a id="start-questions" href="/scheduling-details/#start-questions">Common questions</a></p></details>
+    </section>
+  </main>`;
+}
+
 function addJourneyLinks(html) {
   // Shared discovery, before booking decoration and protected-page fingerprints.
   let out=html.replace(/<nav\b[^>]*class="primary-nav"[^>]*>[\s\S]*?<\/nav>/,nav=>nav.includes('href="/how-to-start-therapy/"')?nav:nav.replace('<a href="/services/">','<a href="/how-to-start-therapy/">How to start</a><a href="/services/">'));
@@ -98,6 +114,7 @@ function addJourneyLinks(html) {
 }
 
 function applyPlaudEdits(html, route) {
+  if (route === '/scheduling-details/') return html.replace(/<main\b[^>]*>[\s\S]*?<\/main>/, schedulingDetailsMain());
   if (route === '/how-to-start-therapy/') {
     if (!/<main\b[^>]*>[\s\S]*?<\/main>/.test(html)) throw new Error('Starting-care page is missing its main region');
     // Replace the complete old body: no breadcrumbs or repeated generic CTA survive.
@@ -114,4 +131,4 @@ function applyPlaudEdits(html, route) {
   }
   return html;
 }
-module.exports = { applyPlaudEdits, startMain, addJourneyLinks, SCHEDULE, BENEFITS, QUESTION, MR_ACCESS };
+module.exports = { applyPlaudEdits, startMain, schedulingDetailsMain, addJourneyLinks, SCHEDULE, BENEFITS, QUESTION, MR_ACCESS };

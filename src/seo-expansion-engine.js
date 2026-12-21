@@ -25,7 +25,7 @@ const coreSlugs=fs.readdirSync(DIST,{withFileTypes:true}).filter(e=>e.isDirector
 const sourceTemplates=new Map(coreSlugs.map(slug=>[slug,fs.readFileSync(path.join(DIST,slug,'index.html'),'utf8')]));
 const EXPERIENCE=experience.createContext(DIST,REG,process.env.CONTEXT==='production'||indexingEnabled());
 acquisitionUx.prepare(DIST);
-const finish=(html,slug)=>acquisitionUx.apply(require('./marketing-improvements').apply(launchContent.apply(experience.applyExperience(html,slug?'/'+slug+'/':'/',EXPERIENCE),slug),slug?'/'+slug+'/':'/'),slug);
+const finish=(html,slug)=>require("./site-simplification").apply(acquisitionUx.apply(require('./marketing-improvements').apply(launchContent.apply(experience.applyExperience(html,slug?'/'+slug+'/':'/',EXPERIENCE),slug),slug?'/'+slug+'/':'/'),slug),slug);
 const LIBRARY=editorial.createLibrary({content:require('../content/editorial-library.json'),registry:REG,clinicians:CLIN,evidence:require('../content/clinician-evidence.json'),coreSlugs,production:process.env.CONTEXT==='production'||indexingEnabled()});
 const familyMeta={
   modalities:{type:'modality',source:'cognitive-behavioral-therapy-cbt',hub:'/therapy-approaches/',label:'Therapy approach'},

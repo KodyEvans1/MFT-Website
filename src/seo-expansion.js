@@ -11,10 +11,10 @@ const dist = path.join(root,'dist');
 const bookingFile = path.join(dist,'reports/booking-integration.json');
 const booking = JSON.parse(fs.readFileSync(bookingFile,'utf8'));
 const updates = [];
-for (const route of ['/how-to-start-therapy/', '/', '/marriagereset/']) {
+for (const route of ['/how-to-start-therapy/', '/scheduling-details/', '/', '/marriagereset/']) {
   const file = path.join(dist, route.replace(/^\/+|\/+$/g,''), 'index.html');
   const before = fs.readFileSync(file,'utf8');
-  const result = decorateHtml(require('./acquisition-ux').apply(applyPlaudEdits(before,route),route),route);
+  const result = decorateHtml(require('./site-simplification').apply(require('./acquisition-ux').apply(applyPlaudEdits(before,route),route),route.replace(/^\/+|\/+$/g,'')),route);
   fs.writeFileSync(file,result.html);
   const row = booking.pages.find(p => p.route === route);
   if (!row) throw new Error('Missing booking inventory for edited page: ' + route);

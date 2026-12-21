@@ -27,7 +27,7 @@
       ],
       "questions":["How active or structured are your sessions?","How would you respond if I disagreed with an interpretation?","How do we decide whether our work is useful?"],
       "relatedSlugs":["integrative-therapy","strengths-based-therapy","what-happens-first-therapy-session","team"],
-      "clinicianLinks":[{"slug":"gary-ashley","basis":"approach","approach":"person-centered-therapy"},{"slug":"dr-nolan","basis":"approach","approach":"person-centered-therapy"}],"reviews":[]
+      "clinicianLinks":[{"slug":"dr-nolan","basis":"approach","approach":"person-centered-therapy"}],"reviews":[]
     },
     {
       "slug":"strengths-based-therapy","family":"modality","status":"draft","title":"Strengths-Based Therapy Without Forced Positivity | M.F.T.",
@@ -40,7 +40,7 @@
       ],
       "questions":["How will we discuss hardship without minimizing it?","Which supports are actually available to me?","How does this perspective fit with other treatment you offer?"],
       "relatedSlugs":["person-centered-therapy","integrative-therapy","what-happens-first-therapy-session","team"],
-      "clinicianLinks":[{"slug":"gary-ashley","basis":"approach","approach":"strengths-based-therapy"}],"reviews":[]
+      "clinicianLinks":[],"reviews":[]
     },
     {
       "slug":"integrative-therapy","family":"modality","status":"draft","title":"Integrative Therapy: How Different Approaches Fit | M.F.T.",
@@ -67,7 +67,7 @@
       ],
       "questions":["What should we do when a conversation becomes overwhelming?","How do you assess whether joint work is safe?","What would a useful first goal look like?"],
       "relatedSlugs":["repair-after-conflict","emotional-distance","what-happens-in-couples-therapy","marriage-and-couples-therapy-counseling"],
-      "clinicianLinks":[{"slug":"kody-evans-bio","basis":"couples"},{"slug":"gary-ashley","basis":"couples"}],"reviews":[]
+      "clinicianLinks":[{"slug":"kody-evans-bio","basis":"couples"}],"reviews":[]
     },
     {
       "slug":"emotional-distance","family":"relationship","status":"draft","title":"Feeling Distant Even When You Are Together | M.F.T.",
@@ -95,7 +95,7 @@
       ],
       "questions":["What is still unresolved after an apology?","What change would need to follow the words?","How do we handle a pause without forcing an immediate restart?"],
       "relatedSlugs":["repeated-conflict","emotional-distance","what-happens-in-couples-therapy","marriage-and-couples-therapy-counseling"],
-      "clinicianLinks":[{"slug":"kody-evans-bio","basis":"couples"},{"slug":"gary-ashley","basis":"couples"}],"reviews":[]
+      "clinicianLinks":[{"slug":"kody-evans-bio","basis":"couples"}],"reviews":[]
     },
     {
       "slug":"what-happens-first-therapy-session","family":"decision","status":"draft","title":"Your First Therapy Session: What to Ask and Bring | M.F.T.",

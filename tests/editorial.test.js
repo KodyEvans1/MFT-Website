@@ -103,7 +103,7 @@ test('editorial: untrusted text is escaped, not injected as markup',()=>{
   const h=lib.renderArticle(shell,c.articles.get(f.content.articles[0].slug),c).html;assert.match(h,/&lt;img/);assert.doesNotMatch(h,/<img src=x/);
 });
 test('editorial: production discovery excludes drafts and is idempotent',()=>{
-  const pre=load();for(const slug of ['resources','therapy-approaches','marriagereset','gary-ashley']){
+  const pre=load();for(const slug of ['resources','therapy-approaches','marriagereset','dr-nolan']){
     const h=lib.augmentDiscovery(shell,slug,pre);assert.match(h,/ed-discovery/);assert.equal(lib.augmentDiscovery(h,slug,pre),h);
     assert.ok(h.indexOf('ed-discovery')<h.indexOf('class="section final-cta'));
     const f=fixture();f.production=true;assert.doesNotMatch(lib.augmentDiscovery(h,slug,load(f)),/ed-discovery/);

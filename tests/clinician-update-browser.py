@@ -68,7 +68,7 @@ try:
                         page.screenshot(path=str(OUT / f'autumn-{width}-top.png'))
                         page.screenshot(path=str(OUT / f'autumn-{width}-full.png'), full_page=True)
                 elif slug == 'dr-nolan':
-                    assert 'Taylor works with adult individuals, couples, and partners.' in page.locator('main').inner_text()
+                    assert 'Taylor works with adult individuals, couples, and partners' in page.locator('main').inner_text()
                     assert page.locator('main a[href="/childrentherapy/"], main a[href="/teen-counseling/"], main a[href*="play-therapy"]').count() == 0
                     primary = page.locator('.mft-clinician-hero a').first
                     assert 'clinicianId=2031820' in primary.get_attribute('href')

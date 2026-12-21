@@ -53,3 +53,16 @@ test('Gary is removed from generated public pages, scheduler registry and sitema
  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
  for(const f of walk(dist).filter(f=>f.endsWith('.html')||f.endsWith('sitemap.xml')))assert.doesNotMatch(fs.readFileSync(f,'utf8'),/Gary Ashley|gary-ashley|2154633/,f);
 });
+test('shared appointment-option cards are informational and offer one direct pair',()=>{
+ for(const [slug,marker] of [['new-page','id="starting-options"'],['marriage-and-couples-therapy-counseling','id="starting-options"'],['online-therapy-tri-cities-wa','id="optional-consultations"'],['team','aria-labelledby="start-options-title"']]){
+  const h=read(slug),section=[...h.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].find(m=>m[0].slice(0,m[0].indexOf('>')).includes(marker))[0];
+  directPair(section);assert.equal(links(section).filter(a=>a.attr.includes('data-mft-booking="true"')).length,1);
+ }
+});
+test('roster grid uses wrapping and centered incomplete rows independent of clinician count',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'../src/assets/portraits.css'),'utf8');
+ assert.match(css,/\.people-grid,\.mh-team-grid,\.mft-clinician-grid/);
+ assert.match(css,/display:flex;flex-wrap:wrap;justify-content:center/);
+ assert.doesNotMatch(css,/\[data-clinician-count="6"\]/);
+ for(const slug of ['','team'])assert.match(read(slug),/data-clinician-count="5"/);
+});

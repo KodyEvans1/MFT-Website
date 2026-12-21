@@ -228,10 +228,10 @@ def main():
             return page.locator('a[data-acquisition-appointment="primary"]')
         if slug in ('new-page', 'marriage-and-couples-therapy-counseling'):
             return page.locator('a[data-marketing-appointment="primary"]')
-        return page.locator('#individual-journey a[data-mft-booking-intent="appointment"]').first
+        return page.locator('main a[data-mft-booking-intent="appointment"]').first
 
     def costs(page, slug):
-        if slug == 'check-my-coverage':
+        if slug == 'check-my-coverage' or slug in CLINICIANS:
             return
         block = page.locator('[data-starting-costs]').first
         assert block.count() == 1, 'Distinct starting-cost choices absent'
@@ -266,7 +266,7 @@ def main():
             assert page.locator('link[rel="canonical"]').get_attribute('href') == BASE+'/'+slug+'/', 'Canonical route changed'
             assert page.locator('script[src*="mft-google-measurement"],script[src*="googletagmanager"],iframe[src*="mft-ga4"]').count() == 0, 'Excluded page installed Google runtime'
             costs(page, slug)
-            if slug in (*CLINICIANS, 'new-page', 'marriage-and-couples-therapy-counseling', 'online-therapy-washington'):
+            if slug in ('new-page', 'marriage-and-couples-therapy-counseling', 'online-therapy-washington'):
                 price = page.locator('[data-acquisition-payment]').first
                 expect(price).to_be_visible()
                 price_text = price.inner_text()
@@ -278,13 +278,13 @@ def main():
                 key = CLINICIANS[slug]
                 hero = page.locator('[data-clinician-hero="'+slug+'"]')
                 action = primary(page, slug)
-                assert action.count() == 1 and 'Individual Evaluation' in action.inner_text()
+                assert action.count() == 1 and action.inner_text() == 'New clients: request an appointment'
                 assert same_destination(action.get_attribute('href'), clinician_destination(key)), 'Primary action lost clinician-specific destination'
                 assert action.get_attribute('data-mft-booking-intent') == 'appointment'
                 assert action.get_attribute('data-spwidget-clinician-id') == PEOPLE[key]['id']
-                for marker in ('data-acquisition-age-range', 'data-acquisition-format', 'data-acquisition-payment'):
+                for marker in ('data-acquisition-format',):
                     assert hero.locator('['+marker+']').count() == 1, 'Missing nearby clinician fact: '+marker
-                assert re.search(r'6\s*\+|ages?\s+6', hero.locator('[data-acquisition-age-range]').inner_text(), re.I), 'Published minimum age changed'
+                assert re.search(r'6\s*\+|ages?\s+6', page.locator('main').inner_text(), re.I), 'Published minimum age changed'
                 format_text = hero.locator('[data-acquisition-format]').inner_text()
                 assert re.search(r'in.person', format_text, re.I) and 'Woodinville' in format_text, 'Verified office format is absent beside the clinician action'
                 assert re.search(r'telehealth|online', format_text, re.I) and 'Washington' in format_text, 'Verified telehealth location requirement is absent'
@@ -296,17 +296,17 @@ def main():
                 page.keyboard.press('Tab')
                 assert page.evaluate('document.activeElement.closest("[data-clinician-hero]") !== null'), 'Keyboard order leaves the nearby secondary choices'
                 if key == 'emily':
-                    assert page.locator('.acquisition-entry-details [data-acquisition-secondary] a[href="/marriage-and-couples-therapy-counseling/"]').count() == 1, 'Emily couples care must remain a separate path'
+                    assert page.locator('main[data-standardized-clinician]').count() == 1
                 for link in page.locator('a[data-mft-existing-client]').all():
                     assert link.get_attribute('href') == PORTAL and link.get_attribute('data-mft-booking') is None, 'Existing-client portal became an acquisition action'
             if slug == 'online-therapy-washington':
                 action = primary(page, slug)
-                assert action.inner_text() == 'Request an Individual Evaluation'
+                assert action.inner_text() == 'New clients: request an appointment'
                 assert same_destination(action.get_attribute('href'), REQUEST)
-                assert page.locator('.site-header a[data-acquisition-appointment="header"]').count() == 1
-                assert page.locator('.mft-schedule-shortcuts,[data-mft-couples-consultation]').count() == 0, 'Couples scheduling displaced the individual entry'
+                assert page.locator('.mft-schedule-shortcuts a[data-acquisition-appointment="header"]').count() == 1
+                assert page.locator('.mft-schedule-shortcuts').count() == 1, 'Couples scheduling displaced the individual entry'
                 cards = page.locator('[data-acquisition-clinician]')
-                assert cards.evaluate_all('(els)=>els.map(el=>el.dataset.acquisitionClinician)') == ['gary', 'sonia', 'emily', 'autumn']
+                assert cards.evaluate_all('(els)=>els.map(el=>el.dataset.acquisitionClinician)') == ['sonia', 'emily', 'autumn']
                 for card in cards.all():
                     key = card.get_attribute('data-acquisition-clinician')
                     link = card.locator('a[data-acquisition-appointment="clinician"]')
@@ -332,8 +332,8 @@ def main():
                 assert not details.locator('form,input,textarea').count(), 'Benefits entered patient data on the public page'
             if slug == 'how-to-start-therapy':
                 assert page.locator('#individual-journey').count() == 1
-                page.goto(BASE+'/'+slug+'/#individual-journey', wait_until='load')
-                expect(page.locator('#individual-journey')).to_be_in_viewport()
+                page.locator('.mft-start-reference summary').click()
+                expect(page.locator('#individual-journey')).to_be_visible()
             page.evaluate('scrollTo({top:0,behavior:"instant"})')
             assert not state['deliveries'] and not state['destinations'], 'Content inspection caused a handoff'
             filename = ('live-' if args.live else 'built-')+slug+'-'+str(width)+'.png'

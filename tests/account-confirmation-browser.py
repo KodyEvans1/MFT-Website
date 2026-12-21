@@ -206,7 +206,7 @@ try:
                 checked(f'Direct modified-click keeps old preference {acknowledgment} and consent {consent} unchanged')
                 case.close()
 
-        case = Case(browser, path='/how-to-start-therapy/', width=390)
+        case = Case(browser, path='/scheduling-details/', width=390)
         expect(case.page.locator('#account-setup')).to_contain_text('Create an account only for yourself')
         expect(case.page.locator('#account-setup')).to_contain_text('each person completes their own account and consent steps')
         expect(case.page.locator('#account-setup')).to_contain_text('Children and legal representatives')
@@ -218,7 +218,7 @@ try:
         checked('Both explanations are informational on getting-started, with no extra form')
         case.close()
 
-        for slug, clinician in [('kody-evans-bio','1701440'),('emily-johnsrud-bio','2027366'),('gary-ashley','2154633'),('sonia-hassan-bio','2065412'),('autumn-alexander','2183370')]:
+        for slug, clinician in [('kody-evans-bio','1701440'),('emily-johnsrud-bio','2027366'),('sonia-hassan-bio','2065412'),('autumn-alexander','2183370')]:
             case = Case(browser, path='/'+slug+'/')
             selector = 'main a[data-spwidget-clinician-id="'+clinician+'"]'
             href = case.page.locator(selector).first.get_attribute('href')

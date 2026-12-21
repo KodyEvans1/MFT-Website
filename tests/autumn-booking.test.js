@@ -8,11 +8,11 @@ const decode=s=>s.replace(/&amp;/g,'&');
 test('Autumn calendar exactly preserves all owner-supplied URL parameters',()=>{
  assert.equal(autumn.calendar,expected);
  assert.equal(core.clinicianForPath(config,'/autumn-alexander/?utm_source=test').id,'2183370');
- assert.equal(new Set(config.clinicians.map(c=>c.id)).size,6);
+ assert.equal(new Set(config.clinicians.map(c=>c.id)).size,5);
  assert.equal(new URL(autumn.calendar).searchParams.has('serviceId'),false);
 });
-test('All five existing clinician mappings and practice-wide scheduling remain unchanged',()=>{
- const known={gary:'2154633',kody:'1701440',emily:'2027366',taylor:'2031820',sonia:'2065412'};
+test('All four other active clinician mappings and practice-wide scheduling remain unchanged',()=>{
+ const known={kody:'1701440',emily:'2027366',taylor:'2031820',sonia:'2065412'};
  for(const [key,id] of Object.entries(known)){
   const c=config.clinicians.find(c=>c.key===key);assert.equal(c.id,id);
   const u=new URL(core.destination(config,c));assert.equal(u.searchParams.get('channel'),'professional_website');

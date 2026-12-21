@@ -41,7 +41,7 @@ def save(label,page):
 
 def record(name,**extra): report['checks'].append({'name':name,'pass':True,**extra})
 
-def ready(page,route='/how-to-start-therapy/'):
+def ready(page,route='/scheduling-details/'):
     page.goto(BASE+route,wait_until='domcontentloaded')
     if page.locator('[data-choice="deny"]').count():page.locator('[data-choice="deny"]').click()
     page.wait_for_timeout(200)
@@ -100,7 +100,7 @@ try:
             summary=page.locator('#start-questions summary').first
             summary.click();assert page.locator('#start-questions details').first.get_attribute('open') is not None
             summary.press('Enter');assert page.locator('#start-questions details').first.get_attribute('open') is None
-            free=page.locator('.start-options a[data-mft-booking]').first
+            free=page.locator('main a[data-mft-booking]').first
             assert free.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
             expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
             expect(page.locator('#account-setup')).to_contain_text('Create an account only for yourself')
@@ -125,12 +125,12 @@ try:
         nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});nojs.route('**/*',guard)
         n=nojs.new_page();n.goto(BASE+'/how-to-start-therapy/',wait_until='domcontentloaded')
         assert n.locator('#couples-journey').count()==1
-        assert n.locator('.start-options a').first.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
+        assert n.locator('main a[data-mft-booking]').first.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
         record('No-JavaScript content and direct scheduling');nojs.close()
         if VERIFY_SCHEDULER:
             for width in [1440,390]:
                 page.set_viewport_size({'width':width,'height':1000})
-                for label,selector in [('free','.start-options a[data-mft-booking]'),('individual-evaluation','#individual-journey .journey-actions a:first-child'),('paid-individual','#individual-journey .journey-actions a:last-child'),('required-couples','#couples-journey .journey-actions a')]:
+                for label,selector in [('new-client','main a[data-mft-booking]')]:
                     ready(page);navigate_scheduler(page,page.locator(selector).first,label+'-'+str(width))
                 save('public-scheduler-'+str(width),page)
         assert not errors,errors

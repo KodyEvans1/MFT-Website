@@ -1,9 +1,9 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=slug=>fs.readFileSync(path.join(root,'dist',slug,'index.html'),'utf8');
-const {startMain,addJourneyLinks}=require('../src/start-page');
+const {schedulingDetailsMain,addJourneyLinks}=require('../src/start-page');
 const text=h=>h.replace(/<[^>]+>/g,' ').replace(/&rsquo;|&#39;/g,"'").replace(/\s+/g,' ');
-const guide=startMain();
+const guide=schedulingDetailsMain();
 test('Individual consultations are optional and the direct evaluation is named',()=>{
  const section=text(guide.match(/<section[^>]*id="individual-journey"[\s\S]*?<\/section>/)[0]);
  for(const phrase of ['Neither consultation is required','90791','free 10-minute','optional 26-minute individual consultation','30-minute booking block','Insurance benefits may apply','measurable treatment plan','evidence-based'])assert.ok(section.includes(phrase),phrase);
@@ -30,7 +30,7 @@ test('Homepage and both service pages explain and link to the same journey',()=>
  assert.match(couples,/53-minute couples sessions/);
 });
 test('Guide links appear in shared header and footer without duplication',()=>{
- for(const slug of ['','how-to-start-therapy','new-page','marriage-and-couples-therapy-counseling','team','gary-ashley','online-therapy-washington']){
+ for(const slug of ['','how-to-start-therapy','new-page','marriage-and-couples-therapy-counseling','team','sonia-hassan-bio','online-therapy-washington']){
   const h=read(slug);for(const tag of ['header','footer']){const part=h.match(new RegExp('<'+tag+'\\b[^>]*>[\\s\\S]*?<\\/'+tag+'>'))[0];assert.equal((part.match(/href="\/how-to-start-therapy\/"/g)||[]).length,1,slug+':'+tag);}
   assert.equal(addJourneyLinks(h),h);
  }

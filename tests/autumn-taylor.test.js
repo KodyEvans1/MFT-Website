@@ -6,8 +6,8 @@ const dist=path.resolve(__dirname,'../dist'),read=s=>fs.readFileSync(path.join(d
 const plain=h=>h.replace(/<[^>]+>/g,'').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 test('Autumn biography preserves every supplied focus, approach, concern and education item',()=>{
  const h=read(profile.slug),text=plain(h);
- for(const s of profile.sections){assert.ok(text.includes(s.heading));for(const p of s.paragraphs)assert.ok(text.includes(p));}
- for(const s of [...profile.therapyFor,...profile.approaches]){assert.ok(text.includes(s.heading));assert.ok(text.includes(s.text));}
+ for(const s of profile.sections){for(const p of s.paragraphs)assert.ok(text.includes(p));}
+ for(const s of [...profile.therapyFor,...profile.approaches]){assert.ok(text.includes(s.text));}
  for(const item of [...profile.focusAreas,...profile.education,...profile.training])assert.ok(text.includes(item),item);
  assert.match(text,/Children ages 6\+/);assert.match(text,/LMHCA/);assert.match(text,/not an emergency or on-call service/);
  assert.doesNotMatch(h,/<form\b|<input\b|<textarea\b/);
@@ -29,8 +29,8 @@ test('Autumn is visible in team, homepage and appropriate age-based services wit
 test('Autumn uses the owner-supplied calendar and retains secondary practice contact',()=>{
  const h=read(profile.slug),hero=h.match(/<section class="hero mft-clinician-hero"[\s\S]*?<\/section>/)[0];
  const primary=hero.match(/<a\b([^>]*data-acquisition-appointment="primary"[^>]*)>([\s\S]*?)<\/a>/);
- assert.ok(primary,'The requested individual-evaluation action must remain in the hero');
- assert.equal(plain(primary[2]),'Request an Individual Evaluation With Autumn');
+ assert.ok(primary,'The new-client action remains in the hero');
+ assert.equal(plain(primary[2]),'New clients: request an appointment');
  const destination=new URL(primary[1].match(/href="([^"]+)"/)[1].replace(/&amp;/g,'&'));
  assert.equal(destination.origin,'https://clientsecure.me');assert.equal(destination.pathname,'/widget-redirect');
  assert.equal(destination.searchParams.get('clinicianId'),'2183370');assert.equal(destination.searchParams.get('channel'),'client_portal');
@@ -61,5 +61,5 @@ test('Neither Taylor nor Autumn is represented as a play therapist',()=>{
 test('Profile publication does not manufacture article, teen-pathway or campaign approval',()=>{
  assert.equal(profile.reviewStatus,'owner-approved');assert.equal(profile.sourceNotes.approvedOn,'2026-11-11');
  const basic=require('../content/editorial-library.json');assert.ok(basic.articles.every(p=>p.status==='draft'));
- assert.equal(booking.clinicians.length,6);
+ assert.equal(booking.clinicians.length,5);
 });

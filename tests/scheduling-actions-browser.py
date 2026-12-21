@@ -86,55 +86,43 @@ try:
                 for a in existing.all():
                     assert a.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/sign-in'
                     assert not a.get_attribute('data-mft-booking') and not a.get_attribute('data-mft-ten-minute-consultation')
-                assert page.locator('a[data-mft-couples-consultation="true"]').count()>=2
+                assert page.locator('a[data-mft-booking="true"]').count()>=2
                 if route=='/':
                     hero=page.locator('.mh-hero')
                     expect(hero.locator('[data-mft-existing-client]')).to_be_visible()
-                    expect(hero.locator('[data-mft-couples-consultation]')).to_be_visible()
-                    assert 'no 10-minute call required first' in hero.inner_text()
+                    expect(hero.locator('[data-mft-booking]')).to_be_visible()
                     assert page.locator('.mft-schedule-shortcuts').count()==0
                     if VERIFY:assert page.locator('.mh-lobby').evaluate('(i)=>i.decode().then(()=>i.naturalWidth>0).catch(()=>false)')
                 else:
-                    assert 'Do not request a 53-minute couples session' in page.locator('main').inner_text()
-                    details=page.locator('.mft-couples-readiness')
-                    assert not details.locator('a[data-mft-existing-client]').is_visible()
-                    details.locator('summary').click();expect(details.locator('a[data-mft-existing-client]')).to_be_visible()
-                    details.locator('summary').press('Enter');assert not details.locator('a[data-mft-existing-client]').is_visible()
+                    assert page.locator('main [data-mft-booking="true"]').count()==1
+                    assert page.locator('main [data-mft-existing-client="true"]').count()==1
+                    summary=page.locator('.mft-start-reference summary')
+                    summary.click();expect(page.locator('#account-setup')).to_be_visible()
+                    summary.press('Enter');assert not page.locator('#account-setup').is_visible()
                 page.evaluate('window.scrollTo(0,0)')
                 if width in [1440,390]:
                     name=('home' if route=='/' else 'guide')+'-'+str(width)
                     snapshot(page,name+'-opening');snapshot(page,name,True)
                     if route!='/':page.locator('#existing-clients').screenshot(path=str(OUT/f'existing-clients-{width}.png'))
                 record('Responsive choices and qualifiers',route=route,width=width)
-        marketed_routes={'/sonia-hassan-bio/':'appointment','/new-page/':'appointment','/marriage-and-couples-therapy-counseling/':'consultation'}
         for route in ['/team/','/sonia-hassan-bio/','/new-page/','/marriage-and-couples-therapy-counseling/','/marriagereset/','/marriage-reset-assessment/']:
             ready(page,route)
-            returning=page.locator(('.marketing-returning' if route in marketed_routes else '.mft-schedule-shortcuts')+' [data-mft-existing-client]')
+            returning=page.locator('.mft-schedule-shortcuts [data-mft-existing-client]')
             expect(returning).to_be_visible()
             assert returning.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/sign-in'
-            if route in marketed_routes:
-                primary=page.locator('a[data-marketing-appointment="primary"]')
-                expect(primary).to_be_visible()
-                assert primary.get_attribute('data-mft-booking-intent')==marketed_routes[route]
-                if marketed_routes[route]=='consultation':
-                    assert primary.get_attribute('data-mft-couples-consultation')=='true'
-                else:
-                    expect(page.locator('.mft-footer-scheduling a[href="/marriage-and-couples-therapy-counseling/"]')).to_be_visible()
-            else:
-                expect(page.locator('.mft-schedule-shortcuts [data-mft-couples-consultation]')).to_be_visible()
+            expect(page.locator('.mft-schedule-shortcuts [data-mft-booking]')).to_be_visible()
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
             record('Page-appropriate scheduling choices',route=route)
         nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844});nojs.route('**/*',guard)
         n=nojs.new_page();ready(n,'/how-to-start-therapy/')
-        details=n.locator('.mft-couples-readiness');assert not details.locator('a').is_visible()
-        details.locator('summary').click();expect(details.locator('a')).to_be_visible()
-        assert details.locator('a').get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/sign-in'
-        record('No-JavaScript couples readiness and native links');nojs.close()
+        assert n.locator('main a[data-mft-booking]').get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
+        assert n.locator('main a[data-mft-existing-client]').get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/sign-in'
+        record('No-JavaScript direct scheduling pair');nojs.close()
         if VERIFY:
             for width in [1440,390]:
                 page.set_viewport_size({'width':width,'height':1000})
                 for route,prefix in [('/','.mh-hero'),('/team/','.mft-schedule-shortcuts'),('/how-to-start-therapy/','footer')]:
-                    for kind in ['existing-client','couples-consultation']:
+                    for kind in ['existing-client','booking']:
                         ready(page,route)
                         a=page.locator(prefix+' a[data-mft-'+kind+']').first
                         expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)

@@ -27,7 +27,7 @@ const revisionFiles = [
   'content/appointment-starting-costs.json', 'src/appointment-costs.js',
   'src/acquisition-ux.js', 'src/assets/acquisition-ux.css', 'src/start-page.js', 'src/seo-expansion.js',
   'src/booking-core.js', 'src/booking-build.js',
-  'scripts/prepare-booking.js', 'src/seo-expansion-engine.js', 'src/site-simplification.js', 'content/clinician-bio-copy.json', 'src/assets/site-experience.css', 'src/homepage-refresh.js'
+  'scripts/prepare-booking.js', 'src/seo-expansion-engine.js', 'src/site-simplification.js', 'content/clinician-bio-copy.json', 'src/assets/site-experience.css', 'src/assets/portraits.css', 'src/homepage-refresh.js'
 ];
 const revision = () => {
   const hash = crypto.createHash('sha256');

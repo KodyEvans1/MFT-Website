@@ -5,13 +5,13 @@ const PORTAL = 'https://marriagefamilytherapy.clientsecure.me/sign-in';
 const REQUEST = 'https://marriagefamilytherapy.clientsecure.me/request';
 const GUIDE = '/how-to-start-therapy/';
 function existingButton() {
-  return `<a class="mft-schedule-button mft-schedule-existing" data-mft-existing-client="true" href="${PORTAL}" rel="noopener noreferrer">Returning clients: schedule an appointment</a>`;
+  return `<a class="mft-schedule-button mft-schedule-existing" data-ui="button" data-mft-existing-client="true" href="${PORTAL}" rel="noopener noreferrer">Returning clients: schedule an appointment</a>`;
 }
 function couplesButton() {
   return `<a class="mft-schedule-button mft-schedule-couples" data-mft-couples-consultation="true" href="${REQUEST}" rel="noopener noreferrer">Schedule a 30-minute couples consultation</a>`;
 }
 function newButton(clinician = '') {
-  return `<a class="mft-schedule-button" data-mft-booking-intent="appointment"${clinician ? ` data-mft-clinician="${clinician}"` : ''} href="${REQUEST}" rel="noopener noreferrer">New clients: request an appointment</a>`;
+  return `<a class="mft-schedule-button" data-ui="button" data-mft-booking-intent="appointment"${clinician ? ` data-mft-clinician="${clinician}"` : ''} href="${REQUEST}" rel="noopener noreferrer">New clients: request an appointment</a>`;
 }
 function shortcuts() {
   return `<aside class="mft-schedule-shortcuts" data-scheduling-actions="20261029" aria-label="Appointment scheduling"><div class="mft-schedule-shortcuts-inner"><div class="mft-schedule-shortcuts-actions">${newButton()}${existingButton()}</div></div></aside>`;

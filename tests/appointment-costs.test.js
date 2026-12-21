@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const {costs,renderStartingCosts}=require('../src/appointment-costs');
-const {startMain}=require('../src/start-page');
+const {startMain,schedulingDetailsMain}=require('../src/start-page');
 const launch=require('../src/launch-content');
 const plain=html=>html.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 const keys=html=>[...html.matchAll(/data-care-option="([^"]+)"/g)].map(m=>m[1]);
@@ -39,8 +39,8 @@ test('cost blocks contain no public intake, scheduler service preselection or tr
  assert.throws(()=>renderStartingCosts({context:'all-therapy'}));assert.throws(()=>renderStartingCosts({idPrefix:'x" onclick="x'}));
 });
 test('starting guide publishes the costs anchor and preserves the required couples preparation sequence',()=>{
- const html=startMain(),text=plain(html),couples=plain(html.match(/<section[^>]+id="couples-journey"[\s\S]*?<\/section>/)[0]);
- assert.match(html,/id="starting-costs"/);assert.match(html,/href="#starting-costs"/);assert.match(html,/id="individual-journey"/);
+ const html=startMain(),text=plain(html),couples=plain(schedulingDetailsMain().match(/<section[^>]+id="couples-journey"[\s\S]*?<\/section>/)[0]);
+ assert.match(html,/id="starting-costs"/);assert.match(html,/href="\/scheduling-details\/#couples-journey"/);assert.match(html,/id="individual-journey"/);
  assert.equal(keys(html).length,5);
  for(const phrase of ['26-minute conversation in a 30-minute booking block','all three preparation appointments','separate individual therapist','does not automatically replace this required preparation'])assert.ok(couples.includes(phrase),phrase);
  assert.ok(couples.indexOf('Short couples consultation')<couples.indexOf('One diagnostic evaluation per partner'));

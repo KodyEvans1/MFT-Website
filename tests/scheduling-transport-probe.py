@@ -74,12 +74,12 @@ try:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(BASE + '/?utm_source=google&utm_medium=cpc&utm_campaign_id=24362234053', wait_until='domcontentloaded')
         page.evaluate((ROOT / 'tests/fixtures/scheduling-transport-probe.js').read_text())
-        free = page.locator('.mh-hero a[data-mft-ten-minute-consultation="true"]')
-        free.focus()
+        request_link = page.locator('.mh-hero a[data-mft-booking-intent="appointment"]')
+        request_link.focus()
         assert not requests and not google and not destinations
         assert page.locator('dialog.mft-consultation-gate').count() == 0
         begin = time.monotonic()
-        free.click()
+        request_link.click()
         page.wait_for_url(REQUEST)
         assert time.monotonic() - begin < 1.5, 'Measurement delayed native scheduling'
         deadline = time.monotonic() + 5

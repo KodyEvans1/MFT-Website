@@ -26,7 +26,7 @@ REQUEST = 'https://marriagefamilytherapy.clientsecure.me/request'
 SIGN_IN = 'https://marriagefamilytherapy.clientsecure.me/sign-in'
 SOURCE = 'mft.analytics.source.v1'
 PRIMARY = 'a[data-marketing-appointment="primary"]'
-FREE = '.mh-hero a[data-mft-ten-minute-consultation="true"]'
+HOME_REQUEST = '.mh-hero a[data-mft-booking-intent="appointment"]'
 PAID = '?utm_source=google&utm_medium=cpc&utm_campaign_id=24530528782&utm_adgroup_id=202031516078&utm_creative_id=701234567890&gclid=secret-click&utm_term=private-canary&email=private-canary%40example.invalid'
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)', (ROOT / 'dist/_headers').read_text())[1]
 spec = importlib.util.spec_from_file_location('mft_scheduling_harness', ROOT / 'tests/scheduling-browser-harness.py')
@@ -180,7 +180,7 @@ try:
             # with the notice open. Shorter/zoomed layouts offer visible Close,
             # Decline and Allow controls before continuing to the page.
             if height >= 568:
-                case.page.locator(FREE).focus()
+                case.page.locator(HOME_REQUEST).focus()
                 expect(case.page.locator('dialog.mft-consultation-gate')).to_have_count(0)
                 case.zero()
             if choice == 'dismiss' and (width, height) == (390, 950):
@@ -207,7 +207,7 @@ try:
             assert case.page.evaluate('window.MFTAnalyticsConsent.status()') == expected_consent
             assert case.page.evaluate('key=>localStorage.getItem(key)', CONSENT) == (None if choice == 'dismiss' else expected_consent)
             case.zero()
-            case.open(FREE)
+            case.open(HOME_REQUEST)
             case.zero()
             case.go()
             if choice == 'grant':
@@ -282,12 +282,12 @@ try:
         case.close()
 
         case = Case(browser, path='/')
-        case.open(FREE)
+        case.open(HOME_REQUEST)
         case.zero()
         case.go()
         case.wait()
         assert len(case.records) == 1
-        checked('One trusted direct consultation activation produces one minimized receipt')
+        checked('One trusted homepage appointment request produces one minimized receipt')
         case.close()
 
         case = Case(browser)

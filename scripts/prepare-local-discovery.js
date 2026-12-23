@@ -1,7 +1,7 @@
 'use strict';
 // Narrow local-discovery enhancement: contact page only, after booking
 // decoration and before the existing validators. Do not alter reviewed
-// marketing pages, appointment URLs, tracking, clinician profiles or hours.
+// marketing pages, appointment URLs, tracking, clinician profiles or visible hours.
 const fs = require('node:fs');
 const path = require('node:path');
 const CONTACT = 'https://www.mft.care/therapy-contact-woodinville/';
@@ -33,7 +33,15 @@ function enhanceContact(html) {
       telephone: org.telephone,
       address: org.address,
       parentOrganization: {'@id': org['@id']},
-      hasMap: 'https://maps.app.goo.gl/SyW9QMpUgunaTFp19'
+      hasMap: 'https://maps.app.goo.gl/SyW9QMpUgunaTFp19',
+      // Owner confirmed these regular published office hours on Dec 23, 2026.
+      // Sunday is closed; holiday hours remain separately managed on Google.
+      openingHoursSpecification: [
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Monday', opens: '09:00', closes: '19:00' },
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday','Wednesday'], opens: '08:00', closes: '19:00' },
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Thursday','Friday'], opens: '08:00', closes: '18:00' },
+        { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '14:00' }
+      ]
     };
     if (existing) Object.assign(existing, office);
     else schema['@graph'].push(office);

@@ -22,7 +22,10 @@ test('Woodinville contact page has a single linked local office with accurate pu
   assert.equal(org.location['@id'], office['@id']);
   assert.equal(office.url, 'https://www.mft.care/therapy-contact-woodinville/');
   assert.equal(office.hasMap, 'https://maps.app.goo.gl/SyW9QMpUgunaTFp19');
-  assert.ok(!Object.hasOwn(office, 'openingHoursSpecification'), 'unverified hours must not be asserted');
+  assert.deepEqual(office.openingHoursSpecification.map(({dayOfWeek, opens, closes})=>[dayOfWeek, opens, closes]), [
+    ['Monday','09:00','19:00'], [['Tuesday','Wednesday'],'08:00','19:00'],
+    [['Thursday','Friday'],'08:00','18:00'], ['Saturday','09:00','14:00']
+  ]);
   assert.ok(!Object.hasOwn(office, 'aggregateRating'), 'do not self-publish Google ratings');
 });
 test('contact booking label supports direct evaluation and preserves booking URL; repeat build is idempotent', () => {

@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const presentation = require('./ui/clinician-presentation');
 const { SITE, pagePath, pageUrl } = require('./site-urls');
+const { enrichPracticeGraph, renderPracticeGuide } = require('./practice-discovery');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -238,7 +239,7 @@ function schemaFor(p, crumbs) {
     {'@type':'BreadcrumbList','@id':`${urlFor(p)}#breadcrumb`,itemListElement:crumbs.map((c,i)=>({'@type':'ListItem',position:i+1,name:c.name,item:`${SITE}${c.href}`}))}
   ];
   if (p.type === 'clinician') graph.push({'@type':'Person','@id':`${urlFor(p)}#person`,name:p.name,jobTitle:p.credential,image:p.image,url:urlFor(p),worksFor:{'@id':`${SITE}/#organization`}});
-  return {'@context':'https://schema.org','@graph':graph};
+  return {'@context':'https://schema.org','@graph':enrichPracticeGraph(graph,p,clinicians)};
 }
 
 function nav() {
@@ -313,7 +314,7 @@ const robots = INDEXING ? `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml
 write(path.join(DIST,'robots.txt'), robots);
 const indexed = allPages.filter(p=>p.index);
 write(path.join(DIST,'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map(p=>`  <url><loc>${urlFor(p)}</loc></url>`).join('\n')}\n</urlset>\n`);
-write(path.join(DIST,'llms.txt'), `# Marriage.Family.Therapy\n\nOfficial website: ${SITE}/\n\nMarriage.Family.Therapy provides in-person therapy from one physical office in Woodinville, Washington, and online therapy for eligible clients physically located in Washington State. Appointment and insurance workflows are external secure services. This website is not an emergency service.\n`);
+write(path.join(DIST,'llms.txt'), renderPracticeGuide(clinicians, INDEXING));
 write(path.join(DIST,'404.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Page not found | M.F.T.</title><link rel="stylesheet" href="/assets/styles.css"></head><body>${nav()}<main id="main"><section class="section"><p class="kicker">404</p><h1>That page could not be found.</h1><p>The page may have moved, or the address may be incomplete.</p><p><a class="button" style="background:var(--ink);color:#fff" href="/">Return home</a></p></section></main>${footer()}<script src="/assets/site.js" defer></script></body></html>`);
 
 const headers = `${INDEXING ? '' : '/*\n  X-Robots-Tag: noindex, nofollow\n'}/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: camera=(), microphone=(), geolocation=()\n  Content-Security-Policy: default-src 'self'; img-src 'self' https://images.squarespace-cdn.com data:; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self' https://ops.mft.care https://marriagefamilytherapy.clientsecure.me\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n`;

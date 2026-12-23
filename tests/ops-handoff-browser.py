@@ -187,7 +187,7 @@ try:
                 menu = case.page.get_by_role('button', name='Menu', exact=True)
                 menu.click()
                 expect(notice).to_be_hidden()
-                expect(case.page.locator('header a[data-mft-booking]')).to_be_visible()
+                expect(case.page.locator('header a[href="/how-to-start-therapy/"]')).to_be_visible()
                 case.zero()
                 menu.click()
                 expect(notice).to_be_visible()

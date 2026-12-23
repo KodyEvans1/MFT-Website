@@ -1,24 +1,24 @@
 {
   "version": 1,
-  "contentRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
+  "contentRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
   "approvals": {
     "clinical": {
       "status": "approved",
       "reviewer": "Practice owner (Kody Evans)",
-      "reviewedRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
-      "evidence": "Owner explicitly approved deployment of the December 21 draft containing the standardized biographies, and requested the pattern be used across the website. Factual scope, credentials, service selection and existing clinical guidance remain the basis; no independent clinical review or new treatment effectiveness claim is asserted."
+      "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+      "evidence": "December 22 owner instruction authorizes fixing marketing pages while retaining clinician professional identities. This revision uses the established clinician biographies and registry for identity-first search summaries and short adult-care introductions on the Tri-Cities landing page. Existing biographies, credentials, population scope, portraits, rates and care requirements are preserved; no independent clinical review or new treatment effectiveness claim is asserted."
     },
     "operational": {
       "status": "approved",
       "reviewer": "Practice owner (Kody Evans)",
-      "reviewedRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
-      "evidence": "Owner requested two direct new/returning scheduling paths site-wide and removal of Gary; authorized publication and requested roster layouts that support odd clinician counts. SimplePractice service codes, data collection policy and campaigns unchanged. On December 21 the owner clarified that the former Gary URL should not redirect; only the two redirect rules were removed."
+      "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+      "evidence": "December 22 owner authorized bounded website and advertising improvements. Tri-Cities remains adult individual telehealth for clients in Washington with the physical office disclosed as Woodinville. The landing page now links to three current adult-care clinicians. Direct new-client requests and returning-client sign-in, clinician destinations, service codes and measurement policy are unchanged."
     },
     "publication": {
       "status": "approved",
       "reviewer": "Practice owner (Kody Evans)",
-      "reviewedRevision": "e666fb14bce7c2d3a5385f6952f193130f518b40596022724c5ab96405c19b83",
-      "evidence": "Owner explicitly instructed: deploy it; standardize this across the website. Release subject to build, security and scheduling verification. The owner subsequently confirmed full removal with no redirect."
+      "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+      "evidence": "The owner instructed: go ahead and do what you need to do, and fix these things, with the explicit condition that clinician professional identities and pages remain intact. This is authorization to publish these bounded changes after build and scheduling regression verification; it does not approve Google data collection."
     }
   }
 }

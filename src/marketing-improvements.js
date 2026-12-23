@@ -67,9 +67,11 @@ function clinicianCards(p) {
   const cards = p.profileKeys.map(key => {
     const c = clinician(key), person = people.find(x => x.slug === c.slug && x.status === 'current');
     if (!person || !person.populations.includes('adults')) throw Error('Unsupported adult profile: ' + key);
-    return `<article class="marketing-clinician-card" data-clinician="${ui.esc(c.slug)}"><p class="kicker">Explore the existing profile</p><h3>${ui.esc(c.name)}</h3><p class="marketing-credential">${ui.esc(person.credential)}</p><p>Read about ${ui.esc(c.name.split(' ')[0])}'s approach and the age groups and services described in the practice biography. Confirm individual telehealth fit, current appointment options, and insurance benefits before care.</p><p><a href="/${ui.esc(c.slug)}/">Meet ${ui.esc(c.name.split(' ')[0])} &rarr;</a></p>${button({kind:'clinician',clinician:key,primary:`Request an Evaluation With ${c.name.split(' ')[0]}`},'clinician','outline-dark')}</article>`;
+    const description = p.profileDescriptions?.[key];
+    if (typeof description !== 'string' || !description.trim()) throw Error('Missing reviewed clinician introduction: ' + key);
+    return `<article class="marketing-clinician-card" data-clinician="${ui.esc(c.slug)}"><p class="kicker">Get to know your therapist</p><h3>${ui.esc(c.name)}</h3><p class="marketing-credential">${ui.esc(person.credential)}</p><p>${ui.esc(description)}</p><p><a href="/${ui.esc(c.slug)}/">Meet ${ui.esc(c.name.split(' ')[0])} &rarr;</a></p>${button({kind:'clinician',clinician:key,primary:`Request an Evaluation With ${c.name.split(' ')[0]}`},'clinician','outline-dark')}</article>`;
   }).join('');
-  return `<section class="section marketing-clinicians mft-component" id="clinicians" aria-labelledby="marketing-clinicians-title">${ui.heading({id:'marketing-clinicians',kicker:'Find a clinician who fits',title:'Explore approaches before choosing care.',intro:'These practice profiles describe adult care. The practice confirms telehealth suitability, current appointment options, and applicable insurance benefits.'})}<div class="marketing-clinician-grid">${cards}</div><p><a href="/team/">View the full team</a></p></section>`;
+  return `<section class="section marketing-clinicians mft-component" id="clinicians" aria-labelledby="marketing-clinicians-title">${ui.heading({id:'marketing-clinicians',kicker:'Find a clinician who fits',title:'Meet the people behind your online care.',intro:'Read each therapist’s full biography to understand their approach, experience, and the people they work with. For adult individual telehealth, confirm the format and current appointment options in SimplePractice; insurance benefits depend on the clinician and your plan.'})}<div class="marketing-clinician-grid">${cards}</div><p><a href="/team/">View the full team</a></p></section>`;
 }
 function triCities(p) {
   const s = costs.services;
@@ -116,7 +118,7 @@ function profile(html, p) {
   return out.replace('</main>',block + '</main>');
 }
 function metadata(html,p) {
-  const title=p.title+' | M.F.T.', description='Online individual therapy for adults in Kennewick, Pasco, Richland, and West Richland. Explore clinician fit, payment options, and how to request care.';
+  const title=p.title+' | M.F.T.', description='Online therapy and counseling for adults in Kennewick, Pasco, Richland, and West Richland. Meet the clinicians and request an individual evaluation.';
   return html.replace(/<title>[\s\S]*?<\/title>/,`<title>${ui.esc(title)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/,`<meta name="description" content="${ui.esc(description)}">`)
     .replace(/<meta property="og:(title|description)" content="[^"]*">/g,(_,key)=>`<meta property="og:${key}" content="${ui.esc(key==='title'?title:description)}">`)

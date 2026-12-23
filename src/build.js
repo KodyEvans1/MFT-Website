@@ -51,9 +51,17 @@ const autumnProfile = require('../content/autumn-profile.json');
 const autumnBooking = require('./autumn-booking');
 clinicianData.push([autumnProfile.name, autumnProfile.slug, autumnProfile.credential, autumnProfile.clients, autumnProfile.focusAreas.join('; '), autumnProfile.summary, autumnProfile.portrait.path]);
 
+// Identity-first search summaries describe the existing profiles. The biography,
+// portrait, credentials, specialties, and clinician-specific scheduling stay intact.
+const clinicianSearch = {
+  'emily-johnsrud-bio': {title:'Emily Johnsrud, LMFTA | Woodinville & Online Therapy', description:'Meet Emily Johnsrud, LMFTA. Therapy for children 6+, teens, adults, couples, and families in Woodinville and online in Washington.'},
+  'sonia-hassan-bio': {title:'Sonia Hassan, LSWAIC | Woodinville & Online Therapy', description:'Meet Sonia Hassan, LSWAIC. Counseling for teens, adults, older adults, and couples in Woodinville and online across Washington.'},
+  'autumn-alexander': {title:'Autumn Alexander, LMHCA | Woodinville & Online Therapy', description:'Meet Autumn Alexander, LMHCA. Therapy for children 6+, teens, young adults, and adults in Woodinville and online in Washington.'}
+};
+
 const clinicians = clinicianData.map(([name,slug,credential,clients,specialties,summary,image]) => ({
   type:'clinician', name:presentation.person(slug).name, slug, credential, clients, specialties, eyebrow:credential, h1:presentation.person(slug).name, summary, image,
-  title:`${name} | Marriage.Family.Therapy`, description:slug===autumnProfile.slug?'Meet Autumn Alexander, LMHCA, working with children ages 6+, teens, and adults at Marriage.Family.Therapy. Request an appointment through SimplePractice.':`Meet ${name}, serving clients through Marriage.Family.Therapy in Woodinville and online in Washington.`,
+  title:clinicianSearch[slug]?.title || `${name} | Marriage.Family.Therapy`, description:clinicianSearch[slug]?.description || `Meet ${name}, serving clients through Marriage.Family.Therapy in Woodinville and online in Washington.`,
   body:`Therapy is tailored to the client’s needs, goals, relationships, and experiences. Review populations served and focus areas, then use the secure appointment pathway for current availability.`,
   items:specialties.split('; '), index:true, review:'Clinician must confirm credentials, scope, specialties, availability, and photo'
 }));

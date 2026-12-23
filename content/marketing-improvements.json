@@ -4,17 +4,24 @@
   "routes": {
     "online-therapy-tri-cities-wa": {
       "kind": "regional-individual",
-      "title": "Online Individual Therapy for Adults in the Tri-Cities",
+      "title": "Online Therapy & Counseling for Adults in the Tri-Cities",
       "eyebrow": "Serving Kennewick, Pasco, Richland, and West Richland online",
-      "summary": "Meet with an M.F.T. clinician by secure video from a private location in Washington. Explore clinician fit, payment options, and appointment availability without traveling to our Woodinville office.",
+      "summary": "Choose a therapist for one-to-one online counseling from Kennewick, Pasco, Richland, or West Richland. Meet by secure video from a private location in Washington, with care shaped around your concerns and the clinician you choose.",
       "primary": "Request an Individual Evaluation",
       "secondary": "Explore an Optional Consultation",
       "secondaryHref": "#optional-consultations",
       "note": "You may request your initial individual evaluation directly. Both consultations are optional and are not therapy sessions or diagnostic evaluations. Appointment requests are subject to confirmation.",
       "location": "We serve eligible Tri-Cities clients online. Our physical office is in Woodinville, Washington; we do not have a Tri-Cities branch office. Telehealth depends on clinician availability, clinical fit, and your physical location at the time of the appointment.",
       "profileKeys": [
-        "sonia"
-      ]
+        "sonia",
+        "emily",
+        "autumn"
+      ],
+      "profileDescriptions": {
+        "sonia": "Sonia supports adults through life transitions, grief, stress, and relationship concerns. Her approach includes CBT, DBT skills, mindfulness, and attention to emotional and physical experiences.",
+        "emily": "Emily brings CBT, DBT, attachment-based, and family systems perspectives to work with adults navigating difficult emotions, grief, life changes, and relationship patterns.",
+        "autumn": "Autumn uses person-centered, trauma-informed, and integrative approaches with adults navigating difficult experiences, emotional responses, identity, and family stress."
+      }
     },
     "sonia-hassan-bio": {
       "kind": "clinician",

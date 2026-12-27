@@ -17,6 +17,8 @@
   GA4_BASIC_MEASUREMENT_ENABLED = "false"
   SITE_INDEXING_ENABLED = "true"
   OPS_HANDOFF_COLLECTION_ENABLED = "true"
+  # Owner-approved optional first-party booking reference pilot; Google stays disabled.
+  OPS_BOOKING_REFERENCE_ENABLED = "true"
 [context.deploy-preview.environment]
   GA4_BASIC_MEASUREMENT_ENABLED = "false"
   SITE_INDEXING_ENABLED = "false"

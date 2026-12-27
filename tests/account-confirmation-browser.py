@@ -18,7 +18,7 @@ REQUEST = 'https://marriagefamilytherapy.clientsecure.me/request'
 SIGN_IN = 'https://marriagefamilytherapy.clientsecure.me/sign-in'
 ACK = 'mft.newClientAccountAcknowledgment.v1'
 PRIMARY = 'a[data-marketing-appointment="primary"]'
-FREE = '.mh-hero a[data-mft-ten-minute-consultation="true"]'
+HOME_NEW = '.mh-hero a[data-mft-booking-intent="appointment"]'
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)', (ROOT / 'dist/_headers').read_text())[1]
 spec = importlib.util.spec_from_file_location('mft_scheduling_harness', ROOT / 'tests/scheduling-browser-harness.py')
 harness = importlib.util.module_from_spec(spec)
@@ -170,7 +170,7 @@ try:
         report['isolation'] = 'Collector DNS preflight failed with ERR_NAME_NOT_RESOLVED before browser-target request interception'
 
         for width in [320, 390, 1440]:
-            for selector, path in [(PRIMARY, '/new-page/'), (FREE, '/')]:
+            for selector, path in [(PRIMARY, '/new-page/'), (HOME_NEW, '/')]:
                 case = Case(browser, path=path, width=width)
                 page = case.page
                 link = page.locator(selector).first
@@ -181,8 +181,9 @@ try:
                 no_handoff(case)
                 finish(case, selector, keyboard=width == 320)
                 assert case.names().count('simplepractice_exit') == 1
-                if selector == FREE:
-                    assert case.names().count('consultation_click') == 1
+                if selector == HOME_NEW:
+                    assert case.names().count('appointment_request_click') == 1
+                    assert case.names().count('consultation_click') == 0
                 checked(f'First-time {selector} at {width}px navigates directly with the optional notice unset')
                 case.close()
 
@@ -273,3 +274,4 @@ finally:
         report['interceptedRequests'] = interceptor.request_count
     (OUT / 'result.json').write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
+

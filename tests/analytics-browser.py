@@ -203,7 +203,7 @@ try:
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.screenshot(path=str(OUT / f'consent-{width}x{height}.png'))
             notice.get_by_role('button', name='Decline', exact=True).click()
-            link = page.locator('.mh-hero a[data-mft-ten-minute-consultation="true"]')
+            link = page.locator('.mh-hero a[data-mft-booking-intent="appointment"]')
             assert link.get_attribute('href') == 'https://marriagefamilytherapy.clientsecure.me/request'
             expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
             link.focus()
@@ -226,3 +226,4 @@ finally:
         report['interceptedRequests'] = interceptor.request_count
     (OUT / 'result.json').write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
+

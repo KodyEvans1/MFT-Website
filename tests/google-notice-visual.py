@@ -72,8 +72,8 @@ try:
             assert choice_box and choice_box['x']>=0 and choice_box['y']>=0 and choice_box['x']+choice_box['width']<=width+1 and choice_box['y']+choice_box['height']<=height+1,choice_box
             banner.screenshot(path=str(OUT/f'notice-google-choice-{mode}-{width}.png'))
             banner.locator('[data-choice="dismiss"]').click()
-            free=page.locator('main a[data-mft-ten-minute-consultation="true"]').first
-            assert free.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
+            new_client=page.locator('.mh-hero a[data-mft-booking-intent="appointment"]').first
+            assert new_client.get_attribute('href')=='https://marriagefamilytherapy.clientsecure.me/request'
             expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
             page.evaluate('MFTAnalyticsConsent.show()')
             expect(page.locator('#mft-analytics-consent')).to_be_visible()

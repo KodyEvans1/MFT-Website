@@ -10,6 +10,8 @@ const SITE = 'https://www.mft.care';
 const ENABLE_FLAG = 'GA4_BASIC_MEASUREMENT_ENABLED';
 const HANDOFF_ENABLE_FLAG = 'OPS_HANDOFF_COLLECTION_ENABLED';
 const HANDOFF_ENDPOINT = 'https://ops.mft.care/api/marketing/attribution';
+const BOOKING_REFERENCE_ENDPOINT = 'https://ops.mft.care/api/marketing/booking-reference';
+const bookingReferenceEnabled = env => handoffEnabled(env) && /^true$/i.test(String(env.OPS_BOOKING_REFERENCE_ENABLED || ''));
 const GOOGLE_POLICY_FILE = 'content/google-measurement-policy.json';
 const GOOGLE_FLOW_FILE = 'content/google-measurement-flow.json';
 const GOOGLE_RUNTIME_ASSET = 'mft-google-measurement.js';
@@ -155,12 +157,14 @@ function inject(html, route, allowedRoutes, env = process.env, policy = GOOGLE_P
   const tag = '<script src="/assets/mft-analytics.js?v=' + assetVersion('mft-analytics.js') +
     '" defer data-mft-measurement-controller="first-party" data-mft-google-mode="' + (google ? GOOGLE_RUNTIME_MODE : 'disabled') +
     '" data-mft-page-key="' + pageKey(p) + '"' +
-    (ops ? ' data-mft-handoff-endpoint="' + HANDOFF_ENDPOINT + '"' : '') + '></script>';
+    (ops ? ' data-mft-handoff-endpoint="' + HANDOFF_ENDPOINT + '"' : '') +
+    (bookingReferenceEnabled(env) ? ' data-mft-booking-reference-endpoint="' + BOOKING_REFERENCE_ENDPOINT + '"' : '') + '></script>';
   if (!html.includes('</body>')) throw new Error('Missing closing body tag for first-party controller injection: ' + p);
   return { html: html.replace('</body>', googleTag + tag + '</body>'), injected: true, googleInjected:google, reason: google ? 'reviewed-google-and-first-party-page' : 'approved-public-first-party-page' };
 }
 module.exports = { MEASUREMENT_ID, SITE, ENABLE_FLAG, HANDOFF_ENABLE_FLAG, HANDOFF_ENDPOINT, GOOGLE_POLICY_FILE,
   GOOGLE_FLOW_FILE, GOOGLE_RUNTIME_ASSET, GOOGLE_RUNTIME_MODE, GOOGLE_EVENT, CANDIDATE_GOOGLE_ROUTES, REVIEWED_DOCUMENT_TITLES,
   flowHash, runtimeHash, googleReviewDigest, validateReviewedDocumentTitles, reviewedDocumentTitles, assertReviewedDocumentTitle,
-  enabled, handoffEnabled, controllerEnabled, googleRequested, googlePolicy, validateGooglePolicy, isGoogleEligible,
+  enabled, handoffEnabled, bookingReferenceEnabled, controllerEnabled, googleRequested, googlePolicy, validateGooglePolicy, isGoogleEligible,
   normalizeRoute, isSensitive, pageKey, inject, assetVersion, strip, frameVersion };
+

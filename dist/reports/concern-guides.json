@@ -7,7 +7,7 @@
   "entries": [
     {
       "slug": "adhd-neurodivergence-therapy",
-      "revision": "5b16055b1a757b563bcbad607e0ebb430b8c3af8991831931ae290233e4ba0ae",
+      "revision": "c6a2ab9bb31d1215ffeb6e5af32065da48ac4269ed9b2292e33f235afb5e19f0",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
@@ -20,13 +20,12 @@
     },
     {
       "slug": "depression-therapy",
-      "revision": "4bd374b74640c11f112060c8ad3fccb4811cb62f7f903f418ad72ea338e3496e",
+      "revision": "566c86cf07696c22dfbb55de27980d76a58120f92f47da5a1d44858de99f3398",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
         "kody-evans-bio",
         "emily-johnsrud-bio",
-        "gary-ashley",
         "sonia-hassan-bio"
       ],
       "sources": [
@@ -36,13 +35,12 @@
     },
     {
       "slug": "grief-counseling",
-      "revision": "bee394a6182e2022327704fdb6332a0844fa475baab82bc0c038a0728716f09a",
+      "revision": "eb89a5a5e9cfd226bf67ad94a96c86181482cc7217af90a0fad2b7c697059778",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
         "dr-nolan",
         "emily-johnsrud-bio",
-        "gary-ashley",
         "sonia-hassan-bio"
       ],
       "sources": [
@@ -52,7 +50,7 @@
     },
     {
       "slug": "parenting-family-stress-therapy",
-      "revision": "6b281805d5c5d7a2597401b513a470cc2ef25352f057aa018869ba68a9bb423f",
+      "revision": "29430aefed1d6af5a585106f02d8d1ee578c9994598e0c903d341cd3a337453d",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
@@ -68,14 +66,13 @@
     },
     {
       "slug": "relationship-issues-therapy",
-      "revision": "beb3f3a29bd7f03072658a7d0ca8029a327b09e3081f328316cda983dc4273b8",
+      "revision": "84ab8ce1b6ec01fdbe0612ae7e27d5e1cad58406950f54c3ad3b6a1711c7e7a3",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
         "kody-evans-bio",
         "dr-nolan",
         "emily-johnsrud-bio",
-        "gary-ashley",
         "sonia-hassan-bio"
       ],
       "sources": [
@@ -86,13 +83,12 @@
     },
     {
       "slug": "self-esteem-identity-therapy",
-      "revision": "dd52a068d4a01f805e6724d966382b5c47a2d22cb577a9781a05028d2920cc2a",
+      "revision": "d42343a5c712f68639386d6c64d44b3ff4f84d3b7830278ff10c398af230c389",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
         "kody-evans-bio",
         "dr-nolan",
-        "gary-ashley",
         "sonia-hassan-bio",
         "autumn-alexander"
       ],
@@ -103,7 +99,7 @@
     },
     {
       "slug": "substance-use-recovery-therapy",
-      "revision": "d0c075a5ab5af2a0fb1561e1cf32aac457de6068722998a75416ccf526ccbf61",
+      "revision": "ab00a9b39680ce733708c61f57823acfd5b00fba00369a1b18b66bdf4658eaf7",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [],
@@ -114,14 +110,13 @@
     },
     {
       "slug": "life-transitions-therapy",
-      "revision": "05e566bfb43aaacf7bbdf365c6f3696f47773715f316e2cbbf91cf101798ae28",
+      "revision": "11271949f80ae70fef17af177fdf037985a78091ead1956682e80f46a2c2105b",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
         "kody-evans-bio",
         "dr-nolan",
         "emily-johnsrud-bio",
-        "gary-ashley",
         "sonia-hassan-bio"
       ],
       "sources": [
@@ -131,12 +126,11 @@
     },
     {
       "slug": "trauma-therapy",
-      "revision": "20d8b08d7f397b6d8eff2f06b36321cd6c439c7e53fc3c913c66d374d138b3e1",
+      "revision": "c4bb7a8b5c3b9958b9c9547854a216e0666f376d8e5de97262133fb87bba34db",
       "sections": 8,
       "activeInBuild": true,
       "clinicians": [
         "emily-johnsrud-bio",
-        "gary-ashley",
         "sonia-hassan-bio",
         "autumn-alexander"
       ],

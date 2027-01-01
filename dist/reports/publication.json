@@ -3,6 +3,7 @@
   "indexingEnabled": false,
   "context": "local",
   "coreSitemapCandidates": [
+    "https://www.mft.care/couples-family-care-program/",
     "https://www.mft.care/",
     "https://www.mft.care/services/",
     "https://www.mft.care/what-we-help-with/",
@@ -25,7 +26,6 @@
     "https://www.mft.care/kody-evans-bio/",
     "https://www.mft.care/dr-nolan/",
     "https://www.mft.care/emily-johnsrud-bio/",
-    "https://www.mft.care/gary-ashley/",
     "https://www.mft.care/sonia-hassan-bio/",
     "https://www.mft.care/autumn-alexander/",
     "https://www.mft.care/online-therapy-spokane-wa/",
@@ -62,6 +62,7 @@
     "https://www.mft.care/family-systems-therapy/",
     "https://www.mft.care/mindfulness-based-therapy/",
     "https://www.mft.care/trauma-informed-therapy/",
+    "https://www.mft.care/scheduling-details/",
     "https://www.mft.care/how-to-start-therapy/",
     "https://www.mft.care/how-to-choose-a-therapist/",
     "https://www.mft.care/online-vs-in-person-therapy/",
@@ -3102,67 +3103,67 @@
       "slug": "online-therapy-king-county-wa",
       "owner": "core",
       "registryStatus": "existing",
-      "sha256": "f8b7f2f8545f2e46b47568ddaebc76d82ae5eb86e33a5998cec764d57b8ea211"
+      "sha256": "9278f7569b6930953bbe1ebeabe0c8a63a7201993bc642df65411eb06280f596"
     },
     {
       "slug": "online-therapy-snohomish-county-wa",
       "owner": "core",
       "registryStatus": "existing",
-      "sha256": "ed6fa01681deb37048661f785d57bd4254599628520e9932d4f02f030dc44e0d"
+      "sha256": "66abdc54ea62c33674046ff387aa1f653bf06bc409ef93b6be28edcb05008887"
     },
     {
       "slug": "online-therapy-bothell-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "33fba29054fb729af8b3771d5879b6e22101c068652d7192df823d3d17ccebbe"
+      "sha256": "fcc6e282395223b44e8a2fdfb166f9b99d4d7d27bbd004252baf0a706c03c869"
     },
     {
       "slug": "online-therapy-bremerton-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "61cd25b3c894d29e5e85ef110cdd0b50afa2bced0a377d95abd6d12cdd0c56b9"
+      "sha256": "67039b0a0c4b7f7758c4da78d0d53101669fe54bbb87ca4737e0695623ec330a"
     },
     {
       "slug": "online-therapy-fircrest-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "3cc27ed50b1624e96166d199517d47f90c2d3b6d9fdddb8a77eed5028915e25e"
+      "sha256": "37a97773f3f5444d2d1135c7cdc64cf5f423d2620a92cf7a8cd5dbb561f180ab"
     },
     {
       "slug": "online-therapy-kirkland-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "13aa69a2b2729a193c001a8ec63f858966de1ea13400c1e4e1574b2e25b355fd"
+      "sha256": "73a6eece14672b9da944e9fc4a72c20f41ac134f74d61682b8e004a205d8b1c2"
     },
     {
       "slug": "online-therapy-redmond-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "2de1fd7421cf3096089dbb1aff45a70e805215fcdf52f6aff5ed1b875412d999"
+      "sha256": "7da6de221eb5abcf9d9c6fb942c0e5228932432e65417c11fc62a6cd8db63d21"
     },
     {
       "slug": "online-therapy-spokane-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "f52aafa376625f677e352ca6ba7bef534c0ef95eb5317df9608f85e7697e1613"
+      "sha256": "9da87d997826ac5ce89ef1c1922b3f697f526e878fe456c7a7022d4071dfbf16"
     },
     {
       "slug": "online-therapy-vancouver-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "04c0cc58dcb9ddcc7334b468a4fe5399712475a86fae3306a095fa5e09f532d6"
+      "sha256": "a86083c1a841e86fafa63bd750370229a7e77292e4587913f0bc274913507244"
     },
     {
       "slug": "online-therapy-wenatchee-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "84118e7d724dc84841b2ceeebcd006d973512bc4e373f99e3ece6241cf68abbe"
+      "sha256": "6f49b5fa1e13ec5075b3913a7fbe203f7eb2b6c00b1b2ec977c19a61322e3a5a"
     },
     {
       "slug": "online-therapy-yakima-wa",
       "owner": "core",
       "registryStatus": "draft",
-      "sha256": "137f1272cad68a1456c53c62df31e91e9a1c87dd764508836e0983b2eddabcfb"
+      "sha256": "9f34e355b6bd6f468db81836b0fce92b527e7616b0cf67d84e25e2c238185d3a"
     }
   ],
   "expectedSitemapUrls": []

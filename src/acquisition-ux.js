@@ -111,7 +111,7 @@ function clinicianPage(html, slug, p) {
 
 function couplesOptions() {
   const short = costs.services.shortConsultation;
-  return `<div class="acquisition-payment" data-acquisition-payment id="couples-starting-price"><p><strong>Required short couples consultation (private pay).</strong> A ${short.durationMinutes}-minute conversation in a ${short.bookingBlockMinutes}-minute appointment block.</p><p>The separate one-hour couples consultation is also private pay. <a href="#couples-starting-costs">Compare the distinct options</a> before choosing a service.</p></div>`;
+  return `<div class="acquisition-payment" data-acquisition-payment id="couples-starting-price"><p><strong>Choose a ${short.durationMinutes}-minute or 53-minute initial couples consultation (private pay).</strong> The shorter conversation uses a ${short.bookingBlockMinutes}-minute appointment block; the longer conversation uses a one-hour block.</p><p>Either option meets the initial consultation step. Separate partner evaluations follow. <a href="#couples-starting-costs">Compare the options</a>.</p></div>`;
 }
 
 function servicePage(html, slug) {

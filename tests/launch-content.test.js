@@ -29,7 +29,7 @@ test('individual and couples consultation choices use the approved different sta
   const body=h=>h.match(/<main\b[^>]*>[\s\S]*?<\/main>/)[0];
   const individual=text(body(page('new-page'))),couples=text(body(page('marriage-and-couples-therapy-counseling')));
   assert.match(individual,/26-minute individual consultation/);assert.match(individual,/30-minute booking block/);assert.match(individual,/Diagnostic evaluation \(90791\)/);assert.doesNotMatch(individual,/30-minute couples consultation/);
-  assert.match(couples,/short couples consultation/i);assert.match(couples,/26-minute[\s\S]*30-minute booking block/);assert.match(couples,/couples therapy/i);assert.match(couples,/Couples consultations and couples sessions are private pay/);assert.doesNotMatch(couples,/53-minute first clinical session/);
+  assert.match(couples,/initial couples consultation/i);assert.match(couples,/26-minute[\s\S]*30-minute booking block/);assert.match(couples,/couples therapy/i);assert.match(couples,/Couples consultations and couples sessions are private pay/);assert.doesNotMatch(couples,/53-minute first clinical session/);
 });
 test('free consultation links are direct; informational guidance is on the getting-started page',()=>{
   for(const slug of ['new-page','marriage-and-couples-therapy-counseling']){const h=page(slug);assert.match(text(h),/10-minute/);assert.match(h,/https:\/\/marriagefamilytherapy\.clientsecure\.me\/request/);}

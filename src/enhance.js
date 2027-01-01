@@ -45,10 +45,10 @@ function consultationBlock(route){
   const href=booking(route);
   const couples=new Set(['/marriage-and-couples-therapy-counseling/','/marriagereset/','/new-page-1/','/new-page-2/']).has(route);
   const intro=couples
-    ? 'All couples start with a paid 30-minute consultation to align goals and the rhythm of care. An optional 10-minute phone call may come first, but does not replace it.'
+    ? 'All couples start with a paid 26-minute or 53-minute initial consultation to align goals and the rhythm of care. An optional 10-minute phone call may come first, but does not replace it.'
     : 'Individual clients may go directly to a diagnostic evaluation (90791). The free 10-minute phone consultation and 30-minute individual consultation are optional.';
   const second=couples
-    ? `<article class="option-card"><p class="option-time">Required first step</p><h3>30-minute couples consultation</h3><p>Begin aligning goals and agree on the rhythm and frequency of care before partner evaluations and ongoing sessions.</p><a class="text-link" href="${href}">Schedule a 30-minute couples consultation &rarr;</a></article>`
+    ? `<article class="option-card"><p class="option-time">Required first step</p><h3>Initial couples consultation</h3><p>Choose a 26-minute conversation in a 30-minute booking block or a 53-minute conversation in a one-hour block. Begin aligning goals before partner evaluations and ongoing sessions.</p><a class="text-link" href="${href}">Schedule an initial couples consultation &rarr;</a></article>`
     : `<article class="option-card"><p class="option-time">Optional</p><h3>30-minute individual consultation</h3><p>More time to discuss fit, questions, and the care process. This consultation is optional and is separate from the diagnostic evaluation.</p><a class="text-link" href="${href}">Schedule a 30-minute individual consultation &rarr;</a></article>`;
   const third=couples
     ? `<article class="option-card"><p class="option-time">After the consultation</p><h3>One diagnostic evaluation per partner</h3><p>Each partner meets separately with the couples therapist for a one-time evaluation. These visits inform the shared treatment plan; they are not ongoing individual therapy. Then return together for 53-minute couples sessions.</p><a class="text-link" href="/how-to-start-therapy/#couples-journey">See the couples journey &rarr;</a></article>`

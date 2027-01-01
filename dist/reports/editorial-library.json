@@ -9,17 +9,12 @@
       "slug": "person-centered-therapy",
       "family": "modality",
       "status": "draft",
-      "revisionHash": "1dde7df324103c2ff46943ff230166425e06e2c216c5298c1c433ead624708d8",
+      "revisionHash": "2ce2c80f69244897e31c6833cf828127c5a937ff8be7e42a83130ecf1216fd39",
       "articleWords": 276,
       "sources": [
         "person-centered"
       ],
       "clinicianLinks": [
-        {
-          "slug": "gary-ashley",
-          "basis": "approach",
-          "approach": "person-centered-therapy"
-        },
         {
           "slug": "dr-nolan",
           "basis": "approach",
@@ -38,18 +33,12 @@
       "slug": "strengths-based-therapy",
       "family": "modality",
       "status": "draft",
-      "revisionHash": "786b63cd95e63f54fbb17a3438cb848ab7f3a01a52a3e0fb019572297afbfd2c",
+      "revisionHash": "2ac01c4655023d31c89f6911603eb91ef70790123f44bed482e36bc7bd7e1c04",
       "articleWords": 285,
       "sources": [
         "strengths"
       ],
-      "clinicianLinks": [
-        {
-          "slug": "gary-ashley",
-          "basis": "approach",
-          "approach": "strengths-based-therapy"
-        }
-      ],
+      "clinicianLinks": [],
       "requiredBeforePublication": [
         "editorial review",
         "clinical review",
@@ -62,7 +51,7 @@
       "slug": "integrative-therapy",
       "family": "modality",
       "status": "draft",
-      "revisionHash": "c72fdc4d762e3bb5f7b0cac3f105252c12a4346aaa39c68c4f945f8f0426b4cf",
+      "revisionHash": "4191d2140e67ab27b76ddd81c7679dbd7555a8af3cbcfab5322177c72098394d",
       "articleWords": 278,
       "sources": [
         "integrative"
@@ -93,7 +82,7 @@
       "slug": "repeated-conflict",
       "family": "relationship",
       "status": "draft",
-      "revisionHash": "2debfc814146a4f1eba46540fc40ed39958a35f25f0547aad8757f6bde28d975",
+      "revisionHash": "23003613be092fd8da7bb4e5d591181a8557d7782be1e4d6480c3b89a0974434",
       "articleWords": 289,
       "sources": [
         "conflict",
@@ -102,10 +91,6 @@
       "clinicianLinks": [
         {
           "slug": "kody-evans-bio",
-          "basis": "couples"
-        },
-        {
-          "slug": "gary-ashley",
           "basis": "couples"
         }
       ],
@@ -121,7 +106,7 @@
       "slug": "emotional-distance",
       "family": "relationship",
       "status": "draft",
-      "revisionHash": "ce9a2972df50a8a3aeb5e128bf079b9d50b8cfdab85d3d07e406b6ab0dea614c",
+      "revisionHash": "1b029ba0e2e0143c31e66f123c7e54f1406829eb55c3663a95fd6ac843700f74",
       "articleWords": 288,
       "sources": [
         "connection",
@@ -153,7 +138,7 @@
       "slug": "repair-after-conflict",
       "family": "relationship",
       "status": "draft",
-      "revisionHash": "d0f762fa5b5680be2fb70b86eacb42795b606a9bbafc0f48e6d5108a69b008c8",
+      "revisionHash": "9241140d21dceb0c3ff1b27c5f2e762d2890b21da5ca834555c39ee1ab240077",
       "articleWords": 297,
       "sources": [
         "repair",
@@ -162,10 +147,6 @@
       "clinicianLinks": [
         {
           "slug": "kody-evans-bio",
-          "basis": "couples"
-        },
-        {
-          "slug": "gary-ashley",
           "basis": "couples"
         }
       ],
@@ -181,7 +162,7 @@
       "slug": "what-happens-first-therapy-session",
       "family": "decision",
       "status": "draft",
-      "revisionHash": "bbc08e9bfd28d763e8ba0e189dbee9a7bfb672028656a7631a5cb4e42ac82407",
+      "revisionHash": "7b3603caa17dca26ec3c00874ff94614a345f2937f43b57df51bde39a3ca042c",
       "articleWords": 342,
       "sources": [
         "psychotherapy",
@@ -200,7 +181,7 @@
       "slug": "what-happens-in-couples-therapy",
       "family": "decision",
       "status": "draft",
-      "revisionHash": "d6b60be381371f0956bc8cfd771a8dfe1e67030bd390cdb64a6ce0c809b653cc",
+      "revisionHash": "38c8f03b45a54c90f65a68f28d12145794e36bbd1154a40209ce18c760f84fb1",
       "articleWords": 287,
       "sources": [
         "couples-profile",
@@ -232,7 +213,7 @@
       "slug": "online-vs-in-person-couples-therapy",
       "family": "decision",
       "status": "draft",
-      "revisionHash": "24cd4a7b9c73e77edef5cea3638b2db9d428d2fb19376a7141e25aacf62eed3d",
+      "revisionHash": "65261098e23934c76a2800d4ced70512e213061ee0ac84e9c6f530b8de25fa0e",
       "articleWords": 313,
       "sources": [
         "telehealth",

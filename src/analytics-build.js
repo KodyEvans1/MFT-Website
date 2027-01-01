@@ -98,6 +98,7 @@ const SENSITIVE_PATHS = [
   /^\/portal(?:\/|$)/,
   /^\/patient(?:\/|$)/,
   /^\/intake(?:\/|$)/,
+  /^\/couples-family-care-program(?:\/|$)/,
   /^\/assessment(?:\/|$)/,
   /^\/insurance(?:\/|$)/,
   /^\/check-my-coverage(?:\/|$)/,

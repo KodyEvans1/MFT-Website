@@ -70,7 +70,14 @@ for (const file of htmlFiles) {
   if (json) try { JSON.parse(json); } catch (e) { errors.push(`${file}: invalid JSON-LD ${e.message}`); }
   if (/Maritain|free virtual free virtual|2024 retreat|kody-evans\.clientsecure/.test(h)) errors.push(`${file}: known stale or incorrect text`);
   const forms=count(h,/<form\b/gi);
-  if (forms) errors.push(`${file}: public forms are not part of the care-team invitation model`);
+  const isProgramWaitlist = normalized.endsWith('/couples-family-care-program/index.html');
+  if (forms && !isProgramWaitlist) errors.push(`${file}: public forms are not part of the care-team invitation model`);
+  if (isProgramWaitlist) {
+    const expectedNames = ['acknowledged', 'email', 'name', 'phone', 'website'];
+    const actualNames = [...h.matchAll(/<input\b[^>]*\bname="([^"]+)"/gi)].map(x => x[1]).sort();
+    if (forms !== 1 || !/<form\b[^>]*data-program-waitlist[^>]*action="https:\/\/ops\.mft\.care\/api\/couples-family-care\/waitlist"[^>]*method="post"/.test(h) || JSON.stringify(actualNames) !== JSON.stringify(expectedNames) || /<textarea\b|data-netlify=/i.test(h)) errors.push(`${file}: program form must remain a contact-only Ops waitlist request`);
+    if (/data-mft-analytics|mft-google-measurement\.js|googletagmanager\.com\/gtag/i.test(h)) errors.push(`${file}: waitlist form must not carry analytics`);
+  }
   if (isAssessmentForm || isAssessmentThanks) {
     if (!h.includes('data-marriage-reset=')) errors.push(`${file}: missing invitation-only explanation`);
     if (/<input\b|<textarea\b|data-netlify="true"|name="partner-email"/i.test(h)) errors.push(`${file}: obsolete public partner-data collection`);

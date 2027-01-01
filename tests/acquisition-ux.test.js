@@ -126,9 +126,9 @@ test('service-page starting costs precede the existing primary action without ch
     assert.match(html, /id="marketing-scheduling-help"/);
   }
   const couples = output('marriage-and-couples-therapy-counseling');
-  assert.match(plain(hero(couples)), /Required short couples consultation \(private pay\)/);
-  assert.match(plain(hero(couples)), /26-minute conversation in a 30-minute appointment block/);
-  assert.match(plain(hero(couples)), /separate one-hour couples consultation is also private pay/);
+  assert.match(plain(hero(couples)), /Choose a 26-minute or 53-minute initial couples consultation \(private pay\)/);
+  assert.match(plain(hero(couples)), /shorter conversation uses a 30-minute appointment block/);
+  assert.match(plain(hero(couples)), /Either option meets the initial consultation step/);
   assert.match(couples, /One diagnostic evaluation per partner/);
   assert.match(couples, /53-minute couples sessions/);
   assert.match(couples, /When fear, threats, coercion, or abuse are present/);

@@ -20,5 +20,26 @@
       "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
       "evidence": "The owner instructed: go ahead and do what you need to do, and fix these things, with the explicit condition that clinician professional identities and pages remain intact. This is authorization to publish these bounded changes after build and scheduling regression verification; it does not approve Google data collection."
     }
-  }
+  },
+  "pendingRevision": "405780482bf8cdd6b1e589386fb111c0d10d03c673b4e669520daba02d24c4c7",
+  "pendingPublication": {
+    "status": "pending",
+    "requestedGoLiveDate": "2027-01-02",
+    "note": "Current build is prepared for owner review and the requested rollout. Existing approval entries above remain evidence for their original reviewed revision. This addendum does not assert a new human clinical review, release attestation, or completed production deployment."
+  },
+  "ownerInstructionAddenda": [
+    {
+      "recordedOn": "2027-01-01",
+      "revision": "405780482bf8cdd6b1e589386fb111c0d10d03c673b4e669520daba02d24c4c7",
+      "source": "Practice-owner instructions in the Community Engagement Program project conversation",
+      "scope": [
+        "Either a 26-minute consultation in a 30-minute block or a 53-minute consultation in a one-hour block satisfies the initial couples consultation step; retain separate partner assessments before ongoing care.",
+        "Use $155.00 as the internal introductory-hour and program session price; program enrollment is distinct from introductory booking.",
+        "Build a simple fee-free Couples and Family Care Program waitlist with name, email, phone, acknowledgment, and received-not-accepted confirmation routed to M.F.T. Operations.",
+        "Program offers weekly 53-minute couples/family care for a maximum six-month enrollment; new and existing clients may request a place.",
+        "Keep cancellation rules, module pricing, clinical safety disclosures, and detailed enrollment policies out of the public program page."
+      ],
+      "authorization": "Owner authorized implementation and preparation for the January rollout. Publication remains pending the scheduled release; no additional approval is claimed."
+    }
+  ]
 }

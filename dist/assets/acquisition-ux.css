@@ -28,6 +28,12 @@ body[data-acquisition-ux] .mft-clinician-hero .acquisition-optional{color:#e0ece
 .experience-prose.acquisition-next-step{padding:clamp(1.2rem,3vw,2rem);border-radius:12px}
 body[data-acquisition-ux] .mft-footer-scheduling .actions{display:flex;align-items:center;flex-wrap:wrap;gap:1rem}
 .acquisition-online-path{font-size:.95rem;line-height:1.75;max-width:72ch;margin-top:1.2rem}
+.acquisition-online-clinicians .section-heading{max-width:76ch}
+.acquisition-online-clinicians .mft-clinician-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:1.75rem}
+.acquisition-online-clinicians .mft-clinician-body .acquisition-profile-link{margin-top:0;margin-bottom:.65rem}
+.acquisition-online-clinicians .mft-clinician-body .button{justify-content:center;margin-top:auto;line-height:1.5;padding:.85rem 1rem}
+.acquisition-online-clinicians .mft-section-note{max-width:86ch;font-size:.9rem;line-height:1.75;margin:1.5rem 0 0}
+body[data-acquisition-ux] main[data-acquisition-route="online-therapy-washington"] .hero-copy{max-width:1000px}
 
 /* Shared cost catalogue is also used on the starting guide and benefits page. */
 .mft-starting-costs{background:var(--cream,#f7f3ea);color:var(--ink,#143d3a)}
@@ -57,6 +63,7 @@ body[data-acquisition-ux] .mft-footer-scheduling .actions{display:flex;align-ite
  body.page-clinician[data-acquisition-ux] .mft-clinician-hero .mft-portrait--hero{order:1;margin:0 auto 1.5rem}
 }
 @media(max-width:600px){
+ .acquisition-online-clinicians .mft-clinician-grid{grid-template-columns:1fr}
  .mft-starting-cost-grid,.mft-starting-costs[data-starting-costs="couples"] .mft-starting-cost-grid{grid-template-columns:1fr}
  body[data-acquisition-ux] .hero .actions,body[data-acquisition-ux] .home-hero .actions{align-items:stretch;flex-direction:column;gap:.75rem}
  body[data-acquisition-ux] .hero .actions .button,body[data-acquisition-ux] .home-hero .actions .button{width:100%}

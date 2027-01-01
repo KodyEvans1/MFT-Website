@@ -66,6 +66,13 @@
       "topicCards": 0
     },
     {
+      "route": "/couples-family-care-program/",
+      "detailedBody": false,
+      "breadcrumbs": 0,
+      "contextLinks": 0,
+      "topicCards": 0
+    },
+    {
       "route": "/depression-therapy/",
       "detailedBody": false,
       "breadcrumbs": 0,
@@ -113,13 +120,6 @@
       "breadcrumbs": 0,
       "contextLinks": 0,
       "topicCards": 0
-    },
-    {
-      "route": "/gary-ashley/",
-      "detailedBody": true,
-      "breadcrumbs": 0,
-      "contextLinks": 10,
-      "topicCards": 11
     },
     {
       "route": "/gottman-method-couples-therapy/",
@@ -364,6 +364,13 @@
       "detailedBody": false,
       "breadcrumbs": 0,
       "contextLinks": 1,
+      "topicCards": 0
+    },
+    {
+      "route": "/scheduling-details/",
+      "detailedBody": false,
+      "breadcrumbs": 0,
+      "contextLinks": 0,
       "topicCards": 0
     },
     {

@@ -43,6 +43,11 @@
       "widget": false
     },
     {
+      "route": "/couples-family-care-program/",
+      "buttons": 9,
+      "widget": false
+    },
+    {
       "route": "/depression-therapy/",
       "buttons": 6,
       "widget": false
@@ -74,11 +79,6 @@
     },
     {
       "route": "/family-therapy-group-counseling/",
-      "buttons": 7,
-      "widget": false
-    },
-    {
-      "route": "/gary-ashley/",
       "buttons": 7,
       "widget": false
     },
@@ -119,12 +119,12 @@
     },
     {
       "route": "/how-to-start-therapy/",
-      "buttons": 12,
+      "buttons": 3,
       "widget": false
     },
     {
       "route": "/",
-      "buttons": 8,
+      "buttons": 4,
       "widget": false
     },
     {
@@ -159,7 +159,7 @@
     },
     {
       "route": "/marriagereset/",
-      "buttons": 6,
+      "buttons": 4,
       "widget": false
     },
     {
@@ -288,6 +288,11 @@
       "widget": false
     },
     {
+      "route": "/scheduling-details/",
+      "buttons": 3,
+      "widget": false
+    },
+    {
       "route": "/self-esteem-identity-therapy/",
       "buttons": 6,
       "widget": false
@@ -354,11 +359,6 @@
     }
   ],
   "clinicians": [
-    {
-      "key": "gary",
-      "id": "2154633",
-      "slug": "gary-ashley"
-    },
     {
       "key": "kody",
       "id": "1701440",

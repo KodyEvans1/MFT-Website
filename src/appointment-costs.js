@@ -11,8 +11,8 @@ function renderStartingCosts({context='all',idPrefix='starting-costs'}={}){
  if(typeof idPrefix!=='string'||!/^[a-z][a-z0-9-]{0,63}$/.test(idPrefix))throw Error('Invalid starting-cost section ID');
  const s=costs.services;
  const shortRole=context==='individual'?'Optional for individual care; you may request the evaluation directly.':context==='couples'?
-  'The required short consultation for couples, before each partner has a separate evaluation and before joint sessions.':
-  'Optional for individual care. For couples, the short consultation comes before each partner\'s separate evaluation and joint sessions.';
+  'Couples may choose this or the 53-minute initial consultation, before each partner has a separate evaluation and before ongoing joint sessions.':
+  'Optional for individual care. Couples may choose this or the 53-minute initial consultation before each partner\'s separate evaluation and ongoing joint sessions.';
  const cards=[
   {key:'complimentary-introduction',title:'Complimentary '+s.introduction.durationMinutes+'-minute introduction',detail:'Phone or virtual.',text:'An optional, brief conversation about fit and the care process. It is not a diagnostic evaluation or therapy session.'},
   {key:'short-consultation',title:s.shortConsultation.durationMinutes+'-minute consultation',detail:'Scheduled in a '+s.shortConsultation.bookingBlockMinutes+'-minute booking block.',text:shortRole+' This is a consultation, not a therapy session or diagnostic evaluation.'}
@@ -22,12 +22,12 @@ function renderStartingCosts({context='all',idPrefix='starting-costs'}={}){
   if(context==='individual')cards.unshift(evaluation);else cards.push(evaluation);
  }else cards.unshift(cards.pop());
  if(context!=='individual'){
-  cards.push({key:'couples-hour-consultation',title:'One-hour couples consultation',detail:'A separate consultation option. Private pay.',text:'Do not assume this replaces the required short couples consultation or the separate partner evaluations. Confirm the intended appointment with the practice.'});
-  cards.push({key:'reduced-cost-program',title:'Reduced-cost couples/family program',detail:'A separate reduced-cost program.',text:'Ask the practice about program eligibility and availability.',program:true});
+  cards.push({key:'couples-hour-consultation',title:'53-minute initial couples consultation',detail:'Scheduled in a one-hour appointment block. Private pay.',text:'Choose this or the 26-minute consultation for your first couples appointment. Separate partner evaluations still follow. This introductory appointment does not enroll you in the reduced-cost program.'});
+  cards.push({key:'reduced-cost-program',title:'Couples and Family Care Program',detail:'Reduced-cost couples and family therapy.',text:'New and existing clients may request a place on the waitlist. This is separate from booking an introductory consultation.',program:true});
  }
- const heading=context==='individual'?'Ways to begin individual care.':context==='couples'?'Keep the couples options distinct.':'Choose an appointment.';
- const intro=context==='individual'?'Begin with your evaluation, or choose an optional conversation first.':context==='couples'?'The short required consultation and the separate one-hour option are different appointments.':'Match the appointment to the step you intend to take.';
- const articles=cards.map(card=>`<article class="mft-starting-cost-card${card.program?' mft-starting-cost-program':''}" data-care-option="${card.key}" aria-labelledby="${idPrefix}-${card.key}"><h3 id="${idPrefix}-${card.key}">${esc(card.title)}</h3><p class="mft-starting-cost-detail">${esc(card.detail)}</p><p>${esc(card.text)}</p></article>`).join('');
+ const heading=context==='individual'?'Ways to begin individual care.':context==='couples'?'Choose your first couples appointment.':'Choose an appointment.';
+ const intro=context==='individual'?'Begin with your evaluation, or choose an optional conversation first.':context==='couples'?'Either the 26-minute or 53-minute consultation meets the initial couples consultation step.':'Match the appointment to the step you intend to take.';
+ const articles=cards.map(card=>`<article class="mft-starting-cost-card${card.program?' mft-starting-cost-program':''}" data-care-option="${card.key}" aria-labelledby="${idPrefix}-${card.key}"><h3 id="${idPrefix}-${card.key}">${esc(card.title)}</h3><p class="mft-starting-cost-detail">${esc(card.detail)}</p><p>${esc(card.text)}</p>${card.program?'<a href="/couples-family-care-program/">Join the Program Waitlist</a>':''}</article>`).join('');
  const partnerNote=context==='individual'?'':" Couples consultations and couples sessions are private pay. Ask about coverage for separate partner evaluations.";
  return `<section class="section mft-starting-costs" id="${idPrefix}" data-starting-costs="${context}" aria-labelledby="${idPrefix}-title"><div class="section-heading"><p class="kicker">Appointment options</p><h2 id="${idPrefix}-title">${heading}</h2><p>${intro}</p></div><div class="mft-starting-cost-grid">${articles}</div><p class="mft-starting-cost-note">${esc(partnerNote)} An appointment request is not a confirmed booking. <a href="/check-my-coverage/">Ask about insurance benefits</a>.</p></section>`;
 }

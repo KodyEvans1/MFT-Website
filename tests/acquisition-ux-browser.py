@@ -306,7 +306,7 @@ def main():
                 assert page.locator('.mft-schedule-shortcuts a[data-acquisition-appointment="header"]').count() == 1
                 assert page.locator('.mft-schedule-shortcuts').count() == 1, 'Couples scheduling displaced the individual entry'
                 cards = page.locator('[data-acquisition-clinician]')
-                assert cards.evaluate_all('(els)=>els.map(el=>el.dataset.acquisitionClinician)') == ['sonia', 'emily', 'autumn']
+                assert cards.evaluate_all('(els)=>els.map(el=>el.dataset.acquisitionClinician)') == ['autumn', 'emily', 'sonia']
                 for card in cards.all():
                     key = card.get_attribute('data-acquisition-clinician')
                     link = card.locator('a[data-acquisition-appointment="clinician"]')

@@ -153,7 +153,9 @@ test('Washington individual entry offers the verified clinicians and keeps other
   assert.equal(plain(anchors(h, 'data-acquisition-appointment="primary"')[0][2]), 'New clients: request an appointment');
   assert.match(h, /href="#online-clinicians"/);
   const cards = [...html.matchAll(/<article class="mft-clinician-card" data-acquisition-clinician="([^"]+)"[\s\S]*?<\/article>/g)];
-  assert.deepEqual(cards.map(m => m[1]), ['sonia', 'emily', 'autumn']);
+  assert.deepEqual(cards.map(m => m[1]), ['autumn', 'emily', 'sonia']);
+  assert.ok(html.includes('<title>Online Individual Therapy in Washington State | M.F.T.</title>'));
+  assert.ok(html.includes('<meta name="description" content="Online individual therapy for eligible clients in Washington. Meet your clinician and request an initial evaluation. Insurance benefits vary by plan and clinician.">'));
   assert.ok(html.indexOf('id="online-clinicians"') < html.indexOf('id="online-starting-costs"'));
   for (const [card, key] of cards) {
     const person = booking.clinicians.find(c => c.key === key);

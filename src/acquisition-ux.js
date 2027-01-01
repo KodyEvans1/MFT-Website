@@ -139,9 +139,9 @@ function servicePage(html, slug) {
 }
 
 const onlineClinicians = Object.freeze([
-  {key:'sonia', focus:['anxiety', 'grief', 'caregiver-stress']},
+  {key:'autumn', focus:['trauma', 'emotion-regulation', 'identity']},
   {key:'emily', focus:['anxiety', 'depression', 'relationships']},
-  {key:'autumn', focus:['trauma', 'emotion-regulation', 'identity']}
+  {key:'sonia', focus:['anxiety', 'grief', 'caregiver-stress']}
 ]);
 
 function onlineEvaluationButton(placement = 'primary', variant = 'primary', key) {

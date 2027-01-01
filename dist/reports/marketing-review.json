@@ -1,12 +1,11 @@
 {
   "version": 1,
-  "revision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8",
-  "recordedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8",
-  "publicationApproved": true,
+  "revision": "fc63dd9ac9019aacca9422b0cbd4c42b0bafe7baba3f2cb02f6552915b60cadc",
+  "recordedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+  "publicationApproved": false,
   "candidateRendered": true,
   "routes": [
     "online-therapy-tri-cities-wa",
-    "gary-ashley",
     "sonia-hassan-bio",
     "new-page",
     "marriage-and-couples-therapy-counseling"
@@ -14,21 +13,21 @@
   "approvals": {
     "clinical": {
       "status": "approved",
-      "reviewer": "Practice owner",
-      "evidence": "The practice owner explicitly authorized the focused November 25 acquisition UX changes. Existing clinical biographies, treatment descriptions and care sequencing are carried forward from the previously approved revision. Ages use clinician-specific approved profiles. In-person and telehealth wording for Emily and Autumn is supported by the live public SimplePractice clinician and service-location menus inspected November 25. This records no new independent credential, clinical-outcome, or availability review.",
-      "reviewedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8"
+      "reviewer": "Practice owner (Kody Evans)",
+      "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+      "evidence": "December 22 owner instruction authorizes fixing marketing pages while retaining clinician professional identities. This revision uses the established clinician biographies and registry for identity-first search summaries and short adult-care introductions on the Tri-Cities landing page. Existing biographies, credentials, population scope, portraits, rates and care requirements are preserved; no independent clinical review or new treatment effectiveness claim is asserted."
     },
     "operational": {
       "status": "approved",
-      "reviewer": "Practice owner",
-      "evidence": "The owner supplied and authorized the November 25 starting-fee baseline recorded in content/appointment-starting-costs.json: complimentary 10-minute introduction; 26-minute consultation in a 30-minute calendar block at $75; distinct one-hour couples consultation at $150; initial individual evaluation at $150 private pay or applicable insurance; separate $150 reduced-cost couples/family program. Current clinician destinations are reused. Public service menus confirm labels, booking blocks and format choices but do not display clinician-specific fees; no appointment-type IDs, fee-menu mapping or openings are invented. Benefits begin with support email, followed by the existing secure workflow.",
-      "reviewedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8"
+      "reviewer": "Practice owner (Kody Evans)",
+      "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+      "evidence": "December 22 owner authorized bounded website and advertising improvements. Tri-Cities remains adult individual telehealth for clients in Washington with the physical office disclosed as Woodinville. The landing page now links to three current adult-care clinicians. Direct new-client requests and returning-client sign-in, clinician destinations, service codes and measurement policy are unchanged."
     },
     "publication": {
       "status": "approved",
-      "reviewer": "Practice owner",
-      "evidence": "Current owner request: implement, verify, merge and deploy the focused website acquisition improvements without another general approval. Preserve the newly saved individual/couples Ads destinations, individual-journey anchor, clinician destinations, scheduling and measurement boundaries. This authorization applies to the exact source revision recorded here.",
-      "reviewedRevision": "8733eaff9527c74ce66e08499dda8ef0539e83d7cce02e640d6cf302386b8de8"
+      "reviewer": "Practice owner (Kody Evans)",
+      "reviewedRevision": "03f5572d064b5fd9d3decc6376a7533f6da641915b89a08e02d11b4da04094ba",
+      "evidence": "The owner instructed: go ahead and do what you need to do, and fix these things, with the explicit condition that clinician professional identities and pages remain intact. This is authorization to publish these bounded changes after build and scheduling regression verification; it does not approve Google data collection."
     }
   },
   "measurement": "separate existing consent/privacy gate"

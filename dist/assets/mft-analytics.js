@@ -14,14 +14,34 @@ window.__MFT_FIRST_PARTY_ANALYTICS__=true;
 window.__MFT_GA4_BASIC__=true;
 if(!googleRuntime())window['ga-disable-G-BTK39BBNRE']=true;
 const consentKey='mft.analytics.consent.v5';
-// This is the unchanged Ops receiving/data-scope contract, not the browser
-// notice revision. The v5 choice narrows the existing permission to M.F.T.
+// Ops still accepts campaign-only receipts. Earlier browser grants keep that scope.
+const detailChoice='mft.analytics.ad-detail.v1';
+const knownAds=new Set([
+ "24362234053/207889391264/828070239103",
+ "24362234053/202031516078/828024611259",
+ "24435101888/202741024958/830708242274",
+ "24449945489/200742433663/831066243964",
+ "24444626634/199252034102/831010373442",
+ "24524392745/202987657140/832150800676",
+ "24530528782/201616509505/832150751671",
+ "24435101888/201175523265/830708146484",
+ "24274542446/202870068200/825595089101",
+ "24274542446/199320591343/826294871995",
+ "24274542446/199320591343/828149591516",
+ "24274542446/202870068200/828023815587",
+ "24444626634/209510090824/834062391981"
+]);
+function detailAllowed(){
+ try{return status()==='granted'&&localStorage.getItem(detailChoice)==='granted';}catch{return false;}
+}
 const receivingConsentVersion='mft.analytics.consent.v4';
 const previousConsentKeys=['mft.analytics.consent.v4','mft.analytics.consent.v3','mft.analytics.consent.v2'];
 const advertisingConsentKey='mft.advertising.consent.v1';
 const conditionalAdvertisingConsentKey='mft.advertising.consent.v2',googleSourceKey='mft.google.source.v1';
 const sourceKey='mft.analytics.source.v1';
 const handoffEndpoint=current.dataset.mftHandoffEndpoint==='https://ops.mft.care/api/marketing/attribution'?current.dataset.mftHandoffEndpoint:null;
+const bookingEndpoint=current.dataset.mftBookingReferenceEndpoint==='https://ops.mft.care/api/marketing/booking-reference'?current.dataset.mftBookingReferenceEndpoint:null;
+let bookingPanel=null,bookingRequest=null;
 const acquisitionLifetime=1800000;
 const events=new Set(['appointment_request_click','clinician_schedule_click','consultation_click','simplepractice_exit']);
 const placements=new Set(['header','footer','body','dialog']);
@@ -29,7 +49,7 @@ const campaigns=new Set(['24274542446','24362234053','24435101888','24444626634'
 let choice='unset',returnFocus=null,source=null,consentGeneration=0,googleContextExpiry=0;
 const handoffRequests=new Set();
 function privacySignal(){return navigator.globalPrivacyControl===true||navigator.doNotTrack==='1';}
-function status(){return privacySignal()?'denied':choice;}
+function status(){return privacySignal()?'denied':handoffEndpoint?choice:'unavailable';}
 function save(value){choice=value;try{localStorage.setItem(consentKey,value);}catch{}}
 try{
  const saved=localStorage.getItem(consentKey);
@@ -119,6 +139,10 @@ function cleanSource(value){
  if(!pairs.includes(a.source+'/'+a.medium))return {source:'unknown',medium:'unknown'};
  const out={source:a.source,medium:a.medium};
  if(a.source==='google'&&a.medium==='cpc'&&campaigns.has(a.campaignId))out.campaignId=a.campaignId;
+ if(out.campaignId&&detailAllowed()&&[a.adGroupId,a.creativeId].every(v=>typeof v==='string'&&/^\d{1,20}$/.test(v))
+   &&knownAds.has([out.campaignId,a.adGroupId,a.creativeId].join('/'))){
+  out.adGroupId=a.adGroupId;out.creativeId=a.creativeId;
+ }
  return out;
 }
 function acquisition(){
@@ -134,6 +158,10 @@ function acquisition(){
  else if(explicit)a={source:'other',medium:'unknown'};
  else if(safeReferrer())a={source:safeReferrer().includes('bing.com')?'bing':'google',medium:'organic'};
  else if(document.referrer){try{if(!['mft.care','www.mft.care'].includes(new URL(document.referrer).hostname))a={source:'referral',medium:'referral'};}catch{a={source:'unknown',medium:'unknown'};}}
+ if(a.campaignId&&detailAllowed()&&['utm_campaign_id','utm_id','utm_adgroup_id','utm_creative_id','utm_source','utm_medium'].every(k=>q.getAll(k).length<=1)
+   &&!(q.has('utm_campaign_id')&&q.has('utm_id'))){
+  a.adGroupId=q.get('utm_adgroup_id');a.creativeId=q.get('utm_creative_id');
+ }
  try{
   const old=JSON.parse(sessionStorage.getItem(sourceKey)||'null');
   if(!explicit&&a.source==='direct'&&old&&Number.isSafeInteger(old.expiresAt)&&old.expiresAt>now&&old.expiresAt<=now+acquisitionLifetime){
@@ -158,9 +186,45 @@ function start(){
  const acquired=source;
  setTimeout(()=>{if(source===acquired)expireSource();},Math.max(0,acquired.expiresAt-Date.now()));
 }
+
+// An independent, explicit opt-in requests one random reference. Never retain
+// the keyword or code in cookies/storage/URLs, or send it to another recipient.
+function mountBookingReference(){
+ if(!bookingEndpoint||!detailAllowed()||!source||source.expiresAt<=Date.now()||source.source!=='google'||source.medium!=='cpc'||!knownAds.has([source.campaignId,source.adGroupId,source.creativeId].join('/'))||bookingPanel)return;
+ const main=document.querySelector('main')||document.querySelector('footer');if(!main)return;
+ const panel=document.createElement('aside');panel.className='mft-booking-reference';panel.setAttribute('aria-label','Optional booking reference');
+ const label=document.createElement('p');label.textContent='Optional: help M.F.T. understand which advertising leads to appointments. If you choose to create a reference and enter it in the private booking request, M.F.T. can connect the ad keyword with your booking and attendance in its protected operations system. Unused references expire after 30 days. Linked records are kept for internal reporting. Nothing about your appointment is sent to Google. Scheduling works without this.';
+ const button=document.createElement('button');button.type='button';button.textContent='Create optional booking reference';button.className='mft-analytics-settings';
+ const result=document.createElement('p');result.setAttribute('aria-live','polite');
+ const codeBox=document.createElement('code');const copy=document.createElement('button');copy.type='button';copy.textContent='Copy reference';copy.hidden=true;copy.className='mft-analytics-settings';
+ copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(codeBox.textContent);result.textContent='Copied. Paste into the optional Booking reference field when requesting an appointment.';}catch{result.textContent='Select and copy the reference manually.';}});
+ button.addEventListener('click',async()=>{
+  if(!detailAllowed()||privacySignal()||bookingRequest||!source||source.expiresAt<=Date.now())return;
+  const q=new URLSearchParams(location.search); // keyword read ONLY after this explicit opt-in
+  const fields=['utm_source','utm_medium','utm_campaign_id','utm_adgroup_id','utm_creative_id','utm_target_id'];
+  if(fields.some(k=>q.getAll(k).length!==1)||q.has('utm_id')||q.get('utm_source')!=='google'||q.get('utm_medium')!=='cpc'||
+    q.get('utm_campaign_id')!==source.campaignId||q.get('utm_adgroup_id')!==source.adGroupId||q.get('utm_creative_id')!==source.creativeId||!/^kwd-[1-9][0-9]{0,19}$/.test(q.get('utm_target_id')||'')){
+   result.textContent='A reference is not available on this page. You can still schedule normally.';return;
+  }
+  const controller=new AbortController();bookingRequest=controller;button.disabled=true;
+  const generation=consentGeneration;
+  try{
+   const response=await fetch(bookingEndpoint,{method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({schemaVersion:1,consentVersion:'mft.booking-reference.v1',consentGranted:true,source:'google',medium:'cpc',campaignId:source.campaignId,adGroupId:source.adGroupId,creativeId:source.creativeId,targetId:q.get('utm_target_id')})});
+   const body=await response.json();
+   if(controller.signal.aborted||generation!==consentGeneration||!detailAllowed()||privacySignal())return;
+   if(!response.ok||body?.ok!==true||!/^MFT-[0-9A-F]{8}-[0-9A-F]{8}-[0-9A-F]{8}-[0-9A-F]{8}$/.test(body.code||''))throw Error('Unavailable');
+   codeBox.textContent=body.code;copy.hidden=false;button.hidden=true;result.textContent='Copy this reference into the optional Booking reference field in your private appointment request. Your scheduling options are unchanged.';
+  }catch{if(!controller.signal.aborted)result.textContent='Reference unavailable. You can still schedule normally.';}
+  finally{if(bookingRequest===controller)bookingRequest=null;button.disabled=false;}
+ });
+ panel.appendChild(label);panel.appendChild(button);panel.appendChild(result);panel.appendChild(codeBox);panel.appendChild(copy);
+ main.prepend(panel);bookingPanel=panel;
+}
 function removeBanner(){document.getElementById('mft-analytics-consent')?.remove();returnFocus?.focus();returnFocus=null;}
 function stop(){
  consentGeneration++;
+ if(bookingRequest)bookingRequest.abort();bookingRequest=null;
+ bookingPanel?.remove();bookingPanel=null;
  for(const request of handoffRequests)request.abort();
  handoffRequests.clear();source=null;
  try{sessionStorage.removeItem(sourceKey);}catch{}
@@ -219,8 +283,9 @@ function track(names,placement,done,eligibility){
  if(typeof done==='function')done();
  return Boolean(permitted||googleHandled);
 }
-function grant(){if(privacySignal()){deny();return;}save('granted');disableAdvertising();removeBanner();start();}
+function grant(){if(!handoffEndpoint)return false;if(privacySignal()){deny();return;}try{localStorage.setItem(detailChoice,'granted');}catch{}save('granted');disableAdvertising();removeBanner();start();mountBookingReference();}
 function deny(){
+ try{localStorage.removeItem(detailChoice);}catch{}
  save('denied');
  // Only withdrawals flow backward. An Ops-only grant must never reactivate
  // Google in an already-open v4 (or older) website document.
@@ -234,8 +299,10 @@ function banner(force=false){
  const el=document.createElement('aside');el.id='mft-analytics-consent';el.className='mft-analytics-consent';
  el.setAttribute('role','dialog');el.setAttribute('aria-label','Analytics privacy choice');
  const advertising=google?'<span data-mft-advertising-status="'+google.status()+'">Google advertising measurement is a separate choice. If allowed, Google receives the public page address and title, visit activity, and a scheduling-link click, linked to ad-click and browser identifiers. Google also receives ordinary connection information, including your IP address, and may use existing Google cookies for measurement. A scheduling click does not confirm an appointment. Website-controlled source context is usable for 30 minutes; Google has separate retention rules. Personalized advertising remains off. '+(googleReload?'Allowing Google again reloads this page to start a new measurement session. ':'')+'<span class="mft-analytics-consent-actions"><button type="button" data-choice="grant-ad" aria-label="Allow Google advertising measurement'+(googleReload?' and reload this page':'')+'">'+(googleReload?'Allow Google and reload':'Allow Google')+'</button><button type="button" data-choice="deny-ad" aria-label="Decline Google advertising measurement">Decline Google</button></span></span>':window.MFTGoogleMeasurement?'<span data-mft-advertising-status="'+advertisingStatus()+'">Google measurement is off for this page. You can manage this choice on a page where the option is available.</span>':'<span data-mft-advertising-status="unavailable">Google Analytics and advertising measurement are disabled because scheduling activity can reveal an interest in care.</span>';
- el.innerHTML='<div class="mft-analytics-consent-heading"><strong>Optional website analytics</strong><button type="button" data-choice="dismiss" aria-label="Close analytics notice">Close</button></div><p tabindex="0" role="region" aria-label="How optional analytics work">Allow M.F.T. to record coded scheduling-link clicks with limited traffic-source information. M.F.T. keeps these click records for 30 days, with removal during daily cleanup. A random event ID prevents duplicate counting and is not sent to Google or SimplePractice. Opening scheduling is not an appointment request or booking. This measurement does not include names, contact details, page text, clinician selections, form entries, appointment details, or client records. '+advertising+' You can change these choices using Analytics choices in the footer. Allow analytics changes only the M.F.T. choice.</p><div class="mft-analytics-consent-actions"><button type="button" data-choice="deny">Decline</button><button type="button" data-choice="grant">Allow analytics</button></div>';
- if(privacySignal()){el.querySelector('p').textContent='Your browser privacy signal is on. Optional analytics are disabled. Google Analytics and advertising measurement remain unavailable.';el.querySelector('[data-choice="grant"]').remove();}
+ const firstParty=handoffEndpoint?'Allow M.F.T. to record coded scheduling-link clicks with limited traffic-source information, including campaign, ad group and ad IDs for recognized Google ads. M.F.T. keeps these click records for 30 days, with removal during daily cleanup. A random event ID prevents duplicate counting and is not sent to Google or SimplePractice. Opening scheduling is not an appointment request or booking. This measurement does not include names, contact details, page text, clinician selections, form entries, appointment details, or client records. ':'';
+ const firstPartyActions=handoffEndpoint?'<div class="mft-analytics-consent-actions"><button type="button" data-choice="deny">Decline</button><button type="button" data-choice="grant">Allow analytics</button></div>':'';
+ el.innerHTML='<div class="mft-analytics-consent-heading"><strong>Optional website analytics</strong><button type="button" data-choice="dismiss" aria-label="Close analytics notice">Close</button></div><p tabindex="0" role="region" aria-label="How optional analytics work">'+firstParty+advertising+' You can change these choices using Analytics choices in the footer.'+(handoffEndpoint?' Allow analytics changes only the M.F.T. choice.':' Scheduling is available whether you allow or decline measurement.')+'</p>'+firstPartyActions;
+ if(privacySignal()){el.querySelector('p').textContent='Your browser privacy signal is on. Optional analytics are disabled. Google Analytics and advertising measurement remain unavailable.';el.querySelector('[data-choice="grant"]')?.remove();}
  el.addEventListener('click',e=>{
   const action=e.target?.dataset?.choice;
   if(action==='grant')grant();
@@ -249,7 +316,7 @@ function banner(force=false){
 function setup(){
  const footer=document.querySelector('footer');if(footer){const button=document.createElement('button');button.type='button';button.className='mft-analytics-settings';button.textContent='Analytics choices';button.addEventListener('click',()=>{returnFocus=button;banner(true);});footer.appendChild(button);}
  if(privacySignal())deny();else{
-  if(status()==='granted')start();else stop();
+  if(status()==='granted'){start();mountBookingReference();}else stop();
   if(status()==='unset'||googleRuntime()?.status()==='unset')banner();
  }
 }
@@ -262,9 +329,10 @@ window.addEventListener('storage',e=>{
  if(e.key===conditionalAdvertisingConsentKey){if(!googleRuntime())disableAdvertising();return;}
  if(previousConsentKeys.includes(e.key)&&e.newValue==='denied'){deny();return;}
  if(e.key!==consentKey&&e.key!==null)return;
- if(e.key===consentKey&&e.newValue==='granted'&&!privacySignal()){choice='granted';disableAdvertising();removeBanner();start();}
+ if(e.key===consentKey&&e.newValue==='granted'&&!privacySignal()){choice='granted';disableAdvertising();removeBanner();start();mountBookingReference();}
  else deny();
 });
 disableAdvertising();
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});else setup();
 })();
+

@@ -9,6 +9,7 @@ const plain=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
 test('Care pages have the common two-action scheduling bar and footer',()=>{
  for(const f of pages()){
   const h=fs.readFileSync(f,'utf8');
+  if(f===path.join(dist,'couples-family-care-program/index.html')){assert.match(h,/Join the Program Waitlist/);assert.doesNotMatch(h,/class="mft-schedule-shortcuts"/);continue;}
   assert.match(h,/data-scheduling-actions="20261029"/,f);
   const footer=h.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];assert.ok(footer,f);
   const labels=['New clients: request an appointment','Returning clients: schedule an appointment'];
@@ -35,7 +36,7 @@ test('Shared buttons and qualifiers are idempotent',()=>{
 });
 test('Couples readiness is explicit, works without JavaScript, and does not assert chart verification',()=>{
  const h=read('scheduling-details'),text=plain(h);
- for(const phrase of ['Do not request a 53-minute couples session','all three preparation appointments','Existing individual clients follow this same couples pathway','initial 53-minute couples session','Consultation completed, but one or both partner evaluations still needed','not a check of your clinical record'])assert.ok(text.includes(phrase),phrase);
+ for(const phrase of ['Ongoing couples sessions follow the initial consultation','26-minute or 53-minute initial consultation','Existing individual clients follow this same couples pathway','separate partner evaluations still follow','Consultation completed, but one or both partner evaluations still needed','not a check of your clinical record'])assert.ok(text.includes(phrase),phrase);
  assert.match(h,/<details class="mft-couples-readiness"><summary>We have completed the consultation and both partner evaluations<\/summary>/);
  assert.match(h,/id="existing-clients"/);assert.match(h,/id="returning-couples"/);
 });

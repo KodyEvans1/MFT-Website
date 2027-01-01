@@ -113,6 +113,7 @@
     "/check-my-coverage/",
     "/childrentherapy/",
     "/cognitive-behavioral-therapy-cbt/",
+    "/couples-family-care-program/",
     "/depression-therapy/",
     "/dialectical-behavior-therapy-dbt/",
     "/dr-nolan/",
@@ -120,7 +121,6 @@
     "/emotionally-focused-therapy-eft/",
     "/family-systems-therapy/",
     "/family-therapy-group-counseling/",
-    "/gary-ashley/",
     "/gottman-method-couples-therapy/",
     "/grief-counseling/",
     "/how-to-choose-a-therapist/",
@@ -154,6 +154,7 @@
     "/parenting-family-stress-therapy/",
     "/relationship-issues-therapy/",
     "/resources/",
+    "/scheduling-details/",
     "/self-esteem-identity-therapy/",
     "/services/",
     "/solution-focused-brief-therapy/",
@@ -208,6 +209,10 @@
       "reason": "first-party-disabled-or-not-approved"
     },
     {
+      "route": "/couples-family-care-program/",
+      "reason": "first-party-disabled-or-not-approved"
+    },
+    {
       "route": "/depression-therapy/",
       "reason": "first-party-disabled-or-not-approved"
     },
@@ -233,10 +238,6 @@
     },
     {
       "route": "/family-therapy-group-counseling/",
-      "reason": "first-party-disabled-or-not-approved"
-    },
-    {
-      "route": "/gary-ashley/",
       "reason": "first-party-disabled-or-not-approved"
     },
     {
@@ -401,6 +402,10 @@
     },
     {
       "route": "/resources/",
+      "reason": "first-party-disabled-or-not-approved"
+    },
+    {
+      "route": "/scheduling-details/",
       "reason": "first-party-disabled-or-not-approved"
     },
     {

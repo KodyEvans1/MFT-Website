@@ -257,7 +257,7 @@ test('first-party collection requires its own gate and remains excluded from pre
 
 test('draft, intake, coverage, appointment and form pages cannot receive the controller', () => {
   assert.equal(a.inject(publicHtml, '/draft/', new Set(['/']), production).injected, false);
-  for (const route of ['/check-my-coverage/', '/intake/', '/patient/', '/appointment/', '/marriagereset/', '/marriage-reset-assessment/', '/start/'])
+  for (const route of ['/check-my-coverage/', '/intake/', '/couples-family-care-program/', '/patient/', '/appointment/', '/marriagereset/', '/marriage-reset-assessment/', '/start/'])
     assert.equal(a.inject(publicHtml, route, new Set([route]), production).injected, false, route);
   for (const input of ['<form></form>', '<input>', '<textarea></textarea>'])
     assert.equal(a.inject('<html><body>'+input+'</body></html>', '/', new Set(['/']), production).injected, false);

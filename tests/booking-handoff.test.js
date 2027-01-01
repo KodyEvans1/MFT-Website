@@ -31,6 +31,6 @@ test('CSP permits the actual redirected widget origin without a wildcard or unsa
     'https://spwidget-marriagefamilytherapy.clientsecure.me'
   ]);
   assert.deepEqual(directives['script-src'], ["'self'", 'https://widget-cdn.simplepractice.com']);
-  assert.deepEqual(directives['connect-src'], ["'self'", 'https://clientsecure.me', 'https://marriagefamilytherapy.clientsecure.me']);
+  assert.deepEqual(directives['connect-src'], ["'self'", 'https://clientsecure.me', 'https://marriagefamilytherapy.clientsecure.me', 'https://ops.mft.care/api/couples-family-care/waitlist']);
   assert.match(headers, /Referrer-Policy: no-referrer/);
 });

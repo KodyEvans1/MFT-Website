@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "currency": "USD",
   "provenance": {
     "source": "Practice owner pricing and starting-care baseline supplied for the authorized website UX clarification",
@@ -10,6 +10,12 @@
         "service": "individualEvaluation",
         "feeUsd": 155,
         "evidence": "The practice owner explicitly supplied $155 private pay for the initial individual evaluation in the authorized Tri-Cities content update and requested correcting the linked getting-started page. This supersedes only that service's $150 baseline, not the one-hour couples consultation or reduced-cost couples/family program."
+      },
+      {
+        "ownerProvidedOn": "2027-01-01",
+        "service": "couplesHourConsultation and reducedCostCouplesFamily",
+        "feeUsd": 155,
+        "evidence": "Owner supersedes every prior $150 introductory and program amount with $155.00. Either the 26-minute or 53-minute couples consultation satisfies the initial consultation step. The program is separate, couples/family only, and requested through a waitlist. Fees stay internal to the program enrollment conversation."
       }
     ],
     "baseline": "Complimentary 10-minute phone or virtual consultation; 26-minute consultation scheduled in a 30-minute block for $75; a separate one-hour couples consultation for $150; an initial individual evaluation for $150 private pay or applicable insurance; a separate $150 reduced-cost couples/family program, not a general fee for all ongoing sessions.",
@@ -20,13 +26,16 @@
       "src/start-page.js"
     ],
     "verificationLimit": "The repository previously supplied scheduling guidance and practice/clinician destinations, but no priced service catalog or service IDs for these amounts. This record preserves owner-supplied public information; it does not claim a fresh SimplePractice appointment-menu, payer-participation, availability, or clinical review.",
-    "scope": "Clarify starting costs and distinguish services. Preserve the short couples consultation, separate partner evaluations, and then joint-session sequence. Do not infer that the separate one-hour consultation replaces required preparation or that the reduced-cost program is the rate for every ongoing session."
+    "scope": "Clarify starting options and distinguish services. Couples may choose either a 26-minute or 53-minute initial consultation, followed by each partner's separate evaluation before ongoing couples sessions. A complimentary 10-minute introduction is optional. Program placement is separate from an introductory booking."
   },
   "services": {
     "introduction": {
       "durationMinutes": 10,
       "feeUsd": 0,
-      "formats": ["phone", "virtual"],
+      "formats": [
+        "phone",
+        "virtual"
+      ],
       "optional": true
     },
     "shortConsultation": {
@@ -35,25 +44,36 @@
       "feeUsd": 75,
       "payment": "private-pay",
       "optionalForIndividualCare": true,
-      "requiredFirstStepForCouples": true
+      "requiredFirstStepForCouples": false,
+      "satisfiesInitialCouplesConsultation": true
     },
     "couplesHourConsultation": {
-      "durationMinutes": 60,
-      "feeUsd": 150,
+      "durationMinutes": 53,
+      "feeUsd": 155,
       "payment": "private-pay",
-      "scope": "separate-consultation-option",
-      "replacementForRequiredShortConsultationConfirmed": false
+      "scope": "initial-couples-consultation",
+      "replacementForRequiredShortConsultationConfirmed": true,
+      "bookingBlockMinutes": 60,
+      "satisfiesInitialCouplesConsultation": true
     },
     "individualEvaluation": {
       "feeUsd": 155,
       "insuranceMayApply": true,
       "scope": "initial-individual-evaluation",
-      "consultationRequired": false
+      "consultationRequired": false,
+      "durationMinutes": 53,
+      "bookingBlockMinutes": 60
     },
     "reducedCostCouplesFamily": {
-      "feeUsd": 150,
+      "feeUsd": 155,
       "scope": "separate-program",
-      "generalOngoingSessionFee": false
+      "generalOngoingSessionFee": false,
+      "durationMinutes": 53,
+      "frequency": "weekly",
+      "maximumEnrollmentMonths": 6,
+      "publicPrice": false,
+      "waitlistRequired": true,
+      "individualTherapyIncluded": false
     }
   }
 }

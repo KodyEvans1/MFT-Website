@@ -10,7 +10,7 @@ test('Individual consultations are optional and the direct evaluation is named',
 });
 test('Couples sequence is required consultation, separate partner evaluations, then joint sessions',()=>{
  const section=text(guide.match(/<section[^>]*id="couples-journey"[\s\S]*?<\/section>/)[0]);
- const a=section.indexOf('Short couples consultation'),b=section.indexOf('One diagnostic evaluation per partner'),c=section.indexOf('53-minute couples sessions');
+ const a=section.indexOf('Initial couples consultation'),b=section.indexOf('One diagnostic evaluation per partner'),c=section.indexOf('53-minute couples sessions');
  assert.ok(a>=0&&b>a&&c>b);
  for(const phrase of ['All couples begin','26-minute conversation in a 30-minute booking block','does not replace','one-time diagnostic evaluation','do not establish ongoing individual therapy','separate individual therapist','privacy, records','measurable treatment plan'])assert.ok(section.includes(phrase),phrase);
 });
@@ -25,7 +25,7 @@ test('Homepage and both service pages explain and link to the same journey',()=>
   if(slug)assert.match(text(h),/26-minute[\s\S]*30-minute (?:booking )?block/);
  }
  const couples=text(read('marriage-and-couples-therapy-counseling'));
- assert.match(couples,/All couples start with a paid short consultation/);
+ assert.match(couples,/All couples start with a paid initial consultation/);
  assert.match(couples,/One diagnostic evaluation per partner/);
  assert.match(couples,/53-minute couples sessions/);
 });

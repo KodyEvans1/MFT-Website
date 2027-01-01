@@ -6,6 +6,7 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
+const program = require('../src/couples-family-care');
 const root = path.resolve(__dirname, '..');
 const results = [];
 for (const [name, flag, context, googleFlag, opsFlag, syntheticReview = false] of [
@@ -51,7 +52,20 @@ for (const [name, flag, context, googleFlag, opsFlag, syntheticReview = false] o
     assert.equal(analytics.measurement.consentControlledGa4.policy.status, syntheticReview ? 'approved-reviewed-scope' : 'blocked-sensitive-context');
     const headers = fs.readFileSync(path.join(work, 'dist/_headers'), 'utf8');
     assert.equal(/googletagmanager|google-analytics|googleadservices|doubleclick/.test(headers), googleActive);
-    assert.equal(/connect-src[^;]*https:\/\/ops\.mft\.care/.test(headers), opsActive);
+    const connectSources = headers.match(/connect-src ([^;]+);/)[1].trim().split(/\s+/);
+    // Functional waitlist delivery is independent of consent-controlled traffic
+    // attribution. Only the exact form path is available when Ops tracking is off.
+    assert.deepEqual(connectSources.filter(source => /^https:\/\/ops\.mft\.care(?:\/|$)/.test(source)).sort(),
+      [program.ENDPOINT, ...(opsActive ? ['https://ops.mft.care'] : [])].sort());
+    const programHtml = fs.readFileSync(path.join(work, 'dist', program.SLUG, 'index.html'), 'utf8');
+    assert.ok(programHtml.includes('action="' + program.ENDPOINT + '"'));
+    assert.doesNotMatch(programHtml, /data-mft-measurement-controller=|data-mft-handoff-endpoint=|data-mft-google-approved-review=|src="[^\"]*\/mft-(?:analytics|google-measurement)\.js/);
+    for (const routes of [analytics.injected, analytics.controllerPages, analytics.opsHandoffPages, analytics.googlePages]) assert.ok(!routes.includes(program.ROUTE));
+    if (googleActive) {
+      const restricted = programHtml.match(/<meta data-mft-google-denied="true"[^>]*content="([^"]+)"/)[1];
+      assert.ok(restricted.match(/connect-src ([^;]+);/)[1].trim().split(/\s+/).includes(program.ENDPOINT));
+      assert.doesNotMatch(restricted, /googletagmanager|google-analytics|googleadservices|doubleclick/);
+    }
     assert.equal(publication.indexingEnabled, context === 'production');
     assert.equal(new Set(publication.preservedRoutes.map(x => x.slug)).size, publication.preservedRoutes.length);
     if (context !== 'production') {

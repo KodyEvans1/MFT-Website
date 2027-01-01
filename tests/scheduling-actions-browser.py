@@ -60,8 +60,9 @@ try:
                 # stylesheet text rather than compare bytes with a preview build.
                 with urlopen(BASE+css_url,timeout=15) as r:css=r.read().decode()
                 assert (ROOT/'src/assets/start-page.css').read_text() in css
-                with urlopen(BASE+'/how-to-start-therapy/',timeout=15) as r:guide=r.read().decode()
-                assert 'id="returning-couples"' in guide and 'all three preparation appointments' in guide
+                with urlopen(BASE+'/scheduling-details/',timeout=15) as r:guide=r.read().decode()
+                assert 'id="returning-couples"' in guide and '26-minute or 53-minute initial consultation' in guide
+                assert 'separate diagnostic evaluation for each partner' in guide
                 REPORT['matchingPublishedContent']=True
                 REPORT['verifiedStylesheet']=css_url
                 REPORT['sourceComponentSha256']=version

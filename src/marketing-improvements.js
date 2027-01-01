@@ -56,7 +56,7 @@ function button(p, placement = 'primary', variant = 'primary') {
 }
 const consultationButton = label => ui.button({href:scheduling.REQUEST,label},'outline-dark').replace('<a ', '<a data-mft-booking-intent="consultation" ');
 function instructions(p) {
-  if (p.kind === 'couples') return '<p>Choose the 30-minute couples consultation in SimplePractice. Do not select a 53-minute couples session before the consultation and both partner evaluations are complete.</p>';
+  if (p.kind === 'couples') return '<p>Choose either the 26-minute or 53-minute initial couples consultation in SimplePractice. The 26-minute conversation uses a 30-minute booking block; the 53-minute conversation uses a one-hour block. Separate partner evaluations follow before ongoing couples sessions.</p>';
   const name = p.clinician ? clinician(p.clinician).name.split(' ')[0] : 'a clinician';
   return `<p>In SimplePractice, confirm ${ui.esc(name)} and choose the initial clinical evaluation when offered. ${p.kind === 'individual' ? 'Choose the appropriate office or Telehealth location.' : 'Choose Telehealth when offered for online individual care.'}</p><p>The link selects ${p.clinician ? ui.esc(name) : 'the practice'}; it does not preselect a service, format, or time. If the evaluation or appropriate format is not listed, <a href="mailto:support@mft.care">contact the practice</a> for the next step. Do not choose another service just to reserve a time.</p>`;
 }

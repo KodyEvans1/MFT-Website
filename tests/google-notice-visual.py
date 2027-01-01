@@ -36,7 +36,9 @@ def guard(route):
             body=body.decode().replace('<script src="/assets/mft-analytics.js', '<script src="/assets/mft-google-measurement.js" defer data-mft-google-mode="approved-main-page" data-mft-google-measurement-id="G-BTK39BBNRE" data-mft-google-route="/" data-mft-google-event="simplepractice_exit" data-mft-google-approved-review="'+'a'*64+'"></script><script src="/assets/mft-analytics.js',1).encode()
             if not ops_enabled:
                 body=body.replace(b' data-mft-handoff-endpoint="https://ops.mft.care/api/marketing/attribution"',b'')
-        policy=CSP if ops_enabled else CSP.replace(' https://ops.mft.care','')
+        # The functional waitlist endpoint is a separate permission. Remove the
+        # attribution origin token without corrupting that narrower path token.
+        policy=CSP if ops_enabled else re.sub(r' https://ops\.mft\.care(?=[;\s]|$)', '', CSP)
         route.fulfill(status=200,body=body,headers={'Content-Type':mimetypes.guess_type(str(file))[0] or 'application/octet-stream','Content-Security-Policy':policy,'Referrer-Policy':'no-referrer'})
         return
     if any(host in (url.hostname or '') for host in ['google','doubleclick','ops.mft.care','clientsecure.me']):

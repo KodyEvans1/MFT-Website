@@ -17,6 +17,18 @@ const hero = html => html.match(/<main\b[^>]*>[\s\S]*?(<section\b[\s\S]*?<\/sect
 const anchors = (html, marker) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(m => m[1].includes(marker));
 const href = anchor => anchor[1].match(/\bhref="([^"]+)"/)[1].replace(/&amp;/g, '&');
 
+test('service acquisition preserves the fallback when marketing is gated and still checks enabled markup', t => {
+  const marketing = require('../src/marketing-improvements');
+  const enabled = t.mock.method(marketing, 'enabled', () => false);
+  for (const slug of ['new-page', 'marriage-and-couples-therapy-counseling']) {
+    const fallback = `<html><head><title>Existing service</title></head><body><main data-reference-page="${slug}"><section class="home-hero mft-component"><h1>Existing service</h1><div class="actions"><a href="https://marriagefamilytherapy.clientsecure.me/request">Request an appointment</a></div></section></main></body></html>`;
+    assert.equal(acquisition.apply(fallback, slug, {CONTEXT:'production', SITE_INDEXING_ENABLED:'true'}), fallback);
+    enabled.mock.mockImplementation(() => true);
+    assert.throws(() => acquisition.apply(fallback, slug, {CONTEXT:'deploy-preview'}), /reviewed service appointment action/);
+    enabled.mock.mockImplementation(() => false);
+  }
+});
+
 test('acquisition UX is limited to five content routes and two shared-style routes and is idempotent', () => {
   assert.deepEqual(acquisition.contentRoutes, ['emily-johnsrud-bio','autumn-alexander','new-page','marriage-and-couples-therapy-counseling','online-therapy-washington']);
   assert.deepEqual(acquisition.routes, [...acquisition.contentRoutes, 'how-to-start-therapy', 'check-my-coverage']);
@@ -126,9 +138,9 @@ test('service-page starting costs precede the existing primary action without ch
     assert.match(html, /id="marketing-scheduling-help"/);
   }
   const couples = output('marriage-and-couples-therapy-counseling');
-  assert.match(plain(hero(couples)), /Required short couples consultation \(private pay\)/);
-  assert.match(plain(hero(couples)), /26-minute conversation in a 30-minute appointment block/);
-  assert.match(plain(hero(couples)), /separate one-hour couples consultation is also private pay/);
+  assert.match(plain(hero(couples)), /Choose a 26-minute or 53-minute initial couples consultation \(private pay\)/);
+  assert.match(plain(hero(couples)), /shorter conversation uses a 30-minute appointment block/);
+  assert.match(plain(hero(couples)), /Either option meets the initial consultation step/);
   assert.match(couples, /One diagnostic evaluation per partner/);
   assert.match(couples, /53-minute couples sessions/);
   assert.match(couples, /When fear, threats, coercion, or abuse are present/);

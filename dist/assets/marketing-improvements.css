@@ -25,7 +25,7 @@ body[data-marketing-candidate] .mft-footer-scheduling .actions{display:flex;flex
 .marketing-tricities .section{padding:clamp(2.5rem,5vw,4.5rem) clamp(1rem,5vw,5rem)}
 .marketing-tricities .section h2{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.15}
 .marketing-tricities .section p{line-height:1.75;max-width:76ch}
-.marketing-clinician-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem;margin-top:1.5rem}
+.marketing-clinician-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1.3rem;margin-top:1.5rem}
 .marketing-clinician-grid>article{padding:clamp(1.2rem,2.5vw,2rem);border:1px solid var(--line,#b8cbc5);border-radius:12px;background:var(--cream,#f7f3ea);min-width:0}
 .marketing-clinician-grid h3{font-size:1.5rem;line-height:1.2}
 .marketing-clinician-grid .marketing-credential{font-size:.88rem}

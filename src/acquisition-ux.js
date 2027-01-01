@@ -10,6 +10,7 @@ const presentation = require('./ui/clinician-presentation');
 const booking = require('./booking-build');
 const core = require('./booking-core');
 const scheduling = require('./scheduling-actions');
+const marketing = require('./marketing-improvements');
 const {costs, renderStartingCosts} = require('./appointment-costs');
 
 const CSS = 'acquisition-ux.css';
@@ -111,7 +112,7 @@ function clinicianPage(html, slug, p) {
 
 function couplesOptions() {
   const short = costs.services.shortConsultation;
-  return `<div class="acquisition-payment" data-acquisition-payment id="couples-starting-price"><p><strong>Required short couples consultation (private pay).</strong> A ${short.durationMinutes}-minute conversation in a ${short.bookingBlockMinutes}-minute appointment block.</p><p>The separate one-hour couples consultation is also private pay. <a href="#couples-starting-costs">Compare the distinct options</a> before choosing a service.</p></div>`;
+  return `<div class="acquisition-payment" data-acquisition-payment id="couples-starting-price"><p><strong>Choose a ${short.durationMinutes}-minute or 53-minute initial couples consultation (private pay).</strong> The shorter conversation uses a ${short.bookingBlockMinutes}-minute appointment block; the longer conversation uses a one-hour block.</p><p>Either option meets the initial consultation step. Separate partner evaluations follow. <a href="#couples-starting-costs">Compare the options</a>.</p></div>`;
 }
 
 function servicePage(html, slug) {
@@ -186,9 +187,13 @@ function onlinePage(html) {
   });
 }
 
-function apply(html, route) {
+function apply(html, route, env = process.env) {
   const slug = String(route || '').replace(/^\/+|\/+$/g, '');
   if (!ROUTES.includes(slug)) return html;
+  // These service decorations depend on the revision-reviewed marketing hero.
+  // When that candidate is held in production, preserve the existing service
+  // page as well. An enabled candidate still requires its expected markup.
+  if (['new-page', 'marriage-and-couples-therapy-counseling'].includes(slug) && !marketing.enabled(env)) return html;
   if (html.includes('data-acquisition-ux="20261125"')) {
     // The starting-guide pass deliberately replaces its complete main region
     // later in the build. Restore its scope marker without duplicating content.

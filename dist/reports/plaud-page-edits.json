@@ -5,17 +5,22 @@
     {
       "route": "/how-to-start-therapy/",
       "changed": true,
-      "appointmentButtons": 12
+      "appointmentButtons": 3
+    },
+    {
+      "route": "/scheduling-details/",
+      "changed": true,
+      "appointmentButtons": 3
     },
     {
       "route": "/",
       "changed": false,
-      "appointmentButtons": 8
+      "appointmentButtons": 4
     },
     {
       "route": "/marriagereset/",
       "changed": false,
-      "appointmentButtons": 6
+      "appointmentButtons": 4
     }
   ],
   "productionRelease": false

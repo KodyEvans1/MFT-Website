@@ -105,7 +105,7 @@ try:
             expect(page.locator('dialog.mft-consultation-gate')).to_have_count(0)
             expect(page.locator('#account-setup')).to_contain_text('Create an account only for yourself')
             expect(page.locator('#account-setup')).to_contain_text('each person completes their own account and consent steps')
-            expect(page.locator('#consultation-call')).to_contain_text('does not replace the required short couples consultation')
+            expect(page.locator('#consultation-call')).to_contain_text('does not replace the initial 26-minute or 53-minute couples consultation')
             record('Guide, navigation, FAQ and informational scheduling guidance',width=width)
         for route in ['/','/new-page/','/marriage-and-couples-therapy-counseling/','/team/']:
             for width in [1440,390]:

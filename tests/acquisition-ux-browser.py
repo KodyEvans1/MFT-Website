@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 from playwright.sync_api import expect, sync_playwright
 from measurement_privacy_fixture import CONSENT, is_google_url, request_summary
 from ops_handoff_fixture import is_handoff_request, validate_handoff, accept_handoff
+from publication_browser_fixture import assert_marketing_review_state, assert_starting_options
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,6 +73,7 @@ def main():
     state = {'case': 'setup', 'page': None, 'deliveries': [], 'destinations': [], 'scriptErrors': []}
     snapshots = {}
     interceptor = None
+    build_review = None
     csp = None if args.live else re.search(r'Content-Security-Policy: ([^\n]+)', (DIST / '_headers').read_text())[1]
 
     def permitted_public_url(value):
@@ -79,7 +81,7 @@ def main():
         if url.scheme != 'https' or url.username or url.password or url.port or url.fragment:
             return False
         if url.hostname == 'www.mft.care':
-            return url.path in ['/'+slug+'/' for slug in ROUTES] + ['/reports/release-provenance.json', '/favicon.ico'] or url.path.startswith('/assets/')
+            return url.path in ['/'+slug+'/' for slug in ROUTES] + ['/reports/release-provenance.json', '/reports/marketing-review.json', '/reports/publication.json', '/favicon.ico'] or url.path.startswith('/assets/')
         return url.hostname == IMAGE_HOST and url.path.startswith(IMAGE_PREFIX) and set(parse_qs(url.query)) <= {'format'}
 
     class PublicRedirect(urllib.request.HTTPRedirectHandler):
@@ -223,38 +225,23 @@ def main():
         assert urlsplit(page.url).path == '/'+slug+'/', 'Existing route changed'
         return page
 
+    def service_fallback(slug):
+        return slug in ('new-page', 'marriage-and-couples-therapy-counseling') and not build_review['candidateRendered']
+
     def primary(page, slug):
         if slug in CLINICIANS or slug == 'online-therapy-washington':
             return page.locator('a[data-acquisition-appointment="primary"]')
-        if slug in ('new-page', 'marriage-and-couples-therapy-counseling'):
+        if slug in ('new-page', 'marriage-and-couples-therapy-counseling') and not service_fallback(slug):
             return page.locator('a[data-marketing-appointment="primary"]')
         return page.locator('main a[data-mft-booking-intent="appointment"]').first
 
     def costs(page, slug):
         if slug == 'check-my-coverage' or slug in CLINICIANS:
             return
-        block = page.locator('[data-starting-costs]').first
-        assert block.count() == 1, 'Distinct starting-cost choices absent'
-        expected = {
-            'complimentary-introduction': ('0', r'10.minute', r'(?:phone|virtual)'),
-            'short-consultation': ('75', r'26.minute', r'30.minute'),
-        }
-        if slug in ('marriage-and-couples-therapy-counseling', 'how-to-start-therapy'):
-            expected['couples-hour-consultation'] = ('150', r'(?:one.hour|1.hour)', r'couples')
-            expected['reduced-cost-program'] = ('150', r'couples', r'family')
-        if slug != 'marriage-and-couples-therapy-counseling':
-            expected['individual-evaluation'] = ('155', r'individual evaluation', r'insurance')
-        for option, (price, *terms) in expected.items():
-            card = block.locator('[data-care-option="'+option+'"]')
-            assert card.count() == 1, 'Missing distinct care option: '+option
-            assert card.locator('[data-care-price]').count() == 0 and not re.search(r'\$\d',card.inner_text()), 'Unexpected public price: '+option
-            text = card.inner_text()
-            assert all(re.search(term, text, re.I) for term in terms), (option, text)
-            if option == 'couples-hour-consultation':
-                assert re.search(r'not assume.*replace.*required short', text, re.I | re.S), 'The one-hour option must not replace required couples preparation by implication'
-            if option == 'reduced-cost-program':
-                assert re.search(r'program eligibility and availability', text, re.I), 'Program access is unclear'
-        assert not block.locator('form,input,textarea').count(), 'Costs must not collect patient information'
+        if service_fallback(slug):
+            assert page.locator('[data-starting-costs],[data-acquisition-payment]').count() == 0, 'Pending service additions bypassed their publication gate'
+            return
+        assert_starting_options(page, slug)
 
     def page_acceptance(browser, slug, width):
         context = context_for(browser, width)
@@ -266,7 +253,25 @@ def main():
             assert page.locator('link[rel="canonical"]').get_attribute('href') == BASE+'/'+slug+'/', 'Canonical route changed'
             assert page.locator('script[src*="mft-google-measurement"],script[src*="googletagmanager"],iframe[src*="mft-ga4"]').count() == 0, 'Excluded page installed Google runtime'
             costs(page, slug)
-            if slug in ('new-page', 'marriage-and-couples-therapy-counseling', 'online-therapy-washington'):
+            if slug in ('new-page', 'marriage-and-couples-therapy-counseling'):
+                assert bool(page.locator('body[data-marketing-candidate]').count()) is build_review['candidateRendered'], 'Service candidate disagrees with the actual revision approval'
+            if service_fallback(slug):
+                assert page.locator('[data-acquisition-route],[data-acquisition-payment],a[data-marketing-appointment]').count() == 0, 'Gated service acquisition content leaked into fallback'
+                action = primary(page, slug)
+                expect(action).to_be_visible()
+                assert same_destination(action.get_attribute('href'), REQUEST), 'Fallback lost native appointment scheduling'
+                assert action.inner_text().strip() == 'New clients: request an appointment'
+                assert action.get_attribute('target') in (None, '', '_self')
+                for link in page.locator('a[data-mft-existing-client]').all():
+                    assert link.get_attribute('href') == PORTAL and link.get_attribute('data-mft-booking') is None
+                text = page.locator('main').inner_text()
+                if slug == 'marriage-and-couples-therapy-counseling':
+                    assert re.search(r'26.minute.*53.minute', text, re.I | re.S), 'Fallback must retain the corrected initial consultation choices'
+                    assert re.search(r'One diagnostic evaluation per partner', text, re.I), 'Fallback lost the partner assessment sequence'
+                    assert not re.search(r'required short (?:couples )?consultation', text, re.I)
+                else:
+                    assert '90791' in text and re.search(r'optional', text, re.I), 'Fallback lost direct individual evaluation access'
+            if slug in ('new-page', 'marriage-and-couples-therapy-counseling', 'online-therapy-washington') and not service_fallback(slug):
                 price = page.locator('[data-acquisition-payment]').first
                 expect(price).to_be_visible()
                 price_text = price.inner_text()
@@ -340,14 +345,14 @@ def main():
             page.screenshot(path=str(OUT / filename), full_page=False)
             report['screenshots'].append(filename)
             if width == 390 and slug in ('new-page', 'marriage-and-couples-therapy-counseling', 'how-to-start-therapy', 'check-my-coverage', 'online-therapy-washington'):
-                panel = page.locator('.mft-insurance-detail' if slug == 'check-my-coverage' else '#online-clinicians' if slug == 'online-therapy-washington' else '[data-starting-costs]').first
+                panel = page.locator('.mft-insurance-detail' if slug == 'check-my-coverage' else '#online-clinicians' if slug == 'online-therapy-washington' else 'main .home-hero' if service_fallback(slug) else '[data-starting-costs]').first
                 panel_filename = ('live-' if args.live else 'built-')+slug+'-390-details.png'
                 # A tall element capture changes its virtual viewport; omit
                 # fixed page chrome from this panel-only review artifact so it
                 # cannot be stitched across the middle of the panel text.
                 panel.screenshot(path=str(OUT / panel_filename), style='.site-header,.skip-link{visibility:hidden!important}')
                 report['screenshots'].append(panel_filename)
-            return {'route': '/'+slug+'/', 'viewportWidth': width, 'screenshot': filename}
+            return {'route': '/'+slug+'/', 'viewportWidth': width, 'screenshot': filename, 'pendingServiceFallback': service_fallback(slug)}
         finally:
             context.close()
 
@@ -407,6 +412,15 @@ def main():
             report['productionCommit'] = provenance['source']['commit']
             if args.expected_commit:
                 assert report['productionCommit'] == args.expected_commit, 'Live release record does not match the deployed commit'
+            marketing_bytes, _ = public_get(BASE+'/reports/marketing-review.json')
+            publication_bytes, _ = public_get(BASE+'/reports/publication.json')
+            build_review = assert_marketing_review_state(json.loads(marketing_bytes), json.loads(publication_bytes))
+        else:
+            build_review = assert_marketing_review_state(
+                json.loads((DIST / 'reports/marketing-review.json').read_text()),
+                json.loads((DIST / 'reports/publication.json').read_text()),
+                json.loads((ROOT / 'content/marketing-improvements-review.json').read_text()))
+        report['marketingReviewState'] = build_review
         with isolated_browser() as browser:
             report['browserVersion'] = browser.version
             interceptor = harness.install_browser_interceptor(browser, guard)

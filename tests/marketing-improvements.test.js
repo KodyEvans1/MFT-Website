@@ -17,8 +17,14 @@ test('marketing candidate is restricted to four active routes and production req
  for(const flag of ['false','true'])assert.equal(marketing.enabled({CONTEXT:'production',SITE_INDEXING_ENABLED:flag},pending),false);
  assert.equal(marketing.enabled({SITE_INDEXING_ENABLED:'true'},pending),false);
  assert.equal(marketing.enabled({CONTEXT:'deploy-preview',SITE_INDEXING_ENABLED:'true'},pending),true);
- assert.equal(Boolean(marketing.approved()),true);
- for(const flag of ['false','true'])assert.equal(marketing.enabled({CONTEXT:'production',SITE_INDEXING_ENABLED:flag}),true);
+ // January 2027 changes are implemented for review; historical approval remains
+ // tied to its actual December revision. Do not manufacture a release receipt.
+ const currentApproved = Boolean(marketing.approved());
+ if(!currentApproved){
+  assert.equal(marketing.review.pendingRevision,marketing.revision());
+  assert.equal(marketing.review.pendingPublication.status,'pending');
+ }
+ for(const flag of ['false','true'])assert.equal(marketing.enabled({CONTEXT:'production',SITE_INDEXING_ENABLED:flag}),currentApproved);
  for(const slug of ['teen-counseling','autumn-alexander','dr-nolan','childrentherapy','team',''])assert.doesNotMatch(read(slug),/data-marketing-candidate=|marketing-improvements\.css/);
 });
 test('publication approval requires current revision and specific review evidence in every existing review category',()=>{
@@ -111,7 +117,7 @@ test('Individual evaluation explanation is retained, and the single pair opens s
 test('Couples entry preserves the complete sequence, private-pay and safety content',()=>{
  const h=read('marriage-and-couples-therapy-counseling'),text=plain(h);
  assert.match(h,/data-marketing-appointment="primary"[^>]*>[\s\S]*?New clients: request an appointment/);
- for(const textPart of ['Couples consultations and couples therapy sessions are private pay.','30-minute couples consultation','One diagnostic evaluation per partner','53-minute couples sessions','When fear, threats, coercion, or abuse are present'])assert.ok(text.includes(textPart),textPart);
+ for(const textPart of ['Couples consultations and couples therapy sessions are private pay.','26-minute or 53-minute initial couples consultation','One diagnostic evaluation per partner','53-minute couples sessions','When fear, threats, coercion, or abuse are present'])assert.ok(text.includes(textPart),textPart);
  assert.match(h,/href="https:\/\/www.thehotline.org\//);
  assert.match(h,/This review version has not received clinical publication approval\./);
  const individual=read('new-page');

@@ -34,6 +34,9 @@ headers = headers.replace(/Referrer-Policy: [^\n]+/g,'Referrer-Policy: no-referr
   .replace("script-src 'self';", "script-src 'self' https://widget-cdn.simplepractice.com;")
   .replace("frame-src 'none';", "frame-src https://clientsecure.me https://marriagefamilytherapy.clientsecure.me https://spwidget-marriagefamilytherapy.clientsecure.me;")
   .replace("connect-src 'self';", "connect-src 'self' https://clientsecure.me https://marriagefamilytherapy.clientsecure.me;");
+// Install the functional form destination before analytics snapshots the strict
+// CSP for excluded pages. The waitlist never grants the Ops analytics origin.
+headers = require('../src/couples-family-care').allowConnection(headers);
 fs.writeFileSync(path.join(dist,'_headers'),headers);
 fs.mkdirSync(path.join(dist,'reports'),{recursive:true});
 fs.writeFileSync(path.join(dist,'reports/booking-integration.json'), JSON.stringify(report,null,2)+'\n');

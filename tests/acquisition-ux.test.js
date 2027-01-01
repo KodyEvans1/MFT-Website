@@ -17,6 +17,18 @@ const hero = html => html.match(/<main\b[^>]*>[\s\S]*?(<section\b[\s\S]*?<\/sect
 const anchors = (html, marker) => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].filter(m => m[1].includes(marker));
 const href = anchor => anchor[1].match(/\bhref="([^"]+)"/)[1].replace(/&amp;/g, '&');
 
+test('service acquisition preserves the fallback when marketing is gated and still checks enabled markup', t => {
+  const marketing = require('../src/marketing-improvements');
+  const enabled = t.mock.method(marketing, 'enabled', () => false);
+  for (const slug of ['new-page', 'marriage-and-couples-therapy-counseling']) {
+    const fallback = `<html><head><title>Existing service</title></head><body><main data-reference-page="${slug}"><section class="home-hero mft-component"><h1>Existing service</h1><div class="actions"><a href="https://marriagefamilytherapy.clientsecure.me/request">Request an appointment</a></div></section></main></body></html>`;
+    assert.equal(acquisition.apply(fallback, slug, {CONTEXT:'production', SITE_INDEXING_ENABLED:'true'}), fallback);
+    enabled.mock.mockImplementation(() => true);
+    assert.throws(() => acquisition.apply(fallback, slug, {CONTEXT:'deploy-preview'}), /reviewed service appointment action/);
+    enabled.mock.mockImplementation(() => false);
+  }
+});
+
 test('acquisition UX is limited to five content routes and two shared-style routes and is idempotent', () => {
   assert.deepEqual(acquisition.contentRoutes, ['emily-johnsrud-bio','autumn-alexander','new-page','marriage-and-couples-therapy-counseling','online-therapy-washington']);
   assert.deepEqual(acquisition.routes, [...acquisition.contentRoutes, 'how-to-start-therapy', 'check-my-coverage']);

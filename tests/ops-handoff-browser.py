@@ -25,7 +25,7 @@ BASE = 'https://www.mft.care'
 REQUEST = 'https://marriagefamilytherapy.clientsecure.me/request'
 SIGN_IN = 'https://marriagefamilytherapy.clientsecure.me/sign-in'
 SOURCE = 'mft.analytics.source.v1'
-PRIMARY = 'a[data-marketing-appointment="primary"]'
+PRIMARY = 'main a[data-mft-booking="true"][data-mft-booking-intent="appointment"]'
 HOME_REQUEST = '.mh-hero a[data-mft-booking-intent="appointment"]'
 PAID = '?utm_source=google&utm_medium=cpc&utm_campaign_id=24530528782&utm_adgroup_id=202031516078&utm_creative_id=701234567890&gclid=secret-click&utm_term=private-canary&email=private-canary%40example.invalid'
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)', (ROOT / 'dist/_headers').read_text())[1]
@@ -294,7 +294,7 @@ try:
         link = case.open()
         # Hold only navigation after the real document listener, to exercise
         # a same-visit double-click without destroying the origin document.
-        case.page.evaluate("() => window.addEventListener('click',event=>{if(event.target.closest('a[data-marketing-appointment=primary]'))event.preventDefault();})")
+        case.page.evaluate("selector => window.addEventListener('click',event=>{if(event.target.closest(selector))event.preventDefault();})", PRIMARY)
         link.dblclick()
         case.wait()
         assert len(case.records) == 1 and not case.destinations

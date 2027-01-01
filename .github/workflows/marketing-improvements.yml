@@ -26,6 +26,7 @@ on:
       - 'tests/marketing-improvements*'
       - 'tests/acquisition-ux*'
       - 'tests/appointment-costs*'
+      - 'tests/publication_browser_fixture.py'
       - '.github/workflows/marketing-improvements.yml'
   workflow_dispatch:
     inputs:

@@ -1,6 +1,6 @@
 {
-  "version": "d1920bf31ba560cc",
-  "href": "/assets/styles.css?v=d1920bf31ba560cc",
+  "version": "bf8b2bbc23c8ad2a",
+  "href": "/assets/styles.css?v=bf8b2bbc23c8ad2a",
   "corePages": 72,
   "strategy": "Version all CSS and JavaScript stylesheet-generating source inputs before protected-page fingerprints; never reuse the unversioned URL for a new build."
 }

@@ -17,6 +17,7 @@ import time
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from publication_browser_fixture import assert_starting_options
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = json.loads((ROOT / "content/marketing-improvements.json").read_text())
@@ -202,6 +203,10 @@ def main():
         if slug == "new-page":
             evaluation = page.locator('#starting-options a[data-mft-booking-intent="appointment"]')
             assert evaluation.count() == 1 and evaluation.get_attribute("href") == REQUEST, "Diagnostic evaluation card still routes to the portal homepage"
+        if slug in ("new-page", "marriage-and-couples-therapy-counseling"):
+            # This harness deliberately runs against the review build, so the
+            # complete candidate options are checked even while production is gated.
+            assert_starting_options(page, slug)
 
     def handoff(page, slug, selector, expected, before_click=None):
         visit(page, slug)

@@ -56,3 +56,17 @@ test('waitlist API is permitted by CSP while contact requests do not use trackin
   assert.doesNotMatch(js, /(?:localStorage|sessionStorage)\.|gtag\(|dataLayer|sendBeacon|console\./);
   assert.ok(js.includes(program.CONFIRMATION));
 });
+
+test('functional waitlist permission precedes restricted CSP snapshots without allowing the whole Ops origin', () => {
+  const csp = require('../src/google-measurement-csp');
+  const base = "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self'; form-action 'self' https://ops.mft.care;\n";
+  const allowed = program.allowConnection(base);
+  assert.equal(program.allowConnection(allowed), allowed);
+  const sources = allowed.match(/connect-src ([^;]+);/)[1].trim().split(/\s+/);
+  assert.deepEqual(sources, ["'self'", program.ENDPOINT]);
+  const {headers, restrictedPolicy} = csp.permitGoogle(allowed);
+  assert.ok(restrictedPolicy.includes(program.ENDPOINT));
+  assert.equal(csp.removeGooglePermission(headers).includes(program.ENDPOINT), true);
+  assert.doesNotMatch(restrictedPolicy, /googletagmanager|google-analytics|doubleclick/);
+  assert.throws(() => program.allowConnection('/*\n  Referrer-Policy: no-referrer\n'), /connect-src/);
+});

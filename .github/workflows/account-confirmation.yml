@@ -5,6 +5,9 @@ on:
       - 'src/assets/mft-booking.js'
       - 'src/assets/mft-analytics.js'
       - 'src/analytics-build.js'
+      - 'src/couples-family-care.js'
+      - 'src/assets/couples-family-care.js'
+      - 'src/assets/couples-family-care.css'
       - 'src/assets/start-page.css'
       - 'src/assets/site-experience.js'
       - 'src/booking-*.js'
@@ -12,6 +15,10 @@ on:
       - 'scripts/prepare-analytics.js'
       - 'content/simplepractice-booking.json'
       - 'tests/account-confirmation-browser.py'
+      - 'tests/publication_browser_fixture.py'
+      - 'tests/couples-family-care-browser.py'
+      - 'tests/couples-family-care-runtime.test.js'
+      - 'tests/couples-family-care.test.js'
       - 'tests/scheduling_confirmation_fixture.py'
       - 'tests/measurement_privacy_fixture.py'
       - 'tests/scheduling-browser-harness.py'
@@ -22,6 +29,9 @@ on:
       - 'src/assets/mft-booking.js'
       - 'src/assets/mft-analytics.js'
       - 'src/analytics-build.js'
+      - 'src/couples-family-care.js'
+      - 'src/assets/couples-family-care.js'
+      - 'src/assets/couples-family-care.css'
       - 'src/assets/start-page.css'
       - 'src/assets/site-experience.js'
       - 'src/booking-*.js'
@@ -29,6 +39,10 @@ on:
       - 'scripts/prepare-analytics.js'
       - 'content/simplepractice-booking.json'
       - 'tests/account-confirmation-browser.py'
+      - 'tests/publication_browser_fixture.py'
+      - 'tests/couples-family-care-browser.py'
+      - 'tests/couples-family-care-runtime.test.js'
+      - 'tests/couples-family-care.test.js'
       - 'tests/scheduling_confirmation_fixture.py'
       - 'tests/measurement_privacy_fixture.py'
       - 'tests/scheduling-browser-harness.py'
@@ -51,6 +65,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build a production-origin candidate without deployment
+        id: build
         run: npm run build
         env:
           CONTEXT: production
@@ -63,12 +78,18 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           python tests/account-confirmation-browser.py
+      - name: Verify the program waitlist with intercepted synthetic receipts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          export CHROME_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python tests/couples-family-care-browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: account-confirmation-verification
           path: |
             tmp/account-confirmation/
+            tmp/couples-family-care/
             dist/reports/analytics-integration.json
             dist/reports/marketing-review.json
             dist/reports/publication.json

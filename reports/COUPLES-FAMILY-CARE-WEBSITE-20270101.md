@@ -60,3 +60,31 @@ Before the planned release, verify the Ops route's deployed CORS response, durab
 Source and generated `dist` are included as required by the repository README. Full regeneration updates shared stylesheet cache versions across the site. Some previously checked-in `dist` assets and generated pages lagged their existing source; this rebuild also synchronizes those artifacts, including the existing scheduling-details route. That generated churn is distinct from new program source changes and should be visible in release review.
 
 No push, merge, or deployment was performed.
+
+## PR 43 CI follow-up
+
+After the root agent uploaded the tested candidate as draft PR 43, GitHub's broader publication and browser workflows exposed two integration failures beyond the ordinary unit suite. The follow-up fixes preserve the existing approval and measurement gates:
+
+1. **Functional form permission and attribution permission are checked separately.** The publication rehearsal had treated any `ops.mft.care` CSP entry as enabled attribution. It now distinguishes the exact waitlist API path, which is functional, from the unrestricted Ops origin, which remains gated by the consent-controlled attribution setting. The program page is explicitly checked for absence from all measurement inventories and for absence of analytics scripts.
+2. **Dependent acquisition copy respects the marketing review gate.** A pending marketing revision correctly omits its service-page candidate in production. The acquisition pass now leaves those existing service pages intact instead of requiring a CTA that the gate intentionally omitted. Enabled candidates still fail if required markup is missing. No review attestation was created.
+3. **The functional CSP entry is installed before restricted-policy snapshots.** This preserves the exact waitlist destination even in the synthetic reviewed-Google test while keeping the program's excluded-page Google restriction intact.
+4. **Browser checks follow the actual approval state.** The tests retain the native scheduling and privacy checks while checking pending service fallback explicitly. The review-only browser harness still checks the complete candidate appointment cards. Obsolete mandatory-short-only assertions and fixed sitemap counts were replaced with the corrected consultation choice and exact route-set relationships.
+
+Follow-up verification:
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | 480 tests passed; site and booking validation passed |
+| Preview defaults | Passed; no sitemap or measurement injection |
+| Preview with accidentally enabled flags | Passed; no sitemap or measurement injection |
+| Production policy rehearsal | Passed; 64 sitemap routes, 60 consent-controlled Ops routes, zero Google routes |
+| Production with misconfigured Google flag | Passed; Google remains blocked |
+| Production with Ops disabled and Google blocked | Passed; no measurement controller routes |
+| Synthetic reviewed-Google fixture with Ops disabled | Passed; only the two fixture-approved Google routes, no Ops attribution, waitlist still functional under its restricted CSP |
+| Updated Python browser files | Compilation passed; no local browser execution claimed |
+
+The existing account-confirmation GitHub Actions job now runs `tests/couples-family-care-browser.py` using the Chromium installed by its Playwright setup. Every test request is intercepted with browser DNS denied; responses are synthetic. It uploads the form's desktop/mobile screenshots and test report under `tmp/couples-family-care/`. These CI browser results must be observed after the follow-up commit is uploaded; they were not available when this note was written.
+
+The pending revision was refreshed to match the corrected source. Original approval entries and the owner's instruction record remain unchanged, and January 2 remains the requested website release date. The production-policy build now renders the gated fallback successfully rather than treating a withheld candidate as malformed content.
+
+The deterministic rebuild changes the shared stylesheet query across all HTML pages because this repository's versioning function hashes every JavaScript and CSS input under `src` and `scripts`. The stylesheet bytes are unchanged. Apart from those cache addresses, the follow-up's generated changes are the marketing review report, publication fingerprints, stylesheet version report, and release provenance.

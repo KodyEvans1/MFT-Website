@@ -21,7 +21,7 @@
       "evidence": "The owner instructed: go ahead and do what you need to do, and fix these things, with the explicit condition that clinician professional identities and pages remain intact. This is authorization to publish these bounded changes after build and scheduling regression verification; it does not approve Google data collection."
     }
   },
-  "pendingRevision": "405780482bf8cdd6b1e589386fb111c0d10d03c673b4e669520daba02d24c4c7",
+  "pendingRevision": "fc63dd9ac9019aacca9422b0cbd4c42b0bafe7baba3f2cb02f6552915b60cadc",
   "pendingPublication": {
     "status": "pending",
     "requestedGoLiveDate": "2027-01-02",

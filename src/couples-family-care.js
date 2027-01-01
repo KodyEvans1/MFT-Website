@@ -62,10 +62,13 @@ function prepare(dist) {
   const source = path.join(__dirname, 'assets');
   fs.copyFileSync(path.join(source, 'couples-family-care.js'), path.join(dist, 'assets/couples-family-care.js'));
   fs.appendFileSync(path.join(dist, 'assets/styles.css'), fs.readFileSync(path.join(source, 'couples-family-care.css'), 'utf8'));
-  const file = path.join(dist, '_headers');
-  let headers = fs.readFileSync(file, 'utf8');
-  if (!headers.includes(ENDPOINT)) headers = headers.replace(/connect-src ([^;]+);/, `connect-src $1 ${ENDPOINT};`);
-  fs.writeFileSync(file, headers);
 }
 
-module.exports = {SLUG, ROUTE, ENDPOINT, NAME, CTA, ACKNOWLEDGMENT, CONFIRMATION, main, invitation, apply, prepare};
+function allowConnection(headers) {
+  const directive = headers.match(/connect-src ([^;]+);/);
+  if (!directive) throw new Error('Program waitlist requires the shared connect-src policy');
+  if (directive[1].trim().split(/\s+/).includes(ENDPOINT)) return headers;
+  return headers.replace(directive[0], `connect-src ${directive[1]} ${ENDPOINT};`);
+}
+
+module.exports = {SLUG, ROUTE, ENDPOINT, NAME, CTA, ACKNOWLEDGMENT, CONFIRMATION, main, invitation, apply, prepare, allowConnection};

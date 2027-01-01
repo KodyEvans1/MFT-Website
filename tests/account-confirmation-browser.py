@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright, expect
 from measurement_privacy_fixture import CONSENT, is_google_url
 from scheduling_confirmation_fixture import assert_direct_scheduling
+from publication_browser_fixture import assert_marketing_review_state
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'tmp/account-confirmation'
@@ -17,7 +18,7 @@ BASE = 'https://www.mft.care'
 REQUEST = 'https://marriagefamilytherapy.clientsecure.me/request'
 SIGN_IN = 'https://marriagefamilytherapy.clientsecure.me/sign-in'
 ACK = 'mft.newClientAccountAcknowledgment.v1'
-PRIMARY = 'a[data-marketing-appointment="primary"]'
+PRIMARY = 'main a[data-mft-booking="true"][data-mft-booking-intent="appointment"]'
 HOME_NEW = '.mh-hero a[data-mft-booking-intent="appointment"]'
 CSP = re.search(r'Content-Security-Policy: ([^\n]+)', (ROOT / 'dist/_headers').read_text())[1]
 spec = importlib.util.spec_from_file_location('mft_scheduling_harness', ROOT / 'tests/scheduling-browser-harness.py')
@@ -154,16 +155,29 @@ try:
     publication = json.loads((ROOT / 'dist/reports/publication.json').read_text())
     assert analytics['enabled'] is False and analytics['finalVerified'] is True
     assert analytics['googlePages'] == []
-    assert len(analytics['controllerPages']) == 60 and len(analytics['opsHandoffPages']) == 60
-    assert len(analytics['injected']) == 60 and len(analytics['finalPages']) == 60
-    assert re.fullmatch(r'[a-f0-9]{64}', approved_marketing['contentRevision'])
-    assert marketing['revision'] == marketing['recordedRevision'] == approved_marketing['contentRevision']
-    assert marketing['publicationApproved'] is True
-    assert marketing['candidateRendered'] is True
     assert publication['context'] == 'production' and publication['indexingEnabled'] is True
-    assert len(publication['expectedSitemapUrls']) == 63
-    assert len([item for item in publication['generatedRoutes'] if item['status'] == 'draft']) == 757
-    report['buildBaseline'] = {'firstPartyControllerPages': 60, 'googlePages': 0, 'sitemapUrls': 63, 'draftRoutes': 757, 'marketingApprovalCurrent': True}
+    approval = assert_marketing_review_state(marketing, publication, approved_marketing)
+    for slug in marketing['routes']:
+        html = (ROOT / 'dist' / slug / 'index.html').read_text()
+        assert ('data-marketing-candidate=' in html) is approval['candidateRendered'], 'Rendered marketing copy disagrees with its publication gate: '+slug
+    normalize = lambda route: '/' if route == '/' else route.rstrip('/')+'/'
+    public_routes = {normalize(urlsplit(url).path) for url in publication['expectedSitemapUrls']}
+    controllers = set(analytics['controllerPages'])
+    assert analytics['controllerEnabled'] is True and controllers
+    assert controllers <= public_routes, 'Measurement escaped the published sitemap'
+    assert {'/', '/new-page/'} <= controllers, 'Native scheduling measurement test routes are absent'
+    for inventory in ['controllerPages', 'opsHandoffPages', 'injected', 'finalPages']:
+        assert len(analytics[inventory]) == len(set(analytics[inventory])), 'Duplicate measurement route'
+        assert set(analytics[inventory]) == controllers, 'First-party inventories disagree: '+inventory
+    draft_routes = {'/'+item['slug'].strip('/')+'/' for item in publication['generatedRoutes'] if item['status'] == 'draft'}
+    assert draft_routes.isdisjoint(public_routes), 'Draft pages entered the public sitemap'
+    program = '/couples-family-care-program/'
+    assert program in public_routes, 'Program page is absent from the production-policy sitemap'
+    assert {program, '/check-my-coverage/', '/marriage-reset-assessment/', '/marriagereset/'}.isdisjoint(controllers), 'Sensitive pages received measurement'
+    program_html = (ROOT / 'dist/couples-family-care-program/index.html').read_text()
+    assert 'data-program-waitlist' in program_html
+    assert not re.search(r'data-mft-measurement-controller=|mft-analytics\.js|mft-google-measurement\.js|data-mft-handoff-endpoint=', program_html), 'Program contact form must not receive analytics'
+    report['buildBaseline'] = {'firstPartyControllerPages': len(controllers), 'googlePages': 0, 'sitemapUrls': len(public_routes), 'draftRoutes': len(draft_routes), 'marketingApprovalCurrent': approval['publicationApproved'], 'marketingCandidateRendered': approval['candidateRendered'], 'programMeasurementExcluded': True}
     with sync_playwright() as playwright:
         browser = harness.launch_isolated_chromium(playwright)
         interceptor = harness.install_browser_interceptor(browser, guard)
@@ -212,7 +226,7 @@ try:
         expect(case.page.locator('#account-setup')).to_contain_text('each person completes their own account and consent steps')
         expect(case.page.locator('#account-setup')).to_contain_text('Children and legal representatives')
         expect(case.page.locator('#account-setup')).to_contain_text('Formal account setup and clinical consent')
-        expect(case.page.locator('#consultation-call')).to_contain_text('does not replace the required short couples consultation')
+        expect(case.page.locator('#consultation-call')).to_contain_text('does not replace the initial 26-minute or 53-minute couples consultation')
         expect(case.page.locator('#consultation-call')).to_contain_text('hidden number')
         expect(case.page.locator('#account-setup input, #consultation-call input')).to_have_count(0)
         no_handoff(case)

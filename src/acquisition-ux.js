@@ -10,6 +10,7 @@ const presentation = require('./ui/clinician-presentation');
 const booking = require('./booking-build');
 const core = require('./booking-core');
 const scheduling = require('./scheduling-actions');
+const marketing = require('./marketing-improvements');
 const {costs, renderStartingCosts} = require('./appointment-costs');
 
 const CSS = 'acquisition-ux.css';
@@ -186,9 +187,13 @@ function onlinePage(html) {
   });
 }
 
-function apply(html, route) {
+function apply(html, route, env = process.env) {
   const slug = String(route || '').replace(/^\/+|\/+$/g, '');
   if (!ROUTES.includes(slug)) return html;
+  // These service decorations depend on the revision-reviewed marketing hero.
+  // When that candidate is held in production, preserve the existing service
+  // page as well. An enabled candidate still requires its expected markup.
+  if (['new-page', 'marriage-and-couples-therapy-counseling'].includes(slug) && !marketing.enabled(env)) return html;
   if (html.includes('data-acquisition-ux="20261125"')) {
     // The starting-guide pass deliberately replaces its complete main region
     // later in the build. Restore its scope marker without duplicating content.
